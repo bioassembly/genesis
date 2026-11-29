@@ -12,7 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import validate
-from catalog import ANNOTATION_ONLY_DEFINITION, parse_taxonomy, public_projection, release_version
+from catalog import (
+    ANNOTATION_ONLY_DEFINITION, parse_taxonomy, public_policy_errors,
+    public_projection, release_version,
+)
 from check_commits import subject_errors
 from check_links import check_target
 from export import export_csv, export_sqlite
@@ -76,6 +79,27 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(projected["ontology_terms"], [])
         self.assertEqual(projected["references"], "")
         self.assertFalse(projected["dated_citation_present"])
+
+    def test_fail_closed_public_policy_rejects_unclassified_schema_field_and_unsafe_content(self):
+        src_schema = schema("element.schema.json")
+        pub_schema = schema("public_record.schema.json")
+        self.assertEqual(public_policy_errors(src_schema, pub_schema), [])
+        extended_src = {
+            **src_schema,
+            "properties": {**src_schema["properties"], "brand_new_field": {"type": "string"}},
+        }
+        policy_errs = public_policy_errors(extended_src, pub_schema)
+        self.assertTrue(any("brand_new_field" in e for e in policy_errs), policy_errs)
+
+        unsafe_rev = {
+            **record(),
+            "definition": ANNOTATION_ONLY_DEFINITION,
+            "safety_flags": ["annotation_only"],
+            "needs_verification": True,
+            "revisions": [{"date": "2026-11-29", "note": "Contains ACGTACGTACGT sequence"}],
+        }
+        errors = validate.validate_records([unsafe_rev], src_schema)
+        self.assertTrue(any("restricted content pattern" in e for e in errors), errors)
 
     def test_non_flagged_record_exposes_safe_curated_fields(self):
         row = {

@@ -81,9 +81,9 @@ The built site provides instant faceted search, domain and element pages, per-pa
 | `data/elements.json` | Authoritative catalog: 467 genomic element records |
 | `data/taxonomy.json` | Master taxonomy across 20 active domains (`A` to `S` and `U`) |
 | `data/evidence_levels.json` | Evidence tiers `L1` to `L6` and 30 controlled evidence tags |
-| `data/relationships.json` | 39-predicate relationship vocabulary |
+| `data/relationships.json` | Reserved 39-predicate relationship vocabulary (`reserved_unpopulated`) |
 | `data/context_packs.json` | Per-domain tracked curation fields |
-| `schema/` | `element.schema.json` and `public_record.schema.json` |
+| `schema/` | `element.schema.json`, `public_record.schema.json`, and fail-closed `public_policy.json` |
 | `scripts/` | Stdlib-only validator, exporters, Markdown generator, and site release checks |
 | `web/` | Astro source for the static catalog website and JSON API |
 | `docs/` | [Architecture](docs/architecture.md), [roadmap](docs/plan.md), [safety policy](docs/safety.md), [citation policy](docs/sources.md), [exports](docs/exports.md), [launch runbook](docs/specs/public-launch.md) |

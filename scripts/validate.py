@@ -6,7 +6,7 @@ import re
 
 from catalog import (
     ROOT, SAFETY_FLAGS, evidence_review_reasons, evidence_tag_groups,
-    flagged_boundary_errors, parse_taxonomy, public_projection,
+    flagged_boundary_errors, parse_taxonomy, public_policy_errors, public_projection,
 )
 from schema_checks import schema_errors
 
@@ -51,10 +51,15 @@ def validate_records(elements, schema, public_schema=None):
     return errors
 
 
-def validate_metadata(schema):
+def validate_metadata(schema, public_schema=None):
     errors = []
+    if public_schema is not None:
+        errors.extend(public_policy_errors(schema, public_schema))
     taxonomy = parse_taxonomy()
-    rels = json.loads((ROOT / "data/relationships.json").read_text()).get("relations", [])
+    rels_doc = json.loads((ROOT / "data/relationships.json").read_text())
+    if rels_doc.get("status") != "reserved_unpopulated":
+        errors.append("relationships.json: expected status='reserved_unpopulated'")
+    rels = rels_doc.get("relations", [])
     rel_names = [r.get("name") for r in rels if isinstance(r, dict)]
     if not rels or len(rel_names) != len(set(rel_names)) or any(not n for n in rel_names):
         errors.append("relationships.json: invalid or duplicate relation names")
@@ -88,7 +93,7 @@ def main():
     if source.get("_meta", {}).get("count") != len(elements):
         errors.append("inventory metadata count differs from the record count")
     if not errors:
-        errors.extend(validate_metadata(schema))
+        errors.extend(validate_metadata(schema, public_schema))
     print(f"records: {len(elements)} errors: {len(errors)}")
     for error in errors[:20]:
         print("ERR", error)

@@ -20,6 +20,9 @@ const dateReleased = dateMatch[1];
 const releaseYear = dateReleased.slice(0, 4);
 
 const source = read('data/elements.json');
+const publicPolicy = read('schema/public_policy.json');
+const FLAGGED_PRESERVED = publicPolicy.public_fields.flagged_preserved;
+const FLAGGED_REDACTED_DEFAULTS = publicPolicy.public_fields.flagged_redacted_defaults;
 const taxonomyDoc = read('data/taxonomy.json');
 const domains = Object.fromEntries(
   Object.entries(taxonomyDoc.domains || {}).sort(([a], [b]) => a.localeCompare(b)).map(([letter, d]) => [
@@ -68,25 +71,14 @@ function project(record) {
     dated_citation_present: /\bverified \d{4}-\d{2}-\d{2}\b/.test(refs),
   };
   if (flags.length > 0) {
-    Object.assign(entry, {
-      definition: 'This record is available for classification and evidence annotation.',
-      biological_role: '',
-      mechanism: '',
-      molecular_interactions: [],
-      motif: '',
-      length_range: '',
-      species_domain_applicability: [],
-      organism_examples: [],
-      databases: {},
-      ontology_terms: [],
-      synonyms: [],
-      abbreviations: [],
-      references: '',
-      notes: '',
-      revisions: [],
-      research_gaps: [],
-      dated_citation_present: false,
-    });
+    const redacted = {};
+    for (const key of FLAGGED_PRESERVED) {
+      redacted[key] = structuredClone(entry[key]);
+    }
+    for (const [key, defaultVal] of Object.entries(FLAGGED_REDACTED_DEFAULTS)) {
+      redacted[key] = structuredClone(defaultVal);
+    }
+    return redacted;
   }
   return entry;
 }

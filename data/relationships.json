@@ -1,5 +1,7 @@
 {
   "version": "0.1.0",
+  "status": "reserved_unpopulated",
+  "note": "Reserved predicate vocabulary for future typed cross-record relationships. GENESIS does not currently store populated relationship edges.",
   "relations": [
     {
       "name": "is_a",

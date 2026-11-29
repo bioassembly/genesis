@@ -2,6 +2,12 @@
 
 All notable changes, append-only.
 
+## [0.83.0] - 2026-11-29
+
+- Introduce a single authoritative fail-closed public field allowlist (`schema/public_policy.json`) consumed by both `scripts/catalog.py` and `web/scripts/sync-data.mjs`, with schema-coverage enforcement, flagged-field content checks, and Python/Node projection parity tests.
+- Mark `data/relationships.json` explicitly as `reserved_unpopulated` and remove wording implying a populated cross-record graph; deprecate `research_gaps` in active authoring and UI while retaining the empty `research_gaps` compatibility field in public JSON.
+- Update completed baseline launch items in `docs/plan.md` and `docs/specs/public-launch.md` (historical Git remediation and verified GitHub Private Vulnerability Reporting link).
+
 ## [0.82.0] - 2026-11-29
 
 - Align all 17 safety-flagged records in `data/elements.json`, `scripts/validate.py`, `scripts/catalog.py`, `scripts/generate_wiki.py`, and `docs/safety.md` to enforce one consistent public annotation-only boundary across source files and every generated output.

@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "version": "0.82.0",
+    "version": "0.83.0",
     "count": 467,
     "note": "Living genomic element reference catalog. Evidence tiers are assigned curation levels; verification flags and dated citation checks are tracked per record."
   },
@@ -18491,8 +18491,7 @@
           "note": "Aligned source record with the public annotation-only safety boundary."
         }
       ],
-      "needs_verification": true,
-      "research_gaps": []
+      "needs_verification": true
     },
     {
       "id": "GENELEM:0411",
@@ -18528,8 +18527,7 @@
           "note": "Aligned source record with the public annotation-only safety boundary."
         }
       ],
-      "needs_verification": true,
-      "research_gaps": []
+      "needs_verification": true
     },
     {
       "id": "GENELEM:0412",
@@ -19242,8 +19240,7 @@
           "note": "Aligned source record with the public annotation-only safety boundary."
         }
       ],
-      "needs_verification": true,
-      "research_gaps": []
+      "needs_verification": true
     },
     {
       "id": "GENELEM:0429",
@@ -19279,8 +19276,7 @@
           "note": "Aligned source record with the public annotation-only safety boundary."
         }
       ],
-      "needs_verification": true,
-      "research_gaps": []
+      "needs_verification": true
     },
     {
       "id": "GENELEM:0430",
@@ -19316,8 +19312,7 @@
           "note": "Aligned source record with the public annotation-only safety boundary."
         }
       ],
-      "needs_verification": true,
-      "research_gaps": []
+      "needs_verification": true
     },
     {
       "id": "GENELEM:0431",
@@ -19353,8 +19348,7 @@
           "note": "Aligned source record with the public annotation-only safety boundary."
         }
       ],
-      "needs_verification": true,
-      "research_gaps": []
+      "needs_verification": true
     },
     {
       "id": "GENELEM:0432",
@@ -19390,8 +19384,7 @@
           "note": "Aligned source record with the public annotation-only safety boundary."
         }
       ],
-      "needs_verification": true,
-      "research_gaps": []
+      "needs_verification": true
     },
     {
       "id": "GENELEM:0433",
@@ -19715,8 +19708,7 @@
           "note": "Aligned source record with the public annotation-only safety boundary."
         }
       ],
-      "needs_verification": true,
-      "research_gaps": []
+      "needs_verification": true
     },
     {
       "id": "GENELEM:0441",
@@ -19835,8 +19827,7 @@
           "note": "Aligned source record with the public annotation-only safety boundary."
         }
       ],
-      "needs_verification": true,
-      "research_gaps": []
+      "needs_verification": true
     },
     {
       "id": "GENELEM:0444",
@@ -20082,8 +20073,7 @@
           "note": "Aligned source record with the public annotation-only safety boundary."
         }
       ],
-      "needs_verification": true,
-      "research_gaps": []
+      "needs_verification": true
     },
     {
       "id": "GENELEM:0450",
@@ -20212,8 +20202,7 @@
           "note": "Aligned source record with the public annotation-only safety boundary."
         }
       ],
-      "needs_verification": true,
-      "research_gaps": []
+      "needs_verification": true
     },
     {
       "id": "GENELEM:0453",
@@ -20249,8 +20238,7 @@
           "note": "Aligned source record with the public annotation-only safety boundary."
         }
       ],
-      "needs_verification": true,
-      "research_gaps": []
+      "needs_verification": true
     },
     {
       "id": "GENELEM:0454",
@@ -20286,8 +20274,7 @@
           "note": "Aligned source record with the public annotation-only safety boundary."
         }
       ],
-      "needs_verification": true,
-      "research_gaps": []
+      "needs_verification": true
     },
     {
       "id": "GENELEM:0455",
@@ -20575,8 +20562,7 @@
           "note": "Aligned source record with the public annotation-only safety boundary."
         }
       ],
-      "needs_verification": true,
-      "research_gaps": []
+      "needs_verification": true
     },
     {
       "id": "GENELEM:0462",
@@ -20613,8 +20599,7 @@
           "note": "Aligned source record with the public annotation-only safety boundary."
         }
       ],
-      "needs_verification": true,
-      "research_gaps": []
+      "needs_verification": true
     },
     {
       "id": "GENELEM:0463",
@@ -20650,8 +20635,7 @@
           "note": "Aligned source record with the public annotation-only safety boundary."
         }
       ],
-      "needs_verification": true,
-      "research_gaps": []
+      "needs_verification": true
     },
     {
       "id": "GENELEM:0464",
@@ -20687,8 +20671,7 @@
           "note": "Aligned source record with the public annotation-only safety boundary."
         }
       ],
-      "needs_verification": true,
-      "research_gaps": []
+      "needs_verification": true
     },
     {
       "id": "GENELEM:0465",

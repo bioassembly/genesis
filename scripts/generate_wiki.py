@@ -284,7 +284,7 @@ Motifs curated per subclass page; domain-wide consensus generally absent except 
 
 ## 8. Related elements
 
-See subclass pages. Cross-category links in `data/relationships.json`.
+See subclass pages. (`data/relationships.json` is currently a reserved unpopulated predicate vocabulary.)
 
 ## 9. Open questions
 
@@ -379,7 +379,7 @@ def main():
                 motif="Withheld for annotation-only records." if restricted else motif_n or motif,
                 length="Withheld" if restricted else length, seqprops="Withheld" if restricted else seqprops,
                 orgs=orgs_text, detect=info["detect"], dbs=dbs,
-                related=(related_n or "See domain page and `data/relationships.json`.") + related_extra,
+                related=(related_n or "See domain page for sibling subclasses.") + related_extra,
                 openq=f"- {openq_n}" if openq_n else f"- {info['openq']}",
                 evnote=("Curated from inventory record." + refs_text) if recs else "No inventory record; placeholder.",
                 tags=tags,

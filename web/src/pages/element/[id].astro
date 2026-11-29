@@ -158,14 +158,6 @@ const infoboxLength = el.length_range && /^\d+(?:\s*[-–]\s*\d+)?$/.test(String
   <p class="muted">No evidence tags are recorded here. Check the references for available support.</p>
 )}
 
-{(el.research_gaps?.length > 0) && (
-  <>
-    <h2 id="open-questions">Open questions</h2>
-    <p class="muted">Literature-backed gaps curated for this record. Unresolved gaps stay explicit and are never guessed.</p>
-    <ul class="ref-list">{el.research_gaps.map((g: string) => <li>{g}</li>)}</ul>
-  </>
-)}
-
 {(el.revisions?.length > 0) && (
   <>
     <h2 id="revisions">Revision history</h2>

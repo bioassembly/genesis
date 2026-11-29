@@ -1,0 +1,77 @@
+{
+  "version": "1.0.0",
+  "safety_flags": [
+    "clinical_only",
+    "CRISPR_use_only",
+    "annotation_only"
+  ],
+  "annotation_only_definition": "This record is available for classification and evidence annotation.",
+  "source_fields": {
+    "flagged_allowed": [
+      "id",
+      "name",
+      "category",
+      "subcategory",
+      "definition",
+      "natural_vs_synthetic",
+      "confidence",
+      "experimental_evidence",
+      "safety_flags",
+      "needs_verification",
+      "revisions"
+    ],
+    "standard_only": [
+      "synonyms",
+      "abbreviations",
+      "biological_role",
+      "mechanism",
+      "molecular_interactions",
+      "motif",
+      "length_range",
+      "species_domain_applicability",
+      "organism_examples",
+      "databases",
+      "ontology_terms",
+      "references",
+      "notes",
+      "research_gaps"
+    ]
+  },
+  "public_fields": {
+    "flagged_preserved": [
+      "id",
+      "name",
+      "category",
+      "subcategory",
+      "natural_vs_synthetic",
+      "confidence",
+      "experimental_evidence",
+      "safety_flags",
+      "needs_verification",
+      "evidence_review_pending"
+    ],
+    "flagged_redacted_defaults": {
+      "definition": "This record is available for classification and evidence annotation.",
+      "synonyms": [],
+      "abbreviations": [],
+      "biological_role": "",
+      "mechanism": "",
+      "molecular_interactions": [],
+      "motif": "",
+      "length_range": "",
+      "species_domain_applicability": [],
+      "organism_examples": [],
+      "databases": {},
+      "ontology_terms": [],
+      "references": "",
+      "notes": "",
+      "revisions": [],
+      "research_gaps": [],
+      "dated_citation_present": false
+    }
+  },
+  "flagged_content_denylist_patterns": [
+    "\\b[ACGTU]{10,}\\b",
+    "\\b(?:protocol|transfect|electroporat|rescue plasmid|synthesis order|primer pair|oligo design)\\b"
+  ]
+}

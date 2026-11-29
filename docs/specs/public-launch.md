@@ -8,8 +8,9 @@ Bioassembly GENESIS (`v0.82.0`) is an open, pre-1.0 scientific reference preview
 - [x] Preserve stable record identifiers (`GENELEM:xxxx`). Keep all 17 safety-flagged records strictly annotation-only and excluded from `/tools` motif scanning.
 - [x] Remove the discontinued simulator, dead scaffold scripts, empty stub exports, and committed generated wiki mirrors.
 - [x] Provide a public scientific correction issue template (`.github/ISSUE_TEMPLATE/scientific-correction.md`) and direct Private Vulnerability Reporting link (`.github/ISSUE_TEMPLATE/config.yml`, [SECURITY.md](../../SECURITY.md)).
-- [ ] Complete owner-approved historical Git commit remediation before public promotion if Option 1 is selected.
-- [ ] Enable GitHub Private Vulnerability Reporting on `bioassembly/genesis` ([SECURITY.md](../../SECURITY.md)).
+- [x] Complete owner-approved Option 1 historical Git commit remediation (`b8d2cc4`, tag `v0.82.0` clean single-commit baseline; local pre-remediation backup archived).
+- [x] Verify GitHub Private Vulnerability Reporting is enabled on `bioassembly/genesis` (confirmed live "Report a vulnerability" advisory link on `https://github.com/bioassembly/genesis/security`, [SECURITY.md](../../SECURITY.md)).
+- [ ] Dispatch **Validate and publish** (`publish: true`) from `main` so live GitHub Pages (`https://bioassembly.github.io/genesis/`) advances beyond `v0.81.0` to the latest approved release.
 - [ ] Complete independent second-curator sign-off on flagged records before promoting any flagged record above `L2`.
 
 ## Rehearse the build locally

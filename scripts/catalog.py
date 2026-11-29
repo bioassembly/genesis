@@ -1,20 +1,30 @@
 """Shared source readers and publication policy for the GENESIS catalog."""
 
+import copy
 import json
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SAFETY_FLAGS = {"clinical_only", "CRISPR_use_only", "annotation_only"}
-RESTRICTED_FIELDS = ("motif", "length_range")
-ANNOTATION_ONLY_DEFINITION = "This record is available for classification and evidence annotation."
-FLAGGED_WITHHELD_FIELDS = (
-    "biological_role", "mechanism", "molecular_interactions", "motif",
-    "length_range", "species_domain_applicability", "organism_examples",
-    "databases", "ontology_terms", "synonyms", "abbreviations",
-    "references", "notes", "research_gaps",
-)
 EXPECTED_DOMAINS = set("ABCDEFGHIJKLMNOPQRSU")
+RESTRICTED_FIELDS = ("motif", "length_range")
+
+
+def load_public_policy():
+    return json.loads((ROOT / "schema/public_policy.json").read_text(encoding="utf-8"))
+
+
+PUBLIC_POLICY = load_public_policy()
+SAFETY_FLAGS = set(PUBLIC_POLICY["safety_flags"])
+ANNOTATION_ONLY_DEFINITION = PUBLIC_POLICY["annotation_only_definition"]
+FLAGGED_ALLOWED_SOURCE_FIELDS = set(PUBLIC_POLICY["source_fields"]["flagged_allowed"])
+FLAGGED_WITHHELD_FIELDS = tuple(PUBLIC_POLICY["source_fields"]["standard_only"])
+FLAGGED_PRESERVED_PUBLIC_FIELDS = set(PUBLIC_POLICY["public_fields"]["flagged_preserved"])
+FLAGGED_REDACTED_DEFAULTS = PUBLIC_POLICY["public_fields"]["flagged_redacted_defaults"]
+FLAGGED_CONTENT_PATTERNS = tuple(
+    re.compile(pattern, re.IGNORECASE)
+    for pattern in PUBLIC_POLICY.get("flagged_content_denylist_patterns", [])
+)
 
 
 def release_version():
@@ -100,18 +110,64 @@ def dated_citation(value):
     return bool(re.search(r"\bverified \d{4}-\d{2}-\d{2}\b", value))
 
 
+def public_policy_errors(source_schema, public_schema, policy=None):
+    """Fail closed: every source and public schema property must be classified in public_policy.json."""
+    pol = PUBLIC_POLICY if policy is None else policy
+    errors = []
+    src_allowed = set(pol.get("source_fields", {}).get("flagged_allowed", []))
+    src_std = set(pol.get("source_fields", {}).get("standard_only", []))
+    src_props = set(source_schema.get("properties", {}))
+    overlap = sorted(src_allowed & src_std)
+    if overlap:
+        errors.append(f"public_policy.json: overlapping source fields {overlap}")
+    unclassified = sorted(src_props - (src_allowed | src_std))
+    if unclassified:
+        errors.append(f"public_policy.json: unclassified source schema fields {unclassified}")
+    extra = sorted((src_allowed | src_std) - src_props)
+    if extra:
+        errors.append(f"public_policy.json: unknown source fields not in schema {extra}")
+
+    pub_preserved = set(pol.get("public_fields", {}).get("flagged_preserved", []))
+    pub_redacted = set(pol.get("public_fields", {}).get("flagged_redacted_defaults", {}))
+    pub_props = set(public_schema.get("properties", {}))
+    pub_overlap = sorted(pub_preserved & pub_redacted)
+    if pub_overlap:
+        errors.append(f"public_policy.json: overlapping public fields {pub_overlap}")
+    pub_unclassified = sorted(pub_props - (pub_preserved | pub_redacted))
+    if pub_unclassified:
+        errors.append(f"public_policy.json: unclassified public schema fields {pub_unclassified}")
+    pub_extra = sorted((pub_preserved | pub_redacted) - pub_props)
+    if pub_extra:
+        errors.append(f"public_policy.json: unknown public fields not in schema {pub_extra}")
+    return errors
+
+
 def flagged_boundary_errors(record):
-    """Enforce the public annotation-only boundary directly on safety-flagged source records."""
+    """Enforce fail-closed public allowlist and content checks on safety-flagged source records."""
     if not record.get("safety_flags"):
         return []
     reasons = []
     if record.get("definition") != ANNOTATION_ONLY_DEFINITION:
         reasons.append("safety-flagged record must use the standard annotation-only definition")
-    present = [field for field in FLAGGED_WITHHELD_FIELDS if record.get(field)]
-    if present:
-        reasons.append(f"safety-flagged record exposes withheld fields: {', '.join(present)}")
+    disallowed = sorted(
+        field for field, value in record.items()
+        if field not in FLAGGED_ALLOWED_SOURCE_FIELDS and value
+    )
+    if disallowed:
+        reasons.append(f"safety-flagged record exposes withheld fields: {', '.join(disallowed)}")
     if not record.get("needs_verification"):
         reasons.append("safety-flagged record requires needs_verification=true pending second-curator review")
+    text_fields = [
+        ("name", str(record.get("name", ""))),
+        ("subcategory", str(record.get("subcategory", ""))),
+    ]
+    for idx, rev in enumerate(record.get("revisions", [])):
+        text_fields.append((f"revisions[{idx}].note", str(rev.get("note", ""))))
+    for field_name, text in text_fields:
+        for pattern in FLAGGED_CONTENT_PATTERNS:
+            if pattern.search(text):
+                reasons.append(f"safety-flagged record allowed field {field_name} matches restricted content pattern")
+                break
     return reasons
 
 
@@ -121,7 +177,7 @@ def annotation_record(record):
 
 
 def public_projection(record):
-    """Build the published reference record, strictly redacting safety-flagged entries."""
+    """Build the published reference record, applying fail-closed allowlisting to safety-flagged entries."""
     flags = list(record.get("safety_flags", []))
     refs = record.get("references", "")
     entry = {
@@ -154,23 +210,10 @@ def public_projection(record):
         "dated_citation_present": dated_citation(refs),
     }
     if flags:
-        entry.update(
-            definition=ANNOTATION_ONLY_DEFINITION,
-            biological_role="",
-            mechanism="",
-            molecular_interactions=[],
-            motif="",
-            length_range="",
-            species_domain_applicability=[],
-            organism_examples=[],
-            databases={},
-            ontology_terms=[],
-            synonyms=[],
-            abbreviations=[],
-            references="",
-            notes="",
-            revisions=[],
-            research_gaps=[],
-            dated_citation_present=False,
-        )
+        redacted = {}
+        for key in FLAGGED_PRESERVED_PUBLIC_FIELDS:
+            redacted[key] = copy.deepcopy(entry[key])
+        for key, default_val in FLAGGED_REDACTED_DEFAULTS.items():
+            redacted[key] = copy.deepcopy(default_val)
+        return redacted
     return entry

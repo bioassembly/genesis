@@ -23,7 +23,6 @@ const mix: Record<string, number> = {};
 for (const e of els) mix[e.confidence] = (mix[e.confidence] || 0) + 1;
 const nvCount = els.filter((e) => e.needs_verification).length;
 const safCount = els.filter((e) => ((e as any).safety_flags ?? []).length > 0).length;
-const gapCount = els.filter((e) => ((e as any).research_gaps ?? []).length > 0).length;
 const refUnv = els.filter((e) => ['', 'needs verification'].includes(String(e.references ?? '').trim().toLowerCase())).length;
 
 const PLACEHOLDER = new Set(['not listed', 'needs verification', 'unknown', 'none', 'tbd', 'pending']);
@@ -100,7 +99,6 @@ const repRefs: string[] = [];
     <p class="muted">
       {nvCount > 0 && <span class="badge nv">{nvCount} need verification</span>}
       {' '}{safCount > 0 && <span class="badge safe">{safCount} reference only</span>}
-      {' '}{gapCount > 0 && <span class="badge">{gapCount} with open questions</span>}
       {' '}{refUnv > 0 && <span class="badge nv">{refUnv} references without source</span>}
     </p>
     <table class="wikitable">
