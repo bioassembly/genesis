@@ -1,0 +1,52 @@
+---
+import { sitePath } from '../site';
+/**
+ * Categories index: all 20 active classification domains with names, counts,
+ * subclass counts, and confidence mix.
+ */
+import WikiLayout from '../layouts/WikiLayout.astro';
+import taxonomy from '../data/taxonomy.json';
+import meta from '../data/meta.json';
+import data from '../data/registry.json';
+import { CATEGORY_GUIDE } from '../components/categories';
+
+const m: any = meta;
+const cats: string[] = Object.keys(taxonomy).sort();
+function confMix(c: string): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const e of (data as any[])) {
+    if (e.category !== c) continue;
+    out[e.confidence] = (out[e.confidence] || 0) + 1;
+  }
+  return out;
+}
+---
+<WikiLayout
+  title="Classification domains"
+  crumbs={[{ label: 'Library', href: sitePath('') }, { label: 'Classification domains' }]}
+  description="Browse GENESIS by classification domain: 20 categories from protein-coding elements to unclassified candidates."
+>
+<h1>Classification domains</h1>
+<p class="lede">
+  {m.domains} active domains (A to S, plus U), {m.count} element records. Letters are filing codes, not
+  quality grades. <b>B</b> holds major regulatory switches, <b>C</b> holds core initiation and termination
+  signals, and <b>U</b> is a holding area for candidate or disputed loci. Unsure where to look? Start with
+  <a href={sitePath('glossary')}>the glossary</a>.
+</p>
+<div class="grid-3">
+  {cats.map((c) => {
+    const t: any = (taxonomy as any)[c];
+    const mix = confMix(c);
+    const g = (CATEGORY_GUIDE as any)[c];
+    return (
+      <div class="card">
+        <h3><a href={sitePath(`category/${c}`)}>{c}: {g?.title ?? (t?.name ?? c).replace(/_/g, ' ')}</a></h3>
+        <p>{g?.blurb ?? ''}</p>
+        <p><span class="badge">{m.byCat?.[c] ?? 0} elements</span>
+        <span class="muted">{(t?.subclasses ?? []).length} subclasses</span></p>
+        <p class="muted">{['L1','L2','L3','L4','L5','L6'].filter((l) => mix[l]).map((l) => `${l}: ${mix[l]}`).join(', ')}</p>
+      </div>
+    );
+  })}
+</div>
+</WikiLayout>

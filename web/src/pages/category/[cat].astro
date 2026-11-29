@@ -1,0 +1,179 @@
+---
+import { sitePath } from '../../site';
+/**
+ * Category page: domain overview, subclass vocabulary, field coverage,
+ * per-page verified citations, and a filterable element table.
+ */
+import WikiLayout from '../../layouts/WikiLayout.astro';
+import CitationList from '../../components/CitationList.astro';
+import taxonomy from '../../data/taxonomy.json';
+import data from '../../data/registry.json';
+import packs from '../../data/context_packs.json';
+import { CATEGORY_GUIDE } from '../../components/categories';
+
+export async function getStaticPaths() {
+  const cats = Object.keys(taxonomy).sort();
+  return cats.map((c) => ({ params: { cat: c } }));
+}
+const { cat } = Astro.params;
+const els: any[] = (data as any[]).filter((e) => e.category === cat);
+const t: any = (taxonomy as any)[cat] ?? { name: cat, subclasses: [] };
+const pretty: string = (t.name ?? cat).replace(/_/g, ' ');
+const mix: Record<string, number> = {};
+for (const e of els) mix[e.confidence] = (mix[e.confidence] || 0) + 1;
+const nvCount = els.filter((e) => e.needs_verification).length;
+const safCount = els.filter((e) => ((e as any).safety_flags ?? []).length > 0).length;
+const gapCount = els.filter((e) => ((e as any).research_gaps ?? []).length > 0).length;
+const refUnv = els.filter((e) => ['', 'needs verification'].includes(String(e.references ?? '').trim().toLowerCase())).length;
+
+const PLACEHOLDER = new Set(['not listed', 'needs verification', 'unknown', 'none', 'tbd', 'pending']);
+const packBase: string[] = (packs as any)._meta?.core ?? [];
+const packExtra: string[] = ((packs as any).packs ?? {})[cat] ?? [];
+const packF: string[] = [...packBase, ...packExtra].filter((f) => els.length === 0 || f in els[0]);
+const coverage = packF.map((f) => {
+  const c = els.filter((e) => {
+    const v = (e as any)[f];
+    if (v == null) return false;
+    if (typeof v === 'object') return Object.keys(v).length > 0;
+    const s = String(v).trim();
+    return !!s && !PLACEHOLDER.has(s.toLowerCase());
+  }).length;
+  return { f, c, pct: els.length ? Math.round((100 * c) / els.length) : 0 };
+});
+const q = Astro.url.searchParams.get('q') ?? '';
+const shown = els.filter((e) => !q || (e.name + ' ' + ((e.synonyms ?? []).join(' ')) + ' ' + ((e.abbreviations ?? []).join(' ')) + ' ' + e.definition + ' ' + (e.motif ?? '') + ' ' + (e.biological_role ?? '')).toLowerCase().includes(q.toLowerCase()));
+
+const repRefs: string[] = [];
+{
+  const seen = new Set<string>();
+  for (const e of els) {
+    for (const part of String(e.references ?? '').split(';').map((s: string) => s.trim()).filter(Boolean)) {
+      if (!/\bverified \d{4}-\d{2}-\d{2}\b/.test(part)) continue;
+      if (seen.has(part)) continue;
+      seen.add(part);
+      repRefs.push(part);
+      if (repRefs.length >= 8) break;
+    }
+    if (repRefs.length >= 8) break;
+  }
+}
+---
+<WikiLayout
+  title={`Category ${cat}: ${((CATEGORY_GUIDE as any)[cat]?.title ?? pretty)}`}
+  crumbs={[
+    { label: 'Library', href: sitePath('') },
+    { label: 'Domains', href: sitePath('categories') },
+    { label: `${cat}: ${((CATEGORY_GUIDE as any)[cat]?.title ?? pretty)}` },
+  ]}
+  description={`GENESIS category ${cat} (${((CATEGORY_GUIDE as any)[cat]?.title ?? pretty)}): ${els.length} elements, subclass vocabulary, and confidence mix.`}
+>
+<h1>Category {cat}: {((CATEGORY_GUIDE as any)[cat]?.title ?? pretty)}</h1>
+<p>{((CATEGORY_GUIDE as any)[cat]?.blurb ?? '')}</p>
+{(cat === 'B' || cat === 'C') && (
+  <div class="callout">
+    <b>B or C?</b> Choose <b>B</b> for distal and modular regulatory switches (promoters, enhancers, silencers, insulators, operators).
+    Choose <b>C</b> for core initiation and termination signals (TATA box, initiator, start-site clusters, terminators, polyadenylation signals).
+  </div>
+)}
+<p class="lede">
+  <span class="badge">{els.length} elements</span>
+  {['L1','L2','L3','L4','L5','L6'].filter((l) => mix[l]).map((l) => <span class={`badge conf-${l}`}>{l}:{mix[l]}</span>)}
+  {nvCount > 0 && <span class="badge nv">{nvCount} need verification</span>}
+</p>
+
+<h2>What lives here</h2>
+<p>
+  Domain <b class="mono">{cat}</b> ({pretty}) groups {(t.subclasses ?? []).length} subclass terms
+  for classification. This release has {els.length} records in the domain.
+</p>
+{(t.subclasses?.length > 0) && (
+  <ul class="pill-list">{t.subclasses.map((s: string) => <li class="mono">{s.replace(/_/g, ' ')}</li>)}</ul>
+)}
+
+{els.length > 0 && (
+  <>
+    <h2>Field coverage</h2>
+    <p class="muted">
+      Counts show populated non-placeholder fields in the released records.
+      <a href={sitePath('data/context_packs.json')}>Download the field list</a>.
+    </p>
+    <p class="muted">
+      {nvCount > 0 && <span class="badge nv">{nvCount} need verification</span>}
+      {' '}{safCount > 0 && <span class="badge safe">{safCount} reference only</span>}
+      {' '}{gapCount > 0 && <span class="badge">{gapCount} with open questions</span>}
+      {' '}{refUnv > 0 && <span class="badge nv">{refUnv} references without source</span>}
+    </p>
+    <table class="wikitable">
+      <thead><tr><th>Field</th><th>Populated</th><th>Share</th></tr></thead>
+      <tbody>
+        {coverage.map((r) => (
+          <tr>
+            <td class="mono">{r.f.replace(/_/g, ' ')}</td>
+            <td>{r.c}/{els.length}</td>
+            <td>{r.pct}%</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </>
+)}
+
+<h2>Elements</h2>
+<form method="get" role="search">
+  <input id="cat-q" class="search-big" type="search" name="q" placeholder={`Filter ${els.length} elements in ${cat}…`} value={q} />
+</form>
+<div class="table-wrap">
+<table class="wikitable" style="margin-top:0.6rem">
+  <thead><tr><th>ID</th><th>Name</th><th>Conf</th><th>Function</th><th>Motif / sequence</th></tr></thead>
+  <tbody id="cat-rows">
+    {shown.map((e) => (
+      <tr>
+        <td class="mono"><a href={sitePath(`element/${e.id.replace(':', '_')}`)}>{e.id}</a></td>
+        <td><a href={sitePath(`element/${e.id.replace(':', '_')}`)}>{e.name}</a>{e.needs_verification && <span class="badge nv">needs verification</span>}{(e.safety_flags?.length > 0) && <span class="badge safe">Reference only</span>}</td>
+        <td><span class={`badge conf-${e.confidence}`}>{e.confidence}</span></td>
+        <td>{e.biological_role || 'not listed'}</td>
+        <td class="mono">{e.motif || 'not listed'}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+</div>
+{shown.length !== els.length && <p class="muted">Showing {shown.length} of {els.length}.</p>}
+<p class="muted" id="cat-count"></p>
+
+<h2>Representative citations (this page)</h2>
+<p class="muted">Verified references sampled from member records. Full per-record citations live on each element page.</p>
+<CitationList refs={repRefs.join('; ')} compact={true} />
+
+<script is:inline>
+(function () {
+  var input = document.getElementById('cat-q');
+  var tbody = document.getElementById('cat-rows');
+  if (!input || !tbody) return;
+  var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+  var note = document.getElementById('cat-count');
+  function apply() {
+    var needle = input.value.toLowerCase();
+    var n = 0;
+    rows.forEach(function (tr) {
+      var hit = !needle || tr.textContent.toLowerCase().indexOf(needle) >= 0;
+      tr.style.display = hit ? '' : 'none';
+      if (hit) n++;
+    });
+    if (note) note.textContent = needle ? ('Showing ' + n + ' of ' + rows.length + '.') : '';
+    try {
+      var u = new URL(window.location.href);
+      if (needle) u.searchParams.set('q', input.value); else u.searchParams.delete('q');
+      history.replaceState(null, '', u.toString());
+    } catch (err) {}
+  }
+  try {
+    var cqp = new URL(window.location.href).searchParams.get('q');
+    if (cqp) { input.value = cqp; apply(); }
+  } catch (err) { /* non-fatal */ }
+  input.addEventListener('input', apply);
+  var form = input.closest('form');
+  if (form) form.addEventListener('submit', function (ev) { ev.preventDefault(); apply(); });
+})();
+</script>
+</WikiLayout>

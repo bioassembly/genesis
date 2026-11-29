@@ -1,0 +1,75 @@
+{
+  "version": "0.3.0",
+  "levels": {
+    "L1": {
+      "label": "experimentally supported in multiple independent systems",
+      "gate": ">=2 distinct evidence tags, including an experimental assay tag"
+    },
+    "L2": {
+      "label": "experimentally supported in at least one system",
+      "gate": ">=1 experimental assay tag"
+    },
+    "L3": {
+      "label": "strong computational prediction",
+      "gate": "conservation and another genomic signal"
+    },
+    "L4": {
+      "label": "weak computational prediction",
+      "gate": "single signal, no conservation"
+    },
+    "L5": {
+      "label": "hypothetical or disputed",
+      "gate": "conflicting evidence or model-only"
+    },
+    "L6": {
+      "label": "evidence tier pending review",
+      "gate": "needs_verification=true"
+    }
+  },
+  "evidence_tags": {
+    "experimental": [
+      "ATAC-seq supported",
+      "CAGE supported",
+      "CRISPR deletion supported",
+      "CRISPRa supported",
+      "CRISPRi supported",
+      "Capture-C supported",
+      "ChIA-PET supported",
+      "ChIP-seq supported",
+      "DNase-seq supported",
+      "GRO-seq supported",
+      "HT-SELEX supported",
+      "Hi-C supported",
+      "PBM supported",
+      "PLAC-seq supported",
+      "PRO-seq supported",
+      "RAMPAGE supported",
+      "RNA-seq supported",
+      "SELEX supported",
+      "electrophoretic mobility shift assay supported",
+      "mass spectrometry supported",
+      "mutagenesis supported",
+      "reporter assay supported",
+      "single-cell multiomics supported",
+      "synthetic biology validated",
+      "transgenic reporter supported"
+    ],
+    "conservation": [
+      "comparative genomics supported",
+      "phylogenetic conservation supported"
+    ],
+    "association": [
+      "GWAS-supported regulatory association",
+      "clinical association supported",
+      "eQTL-supported association"
+    ]
+  },
+  "rules": [
+    "Test that L1 and L2 have an experimental assay tag. Association and conservation tags alone are insufficient.",
+    "Test that L3 has a conservation tag and another evidence tag, and that L4 has no conservation tag.",
+    "Empty evidence list forces L6 and needs_verification=true.",
+    "Keep flagged annotations below L1 pending a separate curator review workflow.",
+    "Prediction-only records can receive L3 through L6. Unresolved disputes can receive L5 or L6.",
+    "Curators verify the claim, experimental systems, genomic signals, and disputed evidence against the sources."
+  ]
+}

@@ -1,0 +1,144 @@
+---
+/**
+ * Sequence tools: degenerate motif scan + reverse complement / GC utils.
+ * 100% client-side. Motif scan matches the user's DNA against every curated
+ * IUPAC motif in the registry: it is a consensus-motif scan, NOT a genome
+ * BLAST (the inventory curates motifs, not genome assemblies).
+ */
+import WikiLayout from '../layouts/WikiLayout.astro';
+import { sitePath } from '../site';
+import meta from '../data/meta.json';
+const m: any = meta;
+---
+<WikiLayout
+  title="Sequence tools"
+  crumbs={[{ label: 'Library', href: sitePath('') }, { label: 'Sequence tools' }]}
+  description="Scan DNA against all curated GENESIS IUPAC motifs; reverse-complement and GC utilities."
+>
+<h1>Sequence tools</h1>
+<p class="lede">
+  Scan your DNA against all <b>{m.iupacMotifs} curated IUPAC motifs</b>, or run quick
+  sequence arithmetic. Everything runs in your browser: no data leaves the page.
+</p>
+
+<h2>Motif scan</h2>
+<div class="callout">
+  <b>Scope:</b> Consensus-motif scan over curated motifs (e.g. <span class="mono">TATAWAAR</span>),
+  both strands optional. This is <b>not</b> a genome BLAST: GENESIS curates element
+  motifs, not genome assemblies, so there is no genome database to search.
+  Tick <b>tolerant</b> for near-matches with a few letters different; still
+  consensus-level only, with no significance scores.
+</div>
+<label for="t-seq">DNA sequence (A/C/G/T/N; U is read as T; up to 20,000 bp)</label>
+<textarea id="t-seq" rows="5" class="search-big mono" placeholder="e.g. CTATAAAAGGGCAGGTCAnnnAGGTCA">CTATAAAAGGGCAGGTCAAAAGGTCATATATATCGCGTGCCCGGGTTCACGTGAATTGTGAGCGGATAACAATT</textarea>
+<div class="filters">
+  <label class="inline"><input id="t-both" type="checkbox" checked /> both strands</label>
+  <label class="inline"><input id="t-tol" type="checkbox" /> tolerant (up to <input id="t-mm" type="number" value="1" min="1" max="3" style="width:3rem" /> mismatches)</label>
+  <label class="inline">Max hits shown per motif <input id="t-max" type="number" value="5" min="1" max="20" style="width:4.5rem" /></label>
+  <button id="t-run" type="button">Scan motifs</button>
+</div>
+<p class="muted" id="t-status" aria-live="polite"></p>
+<div class="out" id="t-out"><span class="muted">Press “Scan motifs”.</span></div>
+
+<h2>Reverse complement &amp; composition</h2>
+<label for="c-seq">DNA sequence</label>
+<textarea id="c-seq" rows="3" class="search-big mono" placeholder="ACGT…">AATTGTGAGCGGATAACAATT</textarea>
+<p><button id="c-run" type="button">Analyze</button></p>
+<div class="out" id="c-out"><span class="muted">Press “Analyze”.</span></div>
+
+<script is:inline>
+(function () {
+  var base = document.documentElement.dataset.siteRoot;
+  var SETS = { A: 'A', C: 'C', G: 'G', T: 'T', U: 'T', R: 'AG', Y: 'CT', S: 'GC', W: 'AT', K: 'GT', M: 'AC', B: 'CGT', D: 'AGT', H: 'ACT', V: 'ACG', N: 'ACGT' };
+  function clean(s) { return (s || '').toUpperCase().replace(/U/g, 'T').replace(/[^A-Z]/g, ''); }
+  function isIUPAC(motif) {
+    return typeof motif === 'string' && /^[ACGTURYSWKMBDHVN]{4,40}$/i.test(motif.trim());
+  }
+  function rc(s) {
+    var comp = { A: 'T', T: 'A', C: 'G', G: 'C', N: 'N' };
+    return s.split('').reverse().map(function (b) { return comp[b] || 'N'; }).join('');
+  }
+  var motifs = [];
+  var status = document.getElementById('t-status');
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  fetch(base + 'data/registry.json').then(function (r) { return r.json(); }).then(function (d) {
+    motifs = d.filter(function (e) { return !(e.safety_flags || []).length && isIUPAC(e.motif); })
+      .map(function (e) { return { id: e.id, name: e.name, motif: e.motif.trim().toUpperCase(), url: base + 'element/' + e.id.replace(':', '_') }; });
+  }).catch(function () { status.textContent = 'Could not load motif index.'; });
+
+  function scanSeq(seq, motifBases, maxMM) {
+    var hits = [];
+    for (var i = 0; i + motifBases.length <= seq.length; i++) {
+      var mm = 0;
+      for (var j = 0; j < motifBases.length; j++) {
+        var q = seq[i + j];
+        if (!q || SETS[motifBases[j]].indexOf(q) < 0) { mm++; if (mm > maxMM) break; }
+      }
+      if (mm <= maxMM) hits.push({ p: i + 1, mm: mm });
+    }
+    return hits;
+  }
+  function exactCount(hits) { return hits.filter(function (h) { return h.mm === 0; }).length; }
+  function fmtHits(hits, maxH, rev, rawLen, motifLen) {
+    return hits.slice(0, maxH).map(function (h) {
+      var pos = rev ? (rawLen - h.p - motifLen + 2) : h.p;
+      return (rev ? '−' : '+') + pos + (h.mm ? ' (~' + h.mm + ')' : '');
+    }).join(', ') + (hits.length > maxH ? (rev ? ' (' + (hits.length - maxH) + ' more)' : ' (+' + (hits.length - maxH) + ' more)') : '');
+  }
+  document.getElementById('t-run').addEventListener('click', function () {
+    var raw = clean(document.getElementById('t-seq').value);
+    var out = document.getElementById('t-out');
+    if (!/^[ACGTN]+$/.test(raw)) { out.textContent = 'Invalid input: use only A, C, G, T, N.'; return; }
+    if (raw.length > 20000) { out.textContent = 'Sequence too long (max 20,000 bp after cleaning).'; return; }
+    if (!motifs.length) { out.textContent = 'Motif index not loaded yet.'; return; }
+    var both = document.getElementById('t-both').checked;
+    var maxH = Math.min(20, Math.max(1, parseInt(document.getElementById('t-max').value, 10) || 5));
+    var maxMM = document.getElementById('t-tol').checked
+      ? Math.min(3, Math.max(1, parseInt(document.getElementById('t-mm').value, 10) || 1)) : 0;
+    var rev = both ? rc(raw) : null;
+    var rows = [];
+    motifs.forEach(function (mo) {
+      if (mo.motif.length > raw.length) return;
+      var fwd = scanSeq(raw, mo.motif, maxMM);
+      var r = rev ? scanSeq(rev, mo.motif, maxMM) : [];
+      if (fwd.length || r.length) rows.push({ mo: mo, fwd: fwd, rev: r });
+    });
+    rows.sort(function (a, b) { return (exactCount(b.fwd) + exactCount(b.rev)) - (exactCount(a.fwd) + exactCount(a.rev)) || ((b.fwd.length + b.rev.length) - (a.fwd.length + a.rev.length)); });
+    status.textContent = rows.length + ' motif(s) hit in ' + raw.length + ' bp.'
+      + (maxMM ? ' Tolerant mode: up to ' + maxMM + ' mismatch(es); consensus-level only, no significance scores.' : '');
+    if (!rows.length) { out.textContent = 'No curated motif matches. Try a longer sequence or fewer N bases.'; return; }
+    out.innerHTML = '<table class="wikitable"><thead><tr><th>Motif</th><th>Hits</th><th>Forward positions</th>' + (both ? '<th>Reverse positions</th>' : '') + '</tr></thead><tbody>'
+      + rows.slice(0, 100).map(function (r) {
+        var f = fmtHits(r.fwd, maxH, false) || 'none';
+        var v = both ? (fmtHits(r.rev, maxH, true, raw.length, r.mo.motif.length) || 'none') : '';
+        return '<tr><td><a href="' + r.mo.url + '">' + esc(r.mo.name) + '</a><br><span class="mono muted">' + esc(r.mo.motif) + '</span></td>'
+          + '<td><span class="badge">' + (r.fwd.length + r.rev.length) + '</span></td>'
+          + '<td class="mono hit-pos">' + f + '</td>'
+          + (both ? '<td class="mono hit-pos">' + v + '</td>' : '') + '</tr>';
+      }).join('') + '</tbody></table>';
+  });
+
+  document.getElementById('c-run').addEventListener('click', function () {
+    var raw = clean(document.getElementById('c-seq').value);
+    var out = document.getElementById('c-out');
+    if (!raw) { out.textContent = 'Enter a sequence.'; return; }
+    if (!/^[ACGTN]*$/.test(raw)) { out.textContent = 'Invalid input: use only A, C, G, T, N.'; return; }
+    var gc = (raw.match(/[GC]/g) || []).length;
+    var counts = {};
+    raw.split('').forEach(function (b) { counts[b] = (counts[b] || 0) + 1; });
+    function cell(b) { return '<td class="mono">' + (counts[b] || 0) + '</td>'; }
+    out.innerHTML = '<table class="wikitable"><tbody>'
+      + '<tr><th>Length</th><td class="mono" colspan="5">' + raw.length + ' bp</td></tr>'
+      + '<tr><th>GC content</th><td class="mono" colspan="5">' + (100 * gc / raw.length).toFixed(1) + '%</td></tr>'
+      + '<tr><th>Base</th><td class="mono"><b>A</b></td><td class="mono"><b>C</b></td><td class="mono"><b>G</b></td><td class="mono"><b>T</b></td><td class="mono"><b>N</b></td></tr>'
+      + '<tr><th>Count</th>' + cell('A') + cell('C') + cell('G') + cell('T') + cell('N') + '</tr>'
+      + '</tbody></table>'
+      + '<p class="muted">Reverse complement:</p><pre class="out">' + rc(raw).replace(/(.{80})/g, '$1\n') + '</pre>';
+  });
+})();
+</script>
+</WikiLayout>

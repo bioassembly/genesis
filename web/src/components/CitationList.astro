@@ -1,0 +1,37 @@
+---
+import { sitePath } from '../site';
+/**
+ * CitationList: per-page references with links only to verifiable sources.
+ * - PMID:n -> Europe PMC
+ * - JASPAR MAxxxx -> JASPAR matrix page
+ * - SO:xxxxxxx -> OLS
+ * - free text (needs verification) -> plain text, never linked
+ */
+import { parseReferences, pmidUrl, jasparUrl, soUrl } from './citations';
+
+const { refs = '', compact = false } = Astro.props;
+const items = parseReferences(refs);
+---
+{items.length === 0 ? (
+  <p class="muted">No curated references yet (<em>needs verification</em>).</p>
+) : (
+  <ol class="ref-list">
+    {items.map((it) => (
+      <li>
+        <span>{it.text}</span>
+        {it.verified
+          ? <span class="badge conf-L1">dated check</span>
+          : <span class="badge nv">needs verification</span>}
+        <br />
+        {it.pmids.map((p) => <a href={pmidUrl(p)} target="_blank" rel="noopener">Europe PMC:{p}</a>)}
+        {it.pmids.length > 0 && (it.jaspar.length > 0 || it.soTerms.length > 0) && ', '}
+        {it.jaspar.map((j) => <a href={jasparUrl(j)} target="_blank" rel="noopener">JASPAR:MA{j}</a>)}
+        {it.jaspar.length > 0 && it.soTerms.length > 0 && ', '}
+        {it.soTerms.map((s) => <a href={soUrl(s)} target="_blank" rel="noopener">OLS:SO:{s}</a>)}
+      </li>
+    ))}
+  </ol>
+)}
+{!compact && (
+  <p class="muted">Dated checks verify citation metadata only, not independent peer review of the claim (<a href={sitePath('about')}>read the evidence and citation policy</a>).</p>
+)}

@@ -1,0 +1,108 @@
+---
+import { sitePath } from '../site';
+/**
+ * WikiLayout: shared chrome for the GENESIS web UI.
+ * Server-renders the category navigation so the sidebar works without JS.
+ */
+import taxonomy from '../data/taxonomy.json';
+import meta from '../data/meta.json';
+
+const { title = 'GENESIS', crumbs = [], description = '' } = Astro.props;
+const cats: string[] = Object.keys(taxonomy).sort();
+const byCat: Record<string, number> = (meta as any).byCat ?? {};
+const siteOrigin = (Astro.site?.origin ?? 'https://bioassembly.github.io').replace(/\/$/, '');
+const canonical = siteOrigin + Astro.url.pathname;
+const pageTitle = title.includes('GENESIS') ? title : `${title} - GENESIS`;
+const metaDesc = description || 'GENESIS: open, versioned genomic element reference library maintained under Bioassembly.';
+const crumbItems: Array<{ label: string; href?: string }> = (crumbs as any[]).map((c) =>
+  typeof c === 'string' ? { label: c } : c
+);
+---
+<!DOCTYPE html>
+<html lang="en" data-site-root={sitePath()}>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content={metaDesc} />
+<link rel="canonical" href={canonical} />
+<meta property="og:site_name" content="GENESIS (Bioassembly)" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content={pageTitle} />
+<meta property="og:description" content={metaDesc} />
+<meta property="og:url" content={canonical} />
+<meta name="twitter:card" content="summary" />
+<title>{pageTitle}</title>
+<link rel="stylesheet" href={sitePath(`style.css?v=${(meta as any).version ?? '0'}`)} />
+<link rel="icon" type="image/svg+xml" href={sitePath('favicon.svg')} />
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href={sitePath('')}><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="36" height="36" role="presentation" focusable="false"><ellipse cx="32" cy="53" rx="20" ry="4" fill="#e9ddc4"/><rect x="29.5" y="36" width="5" height="16" rx="2" fill="#7a5a3c"/><path d="M32 42 L23 34 M32 45 L41 36" stroke="#7a5a3c" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="32" cy="25" r="14" fill="#c4622d"/><circle cx="22" cy="30" r="8" fill="#d9a441"/><circle cx="42" cy="30" r="8" fill="#a85127"/><circle cx="32" cy="18" r="7" fill="#d9a441"/><circle cx="26" cy="23" r="3.5" fill="#7d8450"/><circle cx="38" cy="22" r="3" fill="#7d8450"/></svg></span>GENESIS</a>
+    <span class="tagline">Genomic element reference library</span>
+    <form class="topsearch" method="get" action={sitePath('search')} role="search">
+      <input type="search" name="q" placeholder="Search GENESIS…" aria-label="Search GENESIS" />
+      <button type="submit">Search</button>
+    </form>
+    <nav class="topnav" aria-label="Primary">
+      <a href={sitePath('')}>Library</a>
+      <a href={sitePath('tools')}>Tools</a>
+      <a href={sitePath('glossary')}>Glossary</a>
+      <a href={sitePath('about')}>About</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <aside class="sidebar">
+    <h3>Start here</h3>
+    <ul>
+      <li><a href={sitePath('')}>Library home</a></li>
+      <li><a href={sitePath('glossary')}>Glossary</a></li>
+      <li><a href={sitePath('about')}>Evidence &amp; scope</a></li>
+    </ul>
+    <h3>Explore</h3>
+    <ul>
+      <li><a href={sitePath('search')}>Advanced search</a></li>
+      <li><a href={sitePath('categories')}>Classification domains</a></li>
+      <li><a href={sitePath('tools')}>Sequence tools</a></li>
+      <li><a href={sitePath('downloads')}>Downloads &amp; API</a></li>
+      <li><a href={sitePath('stats')}>Statistics</a></li>
+    </ul>
+    <h3>Domains</h3>
+    <ul class="catnav">
+      {cats.map((c) => (
+        <li>
+          <a href={sitePath(`category/${c}`)} title={(taxonomy as any)[c]?.name ?? c}>
+            <span class="cat-letter">{c}</span>
+            <span class="cat-count">{byCat[c] ?? 0}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <h3>At a glance</h3>
+    <p class="side-note">
+      {(meta as any).count ?? 0} records,
+      {(meta as any).needsVerification ?? 0} need verification.
+      Living inventory, no completeness claim.
+    </p>
+  </aside>
+  <main id="main-content" class="article" tabindex="-1">
+    {crumbItems.length > 0 && (
+      <nav class="crumbs" aria-label="Breadcrumb">
+        {crumbItems.map((c, i) => (
+          <span>
+            {i > 0 && ' › '}
+            {c.href ? <a href={c.href}>{c.label}</a> : c.label}
+          </span>
+        ))}
+      </nav>
+    )}
+    <slot />
+  </main>
+</div>
+<footer class="foot">
+  GENESIS v{meta.version}, maintained under Bioassembly (<a href={sitePath('about#cite')}>Cite GENESIS</a>)
+</footer>
+</body>
+</html>

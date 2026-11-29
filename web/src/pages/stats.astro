@@ -1,0 +1,70 @@
+---
+import { sitePath } from '../site';
+/**
+ * Statistics dashboard: server-rendered SVG-free bar charts (pure HTML/CSS)
+ * from registry meta. Documents inventory composition and curation progress.
+ */
+import WikiLayout from '../layouts/WikiLayout.astro';
+import { EVIDENCE_TIER_LABELS } from '../components/citations';
+import taxonomy from '../data/taxonomy.json';
+import meta from '../data/meta.json';
+const m: any = meta;
+const cats: string[] = Object.keys(taxonomy).sort();
+const maxCat: number = Math.max(...cats.map((c) => m.byCat?.[c] ?? 0));
+const confOrder = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'];
+const maxConf: number = Math.max(...confOrder.map((l) => m.byConf?.[l] ?? 0));
+const evList: Array<{ tag: string; n: number }> = m.topEvidence ?? [];
+const maxEv: number = Math.max(1, ...evList.map((x) => x.n));
+const unmarked = m.count - m.needsVerification;
+const pct = (n: number) => (100 * n / Math.max(1, m.count)).toFixed(1);
+---
+<WikiLayout
+  title="Statistics"
+  crumbs={[{ label: 'Library', href: sitePath('') }, { label: 'Statistics' }]}
+  description="GENESIS inventory statistics: records per category, confidence mix, curation progress, evidence coverage."
+>
+<h1>Statistics</h1>
+<p class="lede">Inventory v{m.version ?? '?'}: composition and curation progress at a glance.</p>
+
+<div class="stat-row">
+  <div class="stat"><b>{m.count}</b><span>element records</span></div>
+  <div class="stat"><b>{unmarked} ({pct(unmarked)}%)</b><span>without a record verification flag</span></div>
+  <div class="stat"><b>{m.needsVerification} ({pct(m.needsVerification)}%)</b><span>need verification</span></div>
+  <div class="stat"><b>{m.datedCitationPresent}</b><span>with a dated citation check</span></div>
+  <div class="stat"><b>{m.safetyFlagged}</b><span>reference only</span></div>
+  <div class="stat"><b>{m.evidenceReviewPending}</b><span>evidence tiers pending review</span></div>
+</div>
+
+<h2>Curation progress</h2>
+<div class="bar-row"><span>Without verification flag</span><div class="bar-track"><div class="bar-fill conf" style={`width:${pct(unmarked)}%`}></div></div><span class="bar-num">{unmarked}</span></div>
+<div class="bar-row"><span>Needs verification</span><div class="bar-track"><div class="bar-fill" style={`width:${pct(m.needsVerification)}%`}></div></div><span class="bar-num">{m.needsVerification}</span></div>
+<p class="muted">Record review flags, assigned tiers, and dated citation checks measure different parts of curation.</p>
+
+<h2>Records per category</h2>
+{cats.map((c) => (
+  <div class="bar-row">
+    <span><a href={sitePath(`category/${c}`)}>{c}: {((taxonomy as any)[c]?.name ?? '').replace(/_/g, ' ')}</a></span>
+    <div class="bar-track"><div class="bar-fill" style={`width:${(100 * (m.byCat?.[c] ?? 0) / maxCat).toFixed(1)}%`}></div></div>
+    <span class="bar-num">{m.byCat?.[c] ?? 0}</span>
+  </div>
+))}
+
+<h2>Confidence mix</h2>
+{confOrder.map((l) => (
+  <div class="bar-row">
+    <span><span class={`badge conf-${l}`}>{l}</span> <span class="muted">{EVIDENCE_TIER_LABELS[l]}</span></span>
+    <div class="bar-track"><div class="bar-fill conf" style={`width:${(100 * (m.byConf?.[l] ?? 0) / maxConf).toFixed(1)}%`}></div></div>
+    <span class="bar-num">{m.byConf?.[l] ?? 0}</span>
+  </div>
+))}
+<p><a href={sitePath('about')}>Evidence tier rubric</a></p>
+
+<h2>Top evidence tags</h2>
+{evList.map((x) => (
+  <div class="bar-row">
+    <span>{x.tag}</span>
+    <div class="bar-track"><div class="bar-fill" style={`width:${(100 * x.n / maxEv).toFixed(1)}%`}></div></div>
+    <span class="bar-num">{x.n}</span>
+  </div>
+))}
+</WikiLayout>

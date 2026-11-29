@@ -1,0 +1,31 @@
+---
+/**
+ * Glossary: every acronym used on GENESIS pages, spelled out once.
+ * Standard dictionary expansions only. Linked from element pages and nav.
+ */
+import WikiLayout from '../layouts/WikiLayout.astro';
+import { sitePath } from '../site';
+import { GLOSSARY } from '../components/acronyms';
+
+const terms = Object.entries(GLOSSARY).sort((a, b) => a[0].localeCompare(b[0]));
+---
+<WikiLayout
+  title="Glossary"
+  crumbs={[{ label: 'Library', href: sitePath('') }, { label: 'Glossary' }]}
+  description="GENESIS glossary: acronyms spelled out on first use across element pages."
+>
+<h1>Glossary</h1>
+<p class="lede">
+  House rule: the full term comes first with the acronym in parentheses, then
+  the acronym alone. Example: transcription start site (TSS) first, TSS after.
+  Dotted terms anywhere on the site show their meaning on hover.
+</p>
+<table class="wikitable">
+  <thead><tr><th>Short</th><th>Stands for</th></tr></thead>
+  <tbody>
+    {terms.map(([short, full]) => (
+      <tr><td class="mono"><abbr title={full}>{short}</abbr></td><td>{full}</td></tr>
+    ))}
+  </tbody>
+</table>
+</WikiLayout>

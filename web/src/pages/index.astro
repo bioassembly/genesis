@@ -1,0 +1,263 @@
+---
+import { sitePath } from '../site';
+/**
+ * Library home: overview, live stats, category cards, and searchable element table.
+ * Client-side search filters against /data/registry.json via shared catalog-search.js.
+ */
+import WikiLayout from '../layouts/WikiLayout.astro';
+import taxonomy from '../data/taxonomy.json';
+import meta from '../data/meta.json';
+import data from '../data/registry.json';
+
+const q = Astro.url.searchParams.get('q') ?? '';
+const cat = Astro.url.searchParams.get('cat') ?? '';
+const conf = Astro.url.searchParams.get('conf') ?? '';
+const onlyNV = Astro.url.searchParams.get('nv') === '1';
+const PAGE_SIZE = 25;
+const pageNum = Math.max(1, parseInt(Astro.url.searchParams.get('page') ?? '1', 10) || 1);
+
+function matches(e: any): boolean {
+  if (cat && e.category !== cat) return false;
+  if (conf && e.confidence !== conf) return false;
+  if (onlyNV && !e.needs_verification) return false;
+  if (q) {
+    const hay = [
+      e.id, e.name, (e.synonyms || []).join(' '), (e.abbreviations || []).join(' '),
+      e.definition, e.motif || '', e.biological_role || '',
+    ].join(' ').toLowerCase();
+    if (!hay.includes(q.toLowerCase())) return false;
+  }
+  return true;
+}
+const matched = (data as any[]).filter(matches);
+const total = matched.length;
+const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+const safePage = Math.min(pageNum, totalPages);
+const results = matched.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+const from = total === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
+const to = Math.min(safePage * PAGE_SIZE, total);
+function pageHref(p: number): string {
+  const s = new URLSearchParams();
+  if (q) s.set('q', q);
+  if (cat) s.set('cat', cat);
+  if (conf) s.set('conf', conf);
+  if (onlyNV) s.set('nv', '1');
+  s.set('page', String(p));
+  return `?${s.toString()}#search`;
+}
+const m: any = meta;
+const cats: string[] = Object.keys(taxonomy).sort();
+const pretty: Record<string, string> = Object.fromEntries(
+  cats.map((c) => [c, ((taxonomy as any)[c]?.name ?? c).replace(/_/g, ' ')])
+);
+---
+<WikiLayout
+  title="GENESIS Library"
+  description="GENESIS is an open, versioned genomic element reference library maintained under Bioassembly."
+>
+<h1>GENESIS Library</h1>
+<div class="hero">
+<p class="lede">GENESIS is an open, versioned reference library of {m.count} genomic element classes across {m.domains} biological and synthetic-biology domains, bringing together definitions, sequence motifs, ontology mappings, evidence tiers, and primary literature citations. The catalog is under active curation and has not undergone independent scientific peer review.</p>
+<div class="hero-tree" aria-hidden="true">
+<svg viewBox="0 0 150 170" role="presentation" focusable="false">
+  <ellipse cx="75" cy="152" rx="50" ry="9" fill="#e9ddc4"/>
+  <rect x="70" y="106" width="10" height="44" rx="4" fill="#7a5a3c"/>
+  <path d="M75 120 L55 102 M75 128 L95 108" stroke="#7a5a3c" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <circle cx="75" cy="72" r="38" fill="#c4622d" opacity="0.92"/>
+  <circle cx="52" cy="88" r="23" fill="#d9a441" opacity="0.92"/>
+  <circle cx="98" cy="88" r="23" fill="#a85127" opacity="0.92"/>
+  <circle cx="75" cy="53" r="21" fill="#d9a441" opacity="0.88"/>
+  <circle cx="60" cy="65" r="9" fill="#7d8450" opacity="0.85"/>
+  <circle cx="91" cy="63" r="8" fill="#7d8450" opacity="0.85"/>
+  <ellipse cx="30" cy="136" rx="5" ry="3" fill="#c4622d" transform="rotate(-30 30 136)"/>
+  <ellipse cx="120" cy="132" rx="5" ry="3" fill="#d9a441" transform="rotate(25 120 132)"/>
+  <ellipse cx="106" cy="148" rx="4" ry="2.6" fill="#a85127" transform="rotate(-18 106 148)"/>
+</svg>
+</div>
+</div>
+
+<h2 id="search">Search elements</h2>
+<form id="search-form" method="get" action="#search" role="search">
+  <input id="f-q" class="search-big" type="search" name="q" aria-label="Search elements" placeholder="Search by name, identifier, Sequence Ontology ID, motif, or description" value={q} />
+  <div class="chip-row" aria-label="Example searches">
+    <span class="muted">Examples:</span>
+    <a class="chip" href="?q=TATA+box#search" data-example-q="TATA box">TATA box</a>
+    <a class="chip" href="?q=SO%3A0000174#search" data-example-q="SO:0000174">SO:0000174</a>
+    <a class="chip" href="?q=Kozak#search" data-example-q="Kozak">Kozak</a>
+    <a class="chip" href="?q=CRISPR+array#search" data-example-q="CRISPR array">CRISPR array</a>
+  </div>
+  <div class="filters">
+    <label>Category
+      <select id="f-cat" name="cat">
+        <option value="">All domains</option>
+        {cats.map((c) => <option value={c} selected={cat === c}>{c}: {pretty[c]}</option>)}
+      </select>
+    </label>
+    <label>Confidence
+      <select id="f-conf" name="conf">
+        <option value="">Any</option>
+        {['L1','L2','L3','L4','L5','L6'].map((l) => <option value={l} selected={conf === l}>{l}</option>)}
+      </select>
+    </label>
+    <label class="inline"><input id="f-nv" type="checkbox" name="nv" value="1" checked={onlyNV} /> needs-verification only</label>
+    <button type="submit">Search</button>
+  </div>
+</form>
+<p class="muted" id="result-count" role="status">Showing {from} to {to} of {total} matching records.</p>
+<div class="table-wrap">
+<table class="wikitable" id="results">
+  <thead><tr><th>ID</th><th>Name</th><th>Cat</th><th>Tier</th><th>Annotation</th><th>Motif</th></tr></thead>
+  <tbody>
+    {results.map((e: any) => (
+      <tr>
+        <td class="mono"><a href={sitePath(`element/${e.id.replace(':', '_')}`)}>{e.id}</a></td>
+        <td><a href={sitePath(`element/${e.id.replace(':', '_')}`)}>{e.name}</a>{e.needs_verification && <span class="badge nv">needs verification</span>}{(e.safety_flags?.length > 0) && <span class="badge safe">Reference only</span>}</td>
+        <td>{e.category}</td>
+        <td><span class={`badge conf-${e.confidence}`}>{e.confidence}</span></td>
+        <td>{e.biological_role || e.definition || 'Pending annotation'}</td>
+        <td class="mono">{e.motif || 'not listed'}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+</div>
+<nav class="pager" id="pager" aria-label="Search result pages">
+  <a id="pg-prev" href={pageHref(safePage - 1)}>Prev</a>
+  <span class="muted" id="pg-info">Page {safePage} of {totalPages}</span>
+  <a id="pg-next" href={pageHref(safePage + 1)}>Next</a>
+</nav>
+
+<h2>Browse by category</h2>
+<div class="grid-3">
+  {cats.map((c) => (
+    <div class="card">
+      <h3><a href={sitePath(`category/${c}`)}>{c}: {pretty[c]}</a></h3>
+      <p><span class="badge">{m.byCat?.[c] ?? 0} elements</span>
+      <span class="muted">{((taxonomy as any)[c]?.subclasses ?? []).length} subclasses</span></p>
+      <p class="muted">{(((taxonomy as any)[c]?.subclasses ?? []).slice(0, 4).join(', ') || '').replace(/_/g, ' ')}</p>
+    </div>
+  ))}
+</div>
+
+<h2>Explore the catalog</h2>
+<div class="grid-2">
+  <div class="card"><h3><a href={sitePath('search')}>Advanced search</a></h3><p>Filter the catalog by category, tier, evidence, and origin.</p></div>
+  <div class="card"><h3><a href={sitePath('tools')}>Sequence tools</a></h3><p>Scan DNA against all {m.iupacMotifs} curated IUPAC motifs; reverse-complement and GC utilities.</p></div>
+  <div class="card"><h3><a href={sitePath('downloads')}>Downloads &amp; API</a></h3><p>Download the versioned search index and individual records.</p></div>
+  <div class="card"><h3><a href={sitePath('stats')}>Statistics</a></h3><p>Composition, confidence mix, curation progress, evidence coverage.</p></div>
+</div>
+
+<p>Review <a href={sitePath('about')}>evidence tiers and citation status</a>, or <a href={sitePath('about#cite')}>cite GENESIS</a>.</p>
+
+<script is:inline src={sitePath(`catalog-search.js?v=${m.version ?? '0'}`)}></script>
+<script is:inline>
+(function () {
+  var S = window.GENESIS_SEARCH;
+  var base = document.documentElement.dataset.siteRoot;
+  var form = document.getElementById('search-form');
+  var q = document.getElementById('f-q'), cat = document.getElementById('f-cat'),
+      conf = document.getElementById('f-conf'), nv = document.getElementById('f-nv');
+  var tbody = document.querySelector('#results tbody');
+  var count = document.getElementById('result-count');
+  var pager = document.getElementById('pager');
+  var info = document.getElementById('pg-info');
+  var index = null;
+  var PER = 25;
+  var page = 1;
+  var lastOut = [];
+
+  try {
+    var sp = new URLSearchParams(window.location.search);
+    if (sp.get('q')) q.value = sp.get('q');
+    if (sp.get('cat')) cat.value = sp.get('cat');
+    if (sp.get('conf')) conf.value = sp.get('conf');
+    if (sp.get('nv') === '1') nv.checked = true;
+    var pg = parseInt(sp.get('page'), 10);
+    if (!isNaN(pg) && pg > 1) page = pg;
+  } catch (err) { /* non-fatal */ }
+
+  function render() {
+    var totalPages = Math.max(1, Math.ceil(lastOut.length / PER));
+    if (page > totalPages) page = totalPages;
+    if (page < 1) page = 1;
+    var start = (page - 1) * PER;
+    var slice = lastOut.slice(start, start + PER);
+    tbody.innerHTML = slice.map(function (e) { return S.renderRow(base, e); }).join('');
+    count.textContent = lastOut.length
+      ? ('Showing ' + (start + 1) + ' to ' + Math.min(start + PER, lastOut.length) + ' of ' + lastOut.length + ' matching records.')
+      : 'No matching records.';
+    info.textContent = 'Page ' + page + ' of ' + totalPages;
+    function paint(el, on) {
+      if (!el || el.tagName !== 'A') return;
+      el.setAttribute('aria-disabled', on ? 'false' : 'true');
+      el.style.opacity = on ? '' : '0.4';
+      el.style.pointerEvents = on ? '' : 'none';
+      if (on) el.removeAttribute('tabindex'); else el.setAttribute('tabindex', '-1');
+    }
+    paint(document.getElementById('pg-prev'), page > 1);
+    paint(document.getElementById('pg-next'), page < totalPages);
+    try {
+      var u = new URL(window.location.href);
+      var params = {
+        q: q.value.trim(),
+        cat: cat.value,
+        conf: conf.value,
+        nv: nv.checked ? '1' : '',
+        page: page > 1 ? String(page) : '',
+      };
+      Object.entries(params).forEach(function (pair) {
+        if (pair[1]) u.searchParams.set(pair[0], pair[1]);
+        else u.searchParams.delete(pair[0]);
+      });
+      if (u.toString() !== window.location.href) history.replaceState(null, '', u.toString());
+    } catch (err) {}
+  }
+
+  function apply(resetPage) {
+    if (!index) return;
+    if (resetPage !== false) page = 1;
+    var rawQ = q.value.trim(), toks = rawQ.toLowerCase().split(/\s+/).filter(Boolean),
+        ccat = cat.value, cfv = conf.value, nnv = nv.checked;
+    lastOut = index.filter(function (e) {
+      if (ccat && e.category !== ccat) return false;
+      if (cfv && e.confidence !== cfv) return false;
+      if (nnv && !e.needs_verification) return false;
+      if (toks.length) {
+        var h = S.haystack(e, false);
+        if (!toks.every(function (t) { return h.indexOf(t) >= 0; })) return false;
+      }
+      return true;
+    });
+    if (rawQ) lastOut = S.sortByRelevance(lastOut, rawQ, false);
+    render();
+  }
+
+  S.loadIndex(base).then(function (d) {
+    index = d;
+    function update() { apply(true); }
+    q.addEventListener('input', update);
+    [cat, conf, nv].forEach(function (filter) { filter.addEventListener('change', update); });
+    document.querySelectorAll('[data-example-q]').forEach(function (chip) {
+      chip.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        q.value = chip.dataset.exampleQ || '';
+        apply(true);
+      });
+    });
+    apply(false);
+  }).catch(function () {
+    count.textContent = 'Search is unavailable. Browse the sample records or categories.';
+  });
+
+  pager.addEventListener('click', function (ev) {
+    if (!index) return;
+    var t = ev.target;
+    if (!t || t.tagName !== 'A') return;
+    if (t.id === 'pg-prev') { ev.preventDefault(); if (page > 1) { page--; render(); } }
+    if (t.id === 'pg-next') { ev.preventDefault(); page++; render(); }
+    document.getElementById('search').scrollIntoView();
+  });
+  form.addEventListener('submit', function (ev) { if (index) { ev.preventDefault(); apply(true); } });
+})();
+</script>
+</WikiLayout>

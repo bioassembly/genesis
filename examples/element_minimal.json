@@ -1,0 +1,12 @@
+{
+  "id": "GENELEM:0001",
+  "name": "TATA box example",
+  "category": "C",
+  "subcategory": "TATA_box",
+  "definition": "AT-rich core promoter element bound by TATA-box binding protein (TBP) ~25-30 bp upstream of transcription start site (TSS).",
+  "confidence": "L6",
+  "natural_vs_synthetic": "natural",
+  "needs_verification": true,
+  "motif": "TATAWAAR",
+  "experimental_evidence": []
+}

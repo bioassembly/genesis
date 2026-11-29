@@ -1,0 +1,82 @@
+---
+import WikiLayout from '../layouts/WikiLayout.astro';
+import { sitePath } from '../site';
+import { catalogBibtex, catalogCitation } from '../components/citations';
+import meta from '../data/meta.json';
+
+const tiers = [
+  ['L1', 'Multiple independent experimental systems and at least two distinct tags, including an experimental assay tag'],
+  ['L2', 'Experimental support in at least one system with an experimental assay tag'],
+  ['L3', 'Computational support from conservation and another genomic signal'],
+  ['L4', 'Computational support from a single signal without conservation support'],
+  ['L5', 'Hypothetical or disputed'],
+  ['L6', 'Evidence tier pending review'],
+];
+const counts: Record<string, number> = meta.byConf;
+const citation = catalogCitation(meta.version, meta.releaseYear);
+const bibtex = catalogBibtex(meta.version, meta.releaseYear);
+---
+<WikiLayout
+  title="Evidence and scope"
+  crumbs={[{ label: 'Library', href: sitePath('') }, { label: 'Evidence and scope' }]}
+  description="How GENESIS assigns evidence tiers, records citations, publishes annotations, and should be cited."
+>
+<h1>Evidence and scope</h1>
+<p class="lede">GENESIS v{meta.version} (maintained under Bioassembly) catalogs {meta.count} genomic element classes across {meta.domains} domains. Each record provides available annotations, evidence labels, and source checks. Coverage is incomplete and the catalog has not undergone independent scientific peer review.</p>
+
+<h2>Assigned evidence tiers</h2>
+<p>The table describes the curation rubric. Historical tier assignments remain under ongoing review. Tags describe evidence types; establishing independent experimental systems requires checking the cited studies.</p>
+<table class="wikitable">
+  <thead><tr><th>Tier</th><th>Curation criterion</th><th>Records assigned</th></tr></thead>
+  <tbody>
+    {tiers.map(([tier, criterion]) => <tr><td>{tier}</td><td>{criterion}</td><td>{counts[tier] ?? 0}</td></tr>)}
+  </tbody>
+</table>
+<p>{meta.evidenceReviewPending} records have a tier pending review. Their record pages retain available evidence tags and citations. The record verification flag can also mark other outstanding curation.</p>
+
+<h2>Citation status</h2>
+<p>A dated verification marker records a metadata check confirming that the cited PubMed identifier, Sequence Ontology term, or external database accession resolves to the stated publication or concept. Metadata verification is distinct from independent expert review of the underlying biological claim. A record can contain both dated and unchecked citations, and records lacking a dated citation check carry the <code>needs verification</code> flag.</p>
+
+<h2>Publication scope</h2>
+<p>Standard records publish curated definitions, consensus motifs, mechanisms, interacting molecules, and primary citations, along with browser-side motif scanning tools. Records labeled Reference only are redacted to classification and evidence annotations and excluded from sequence scanning.</p>
+
+<h2>Data source and versioning</h2>
+<p>The catalog is maintained in <code>data/elements.json</code>. Releases use the version in <code>CITATION.cff</code>. Please include the release version and the stable record identifier when citing a specific record.</p>
+
+<h2>Corrections and safety reports</h2>
+<p>To report a scientific error, ontology mismatch, or citation correction, open a public <a href="https://github.com/bioassembly/genesis/issues/new/choose" target="_blank" rel="noopener">scientific correction issue</a> on GitHub with the record identifier (<code>GENELEM:xxxx</code>) and primary source. To report a security vulnerability or confidential safety boundary concern privately, use <a href="https://github.com/bioassembly/genesis/security/advisories/new" target="_blank" rel="noopener">GitHub Private Vulnerability Reporting</a>.</p>
+
+<h2 id="cite">How to cite GENESIS</h2>
+<p>When using GENESIS in publications, courses, or software, cite the release below in American Psychological Association (APA) 7th edition or BibTeX format (or copy the record-level citation on any individual element page).</p>
+<div class="cite-box">
+  <div class="cite-box-head">
+    <b>APA 7th edition</b>
+    <button id="about-copy" class="secondary" type="button">Copy citation</button>
+  </div>
+  <code id="about-cite-text">{citation}</code>
+</div>
+<pre class="out" id="about-bibtex">{bibtex}</pre>
+<p><button id="about-copy-bib" class="secondary" type="button">Copy BibTeX</button></p>
+<p id="about-copy-status" role="status"></p>
+
+<script is:inline>
+(function () {
+  var status = document.getElementById('about-copy-status');
+  function wire(btnId, textId, label) {
+    var btn = document.getElementById(btnId);
+    var src = document.getElementById(textId);
+    if (!btn || !src) return;
+    btn.addEventListener('click', async function () {
+      try {
+        await navigator.clipboard.writeText(src.textContent);
+        status.textContent = label + ' copied.';
+      } catch (err) {
+        status.textContent = 'Select the ' + label.toLowerCase() + ' text to copy it.';
+      }
+    });
+  }
+  wire('about-copy', 'about-cite-text', 'Citation');
+  wire('about-copy-bib', 'about-bibtex', 'BibTeX');
+})();
+</script>
+</WikiLayout>

@@ -1,0 +1,9 @@
+---
+import WikiLayout from '../layouts/WikiLayout.astro';
+import { sitePath } from '../site';
+---
+<WikiLayout title="Page not found" description="Return to the GENESIS reference library.">
+  <h1>Page not found</h1>
+  <p>The page may have moved or may be unavailable in this release.</p>
+  <p><a href={sitePath()}>Return to the library</a> or <a href={sitePath('search')}>search for an element</a>.</p>
+</WikiLayout>

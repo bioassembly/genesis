@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="420pt" height="390pt"
+ viewBox="0.00 0.00 420.00 390.00" xmlns="http://www.w3.org/2000/svg">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(14.4 375.6)">
+<title>GenesisWeb</title>
+<polygon fill="#f8fafc" stroke="transparent" points="-14.4,14.4 -14.4,-375.6 405.6,-375.6 405.6,14.4 -14.4,14.4"/>
+<g class="node">
+<path fill="#eff6ff" stroke="#2563eb" d="M368,-361C368,-361 24,-361 24,-361 18,-361 12,-355 12,-349 12,-349 12,-330 12,-330 12,-324 18,-318 24,-318 24,-318 368,-318 368,-318 374,-318 380,-324 380,-330 380,-330 380,-349 380,-349 380,-355 374,-361 368,-361"/>
+<text text-anchor="middle" x="196" y="-341" font-family="Liberation Sans" font-weight="bold" font-size="15.00" fill="#0f172a">Authoritative catalog sources</text>
+<text text-anchor="middle" x="196" y="-328" font-family="Liberation Sans" font-size="12.00" fill="#0f172a">elements, taxonomy, context_packs, CITATION.cff</text>
+</g>
+<g class="node">
+<path fill="#f5f3ff" stroke="#7c3aed" d="M368,-282C368,-282 24,-282 24,-282 18,-282 12,-276 12,-270 12,-270 12,-251 12,-251 12,-245 18,-239 24,-239 24,-239 368,-239 368,-239 374,-239 380,-245 380,-251 380,-251 380,-270 380,-270 380,-276 374,-282 368,-282"/>
+<text text-anchor="middle" x="196" y="-262" font-family="Liberation Sans" font-weight="bold" font-size="15.00" fill="#0f172a">Synchronize and project data</text>
+<text text-anchor="middle" x="196" y="-249" font-family="Liberation Sans" font-size="12.00" fill="#0f172a">sync-data.mjs (redacts safety-flagged entries)</text>
+</g>
+<g class="node">
+<path fill="#f5f3ff" stroke="#7c3aed" d="M368,-203C368,-203 24,-203 24,-203 18,-203 12,-197 12,-191 12,-191 12,-172 12,-172 12,-166 18,-160 24,-160 24,-160 368,-160 368,-160 374,-160 380,-166 380,-172 380,-172 380,-191 380,-191 380,-197 374,-203 368,-203"/>
+<text text-anchor="middle" x="196" y="-183" font-family="Liberation Sans" font-weight="bold" font-size="15.00" fill="#0f172a">Build unified static site</text>
+<text text-anchor="middle" x="196" y="-170" font-family="Liberation Sans" font-size="12.00" fill="#0f172a">Astro 7 -&gt; dist-web/ (/ or /genesis)</text>
+</g>
+<g class="node">
+<path fill="#fff7ed" stroke="#c2410c" d="M368,-124C368,-124 24,-124 24,-124 18,-124 12,-118 12,-112 12,-112 12,-93 12,-93 12,-87 18,-81 24,-81 24,-81 368,-81 368,-81 374,-81 380,-87 380,-93 380,-93 380,-112 380,-112 380,-118 374,-124 368,-124"/>
+<text text-anchor="middle" x="196" y="-104" font-family="Liberation Sans" font-weight="bold" font-size="15.00" fill="#0f172a">Verify contracts and artifact</text>
+<text text-anchor="middle" x="196" y="-91" font-family="Liberation Sans" font-size="12.00" fill="#0f172a">check_ids, check_links, check_release, web.mjs</text>
+</g>
+<g class="node">
+<path fill="#f0fdf4" stroke="#15803d" d="M368,-43C368,-43 24,-43 24,-43 18,-43 12,-37 12,-31 12,-31 12,-12 12,-12 12,-6 18,0 24,0 24,0 368,0 368,0 374,0 380,-6 380,-12 380,-12 380,-31 380,-31 380,-37 374,-43 368,-43"/>
+<text text-anchor="middle" x="196" y="-23" font-family="Liberation Sans" font-weight="bold" font-size="15.00" fill="#0f172a">Published catalog site and JSON API</text>
+<text text-anchor="middle" x="196" y="-10" font-family="Liberation Sans" font-size="12.00" fill="#0f172a">Search, 467 element pages, motif tools, downloads</text>
+</g>
+<g class="edge"><path fill="none" stroke="#475569" stroke-width="1.5" d="M196,-318L196,-292"/><polygon fill="#475569" stroke="#475569" points="199.5,-292 196,-282 192.5,-292"/></g>
+<g class="edge"><path fill="none" stroke="#475569" stroke-width="1.5" d="M196,-239L196,-213"/><polygon fill="#475569" stroke="#475569" points="199.5,-213 196,-203 192.5,-213"/></g>
+<g class="edge"><path fill="none" stroke="#475569" stroke-width="1.5" d="M196,-160L196,-134"/><polygon fill="#475569" stroke="#475569" points="199.5,-134 196,-124 192.5,-134"/></g>
+<g class="edge"><path fill="none" stroke="#475569" stroke-width="1.5" d="M196,-81L196,-53"/><polygon fill="#475569" stroke="#475569" points="199.5,-53 196,-43 192.5,-53"/></g>
+</g>
+</svg>

@@ -1,0 +1,55 @@
+name: Publish GitHub Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to publish (e.g. v0.81.2)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate catalog and build release notes
+        env:
+          TAG_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          python3 scripts/validate.py
+          python3 -m unittest discover -s tests
+          python3 scripts/release_notes.py --tag "$TAG_NAME" --out release-notes.md
+      - name: Export portable release snapshots and checksums
+        env:
+          TAG_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          mkdir -p release-assets
+          python3 scripts/export.py --format csv --out "release-assets/genesis-${TAG_NAME}-elements.csv"
+          python3 scripts/export.py --format json --out "release-assets/genesis-${TAG_NAME}-elements.json"
+          python3 scripts/export.py --format sqlite --out "release-assets/genesis-${TAG_NAME}-elements.sqlite"
+          (cd release-assets && sha256sum "genesis-${TAG_NAME}-elements.csv" "genesis-${TAG_NAME}-elements.json" "genesis-${TAG_NAME}-elements.sqlite" > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release edit "$TAG_NAME" --title "GENESIS ${TAG_NAME}" --notes-file release-notes.md
+            gh release upload "$TAG_NAME" release-assets/* --clobber
+          else
+            gh release create "$TAG_NAME" release-assets/* \
+              --title "GENESIS ${TAG_NAME}" \
+              --notes-file release-notes.md
+          fi

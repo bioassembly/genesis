@@ -1,0 +1,41 @@
+---
+/**
+ * MotifViewer: renders the record's sequence/motif function block.
+ * - IUPAC motifs render as per-base boxes + length + reverse complement.
+ * - Free-text motifs (e.g. "TF-dependent") render as text, never fake boxes.
+ * - length_range, sequence_properties, dna_shape_features shown alongside.
+ */
+import { motifKind, motifBases, reverseComplement } from './citations';
+
+const { motif = '', length_range = '', sequence_properties = '', dna_shape_features = '' } = Astro.props;
+const kind = motifKind(motif);
+const bases = kind === 'iupac' ? motifBases(motif) : [];
+const formattedRange = length_range && /^\d+(?:\s*[-–]\s*\d+)?$/.test(String(length_range).trim())
+  ? `${String(length_range).trim()} bp`
+  : length_range;
+---
+{kind === 'none' && (
+  <p class="muted">No curated motif yet (<em>needs verification</em>). Empty beats a guessed pattern.</p>
+)}
+{kind === 'text' && (
+  <p><span class="badge">motif note</span> <span class="mono">{motif}</span></p>
+)}
+{kind === 'iupac' && (
+  <div>
+    <div class="construct-viz" aria-label={`IUPAC motif ${motif}`}>
+      {bases.map((b) => <span class="part cds"><b class="mono">{b}</b></span>)}
+    </div>
+    <dl class="kv">
+      <dt>IUPAC motif</dt><dd class="mono">{motif}</dd>
+      <dt>Motif length</dt><dd>{bases.length} bp</dd>
+      <dt>Reverse complement</dt><dd class="mono">{reverseComplement(motif)}</dd>
+    </dl>
+  </div>
+)}
+{(formattedRange || sequence_properties || dna_shape_features) && (
+  <dl class="kv" style="margin-top:0.6rem">
+    {formattedRange && <><dt>Typical element length</dt><dd>{formattedRange}</dd></>}
+    {sequence_properties && <><dt>Sequence properties</dt><dd>{sequence_properties}</dd></>}
+    {dna_shape_features && <><dt>DNA shape</dt><dd>{dna_shape_features}</dd></>}
+  </dl>
+)}

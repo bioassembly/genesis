@@ -1,0 +1,29 @@
+{
+  "_meta": {
+    "note": "Per-category display manifest: element schema fields tracked in domain coverage tables. Every key must exist in schema/element.schema.json.",
+    "core": ["definition", "biological_role", "mechanism", "natural_vs_synthetic", "experimental_evidence", "ontology_terms", "references"],
+    "value_test": "string: non-blank and not a placeholder like 'not listed'/'needs verification'/'unknown'; array: length > 0"
+  },
+  "packs": {
+    "A": ["molecular_interactions", "organism_examples", "species_domain_applicability"],
+    "B": ["motif", "length_range", "molecular_interactions", "organism_examples"],
+    "C": ["motif", "length_range", "molecular_interactions", "organism_examples"],
+    "D": ["motif", "length_range", "molecular_interactions", "organism_examples"],
+    "E": ["motif", "length_range", "molecular_interactions", "organism_examples"],
+    "F": ["motif", "length_range", "molecular_interactions", "organism_examples"],
+    "G": ["molecular_interactions", "organism_examples", "species_domain_applicability"],
+    "H": ["motif", "length_range", "molecular_interactions", "organism_examples"],
+    "I": ["motif", "length_range", "molecular_interactions", "organism_examples"],
+    "J": ["motif", "length_range", "molecular_interactions", "organism_examples"],
+    "K": ["motif", "length_range", "organism_examples", "species_domain_applicability"],
+    "L": ["motif", "length_range", "organism_examples", "species_domain_applicability"],
+    "M": ["motif", "molecular_interactions", "organism_examples"],
+    "N": ["molecular_interactions", "organism_examples", "species_domain_applicability"],
+    "O": ["organism_examples", "species_domain_applicability"],
+    "P": ["organism_examples", "species_domain_applicability"],
+    "Q": ["motif", "length_range", "organism_examples"],
+    "R": ["motif", "molecular_interactions", "organism_examples"],
+    "S": ["motif", "length_range", "organism_examples"],
+    "U": ["motif", "organism_examples"]
+  }
+}

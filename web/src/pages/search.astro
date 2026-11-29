@@ -1,0 +1,297 @@
+---
+import { sitePath } from '../site';
+/**
+ * Advanced search: faceted query across GENESIS element records.
+ * Uses shared catalog-search.js for client-side filtering against /data/registry.json.
+ */
+import WikiLayout from '../layouts/WikiLayout.astro';
+import taxonomy from '../data/taxonomy.json';
+import meta from '../data/meta.json';
+import data from '../data/registry.json';
+
+const q = (Astro.url.searchParams.get('q') ?? '').trim();
+const cat = Astro.url.searchParams.get('cat') ?? '';
+const conf = Astro.url.searchParams.get('conf') ?? '';
+const ev = Astro.url.searchParams.get('ev') ?? '';
+const nat = Astro.url.searchParams.get('nat') ?? '';
+const safety = Astro.url.searchParams.get('safety') ?? '';
+const onlyNV = Astro.url.searchParams.get('nv') === '1';
+const sort = Astro.url.searchParams.get('sort') ?? 'relevance';
+
+function elMatches(e: any): boolean {
+  if (cat && e.category !== cat) return false;
+  if (conf && e.confidence !== conf) return false;
+  if (nat && (e.natural_vs_synthetic ?? '') !== nat) return false;
+  if (safety === 'flagged' && !(e.safety_flags?.length > 0)) return false;
+  if (safety === 'clean' && (e.safety_flags?.length > 0)) return false;
+  if (onlyNV && !e.needs_verification) return false;
+  if (ev && !(e.experimental_evidence ?? []).some((t: string) => t.toLowerCase().includes(ev.toLowerCase()))) return false;
+  if (q) {
+    const hay = [
+      e.id, e.name, (e.synonyms ?? []).join(' '), (e.abbreviations ?? []).join(' '), e.subcategory, e.definition,
+      e.mechanism ?? '', e.motif ?? '', e.biological_role ?? '', e.references ?? '',
+      (e.ontology_terms ?? []).join(' '), (e.molecular_interactions ?? []).join(' '),
+      (e.experimental_evidence ?? []).join(' '),
+    ].join(' ').toLowerCase();
+    for (const tok of q.toLowerCase().split(/\s+/).filter(Boolean)) {
+      if (!hay.includes(tok)) return false;
+    }
+  }
+  return true;
+}
+let els = (data as any[]).filter(elMatches);
+if (sort === 'name') els = [...els].sort((a, b) => a.name.localeCompare(b.name));
+
+const elsShown = els.slice(0, 100);
+const m: any = meta;
+const cats: string[] = Object.keys(taxonomy).sort();
+const evTags: string[] = (m.topEvidence ?? []).map((x: any) => x.tag);
+---
+<WikiLayout
+  title={q ? `Search: ${q}` : 'Advanced search'}
+  crumbs={[{ label: 'Library', href: sitePath('') }, { label: 'Search' }]}
+  description="Search and filter GENESIS genomic element records and evidence labels."
+>
+<h1>Search GENESIS</h1>
+
+<form id="s-form" method="get" action={sitePath('search')} role="search">
+  <input id="s-q" class="search-big" type="search" name="q" aria-label="Search records" placeholder="e.g. TATA box, lacO, terminator, PMID:6277502, SO:0000174" value={q} />
+  <div class="facet-grid">
+    <label>Category
+      <select id="s-cat" name="cat">
+        <option value="">All domains</option>
+        {cats.map((c) => <option value={c} selected={cat === c}>{c}: {((taxonomy as any)[c]?.name ?? '').replace(/_/g, ' ')}</option>)}
+      </select>
+    </label>
+    <label>Confidence
+      <select id="s-conf" name="conf">
+        <option value="">Any</option>
+        {['L1','L2','L3','L4','L5','L6'].map((l) => <option value={l} selected={conf === l}>{l}</option>)}
+      </select>
+    </label>
+    <label>Evidence contains
+      <select id="s-ev" name="ev">
+        <option value="">Any</option>
+        {evTags.map((t) => <option value={t} selected={ev === t}>{t}</option>)}
+      </select>
+    </label>
+    <label>Origin
+      <select id="s-nat" name="nat">
+        <option value="">Any</option>
+        <option value="natural" selected={nat === 'natural'}>natural</option>
+        <option value="synthetic" selected={nat === 'synthetic'}>synthetic</option>
+      </select>
+    </label>
+    <label>Record access
+      <select id="s-safety" name="safety">
+        <option value="">Any</option>
+        <option value="clean" selected={safety === 'clean'}>Standard records</option>
+        <option value="flagged" selected={safety === 'flagged'}>Reference only</option>
+      </select>
+    </label>
+    <label>Sort
+      <select id="s-sort" name="sort">
+        <option value="relevance" selected={sort === 'relevance'}>relevance</option>
+        <option value="name" selected={sort === 'name'}>name A–Z</option>
+      </select>
+    </label>
+    <label class="inline"><input id="s-nv" type="checkbox" name="nv" value="1" checked={onlyNV} /> needs-verification only</label>
+    <span><button type="submit">Search</button></span>
+  </div>
+</form>
+<p class="muted" id="s-count" role="status">
+  <span>{els.length} element{els.length !== 1 && 's'}</span>
+  {q && <span> for “{q}”</span>}
+</p>
+
+<div id="s-els-wrap">
+  <h2>Elements</h2>
+  <div class="table-wrap">
+  <table class="wikitable" id="s-els">
+    <thead><tr><th>ID</th><th>Name</th><th>Cat</th><th>Tier</th><th>Annotation</th><th>Motif</th><th>Set</th></tr></thead>
+    <tbody>
+      {elsShown.map((e: any) => (
+        <tr>
+          <td class="mono"><a href={sitePath(`element/${e.id.replace(':', '_')}`)}>{e.id}</a></td>
+          <td><a href={sitePath(`element/${e.id.replace(':', '_')}`)}>{e.name}</a>{e.needs_verification && <span class="badge nv">needs verification</span>}{(e.safety_flags?.length > 0) && <span class="badge safe">Reference only</span>}</td>
+          <td>{e.category}</td>
+          <td><span class={`badge conf-${e.confidence}`}>{e.confidence}</span></td>
+          <td>{e.biological_role || e.definition || 'Pending annotation'}</td>
+          <td class="mono">{e.motif || 'not listed'}</td>
+          <td><button type="button" class="secondary" data-srpin={e.id}>Pin</button></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  </div>
+  <p id="s-limit" class="muted">{els.length > 100 ? 'First 100 shown. Refine the filters to narrow results.' : ''}</p>
+  <details style="margin-top:0.8rem">
+    <summary><b>Record sets (this browser only)</b></summary>
+    <p>Pin records above and name the list to save it in this browser.</p>
+    <p id="sr-pins" class="muted">Nothing pinned yet.</p>
+    <label>Set name <input id="sr-set-name" type="text" placeholder="e.g. Core promoter parts" style="width:100%" /></label>
+    <p><button id="sr-set-save" type="button">Save pinned records</button></p>
+    <ul id="sr-set-list" class="ref-list"><li class="muted">No record sets yet.</li></ul>
+  </details>
+</div>
+
+<div class="callout">
+  <b>Search syntax.</b> Space-separated terms combine with AND, matched as substrings across
+  identifiers, names, synonyms, definitions, mechanisms, motifs, ontology terms, and citations.
+</div>
+
+<script is:inline src={sitePath(`catalog-search.js?v=${m.version ?? '0'}`)}></script>
+<script is:inline>
+(function () {
+  var S = window.GENESIS_SEARCH;
+  var base = document.documentElement.dataset.siteRoot;
+  var elsTbody = document.querySelector('#s-els tbody');
+  if (!elsTbody) return;
+  var q = document.getElementById('s-q'), cat = document.getElementById('s-cat'),
+      conf = document.getElementById('s-conf'), ev = document.getElementById('s-ev'),
+      nat = document.getElementById('s-nat'), safety = document.getElementById('s-safety'),
+      sort = document.getElementById('s-sort'), nv = document.getElementById('s-nv');
+  var count = document.getElementById('s-count');
+  var index = null;
+
+  try {
+    var sp = new URLSearchParams(window.location.search);
+    if (sp.get('q')) q.value = sp.get('q');
+    [{ id: 'cat' }, { id: 'conf' }, { id: 'ev' }, { id: 'nat' }, { id: 'safety' }, { id: 'sort' }].forEach(function (o) {
+      var v = sp.get(o.id);
+      if (v) ({ cat: cat, conf: conf, ev: ev, nat: nat, safety: safety, sort: sort })[o.id].value = v;
+    });
+    if (sp.get('nv') === '1') nv.checked = true;
+  } catch (err) { /* non-fatal */ }
+
+  var srPins = [];
+  var SETS_KEY = base === '/' ? 'genesis_record_sets_v1' : base + 'genesis_record_sets_v1';
+  function srLoad() { try { return JSON.parse(localStorage.getItem(SETS_KEY) || '[]'); } catch (e) { return []; } }
+  function srStore(s) { try { localStorage.setItem(SETS_KEY, JSON.stringify(s)); } catch (e) { /* full/blocked */ } }
+
+  function apply() {
+    if (!index) return;
+    var toks = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    var out = index.filter(function (e) {
+      if (cat.value && e.category !== cat.value) return false;
+      if (conf.value && e.confidence !== conf.value) return false;
+      if (nat.value && (e.natural_vs_synthetic || '') !== nat.value) return false;
+      if (safety.value === 'flagged' && !(e.safety_flags || []).length) return false;
+      if (safety.value === 'clean' && (e.safety_flags || []).length) return false;
+      if (nv.checked && !e.needs_verification) return false;
+      if (ev.value && !(e.experimental_evidence || []).some(function (t) { return t.toLowerCase().indexOf(ev.value.toLowerCase()) >= 0; })) return false;
+      var h = S.haystack(e, true);
+      return toks.every(function (t) { return h.indexOf(t) >= 0; });
+    });
+    if (sort.value === 'name') {
+      out = out.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+    } else if (q.value.trim()) {
+      out = S.sortByRelevance(out, q.value, true);
+    }
+    var cap = 100;
+    elsTbody.innerHTML = out.slice(0, cap).map(function (e) {
+      return S.renderRow(base, e, srPins.indexOf(e.id) >= 0);
+    }).join('');
+    var notice = document.getElementById('s-limit');
+    if (notice) notice.textContent = out.length > cap
+      ? 'First ' + cap + ' shown. Refine the filters to narrow results.' : '';
+    count.textContent = out.length + ' element' + (out.length === 1 ? '' : 's') + (q.value ? ' for "' + q.value + '"' : '');
+    try {
+      var u = new URL(window.location.href);
+      var facets = { q: q.value, cat: cat.value, conf: conf.value, ev: ev.value, nat: nat.value,
+        safety: safety.value, sort: sort.value, nv: nv.checked ? '1' : '' };
+      Object.entries(facets).forEach(function (pair) {
+        if (pair[1]) u.searchParams.set(pair[0], pair[1]); else u.searchParams.delete(pair[0]);
+      });
+      history.replaceState(null, '', u.toString());
+    } catch (err) {}
+  }
+
+  var srRowsHooked = false;
+  function srPinRows() {
+    if (srRowsHooked) return;
+    var table = document.getElementById('s-els');
+    if (!table) return;
+    srRowsHooked = true;
+    table.addEventListener('click', function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest('[data-srpin]') : null;
+      if (!t) return;
+      var id = t.dataset.srpin;
+      var i = srPins.indexOf(id);
+      if (i >= 0) srPins.splice(i, 1); else srPins.push(id);
+      t.textContent = srPins.indexOf(id) >= 0 ? 'Unpin' : 'Pin';
+      srStrip();
+    });
+  }
+  function srStrip() {
+    var box = document.getElementById('sr-pins');
+    if (!box) return;
+    box.innerHTML = srPins.length
+      ? srPins.map(function (id) {
+          return '<button type="button" class="secondary" data-srunpin="' + S.esc(id) + '" title="Unpin">' + S.esc(id) + ' ×</button>';
+        }).join(' ')
+      : 'Nothing pinned yet.';
+    document.querySelectorAll('#sr-pins [data-srunpin]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        srPins = srPins.filter(function (p) { return p !== b.dataset.srunpin; });
+        srStrip();
+        apply();
+      });
+    });
+  }
+  function srSets() {
+    var box = document.getElementById('sr-set-list');
+    if (!box) return;
+    var ds = srLoad();
+    box.innerHTML = ds.length ? ds.map(function (s, i) {
+      return '<li><b>' + S.esc(s.name) + '</b> <span class="muted">' + s.ids.length + ' record(s)</span><br>'
+        + '<button type="button" data-sr-restore="' + i + '" class="secondary">Pin again</button> '
+        + '<button type="button" data-sr-del="' + i + '" class="secondary">Delete</button></li>';
+    }).join('') : '<li class="muted">No record sets yet (stored in this browser only).</li>';
+    document.querySelectorAll('#sr-set-list [data-sr-restore]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var s = srLoad()[+b.dataset.srRestore];
+        if (!s) return;
+        srPins = s.ids.slice();
+        srStrip();
+        apply();
+      });
+    });
+    document.querySelectorAll('#sr-set-list [data-sr-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var ds = srLoad();
+        ds.splice(+b.dataset.srDel, 1);
+        srStore(ds);
+        srSets();
+      });
+    });
+  }
+  var srSave = document.getElementById('sr-set-save');
+  if (srSave) srSave.addEventListener('click', function () {
+    if (!srPins.length) return;
+    var name = document.getElementById('sr-set-name').value.trim() || ('Set ' + (srLoad().length + 1));
+    var ds = srLoad();
+    ds.push({ name: name, ids: srPins.slice(), savedAt: new Date().toISOString() });
+    srStore(ds);
+    document.getElementById('sr-set-name').value = '';
+    srSets();
+  });
+
+  S.loadIndex(base).then(function (data) {
+    index = data;
+    q.addEventListener('input', apply);
+    [cat, conf, ev, nat, safety, sort, nv].forEach(function (el) { el.addEventListener('change', apply); });
+    apply();
+    srPinRows();
+    srStrip();
+    srSets();
+  }).catch(function () {
+    count.textContent = 'Search is unavailable. Browse the sample records or categories.';
+  });
+
+  document.getElementById('s-form').addEventListener('submit', function (e) {
+    if (index) { e.preventDefault(); apply(); }
+  });
+})();
+</script>
+</WikiLayout>

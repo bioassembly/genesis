@@ -1,0 +1,283 @@
+---
+import { sitePath } from '../../site';
+/**
+ * Element page: function, sequence/motif, evidence, ontology/databases,
+ * related records, cite-this-page, and per-page verifiable citations.
+ */
+import WikiLayout from '../../layouts/WikiLayout.astro';
+import CitationList from '../../components/CitationList.astro';
+import MotifViewer from '../../components/MotifViewer.astro';
+import { EVIDENCE_TIER_LABELS, parseDatabaseLinks, soUrl } from '../../components/citations';
+import { annotate, molLabel } from '../../components/acronyms';
+import taxonomy from '../../data/taxonomy.json';
+import meta from '../../data/meta.json';
+import data from '../../data/registry.json';
+import packs from '../../data/context_packs.json';
+
+export async function getStaticPaths() {
+  return (data as any[]).map((e) => ({ params: { id: e.id.replace(':', '_') } }));
+}
+const { id } = Astro.params;
+const all: any[] = data as any[];
+const el: any = all.find((e) => e.id.replace(':', '_') === id);
+if (!el) throw new Error('not found');
+const flagged: boolean = (el.safety_flags?.length ?? 0) > 0;
+const catName: string = ((taxonomy as any)[el.category]?.name ?? el.category).replace(/_/g, ' ');
+const hasFunction: boolean = Boolean(el.biological_role || el.mechanism || (el.molecular_interactions ?? []).length);
+const slug = el.id.replace(':', '_');
+const ver: string = (meta as any).version ?? '?';
+const year: string = (meta as any).releaseYear ?? '2026';
+
+const PLACEHOLDER = new Set(['not listed', 'needs verification', 'unknown', 'none', 'tbd', 'pending']);
+const packF: string[] = [
+  ...(((packs as any)._meta?.core ?? []) as string[]),
+  ...((((packs as any).packs ?? {})[el.category] ?? []) as string[]),
+].filter((f) => f in el);
+const notCurated: string[] = packF.filter((f) => {
+  const v = (el as any)[f];
+  if (v == null) return true;
+  if (Array.isArray(v)) return v.length === 0;
+  if (typeof v === 'object') return Object.keys(v).length === 0;
+  const s = String(v).trim();
+  return !s || PLACEHOLDER.has(s.toLowerCase());
+});
+
+const sameSub: any[] = all
+  .filter((e) => e.id !== el.id && e.category === el.category && e.subcategory && e.subcategory === el.subcategory)
+  .slice(0, 8);
+const sameSubIds = new Set(sameSub.map((e) => e.id));
+const myMols: Set<string> = new Set(el.molecular_interactions ?? []);
+const sharedMol: any[] = myMols.size
+  ? all.filter((e) => e.id !== el.id && !sameSubIds.has(e.id) && (e.molecular_interactions ?? []).some((x: string) => myMols.has(x))).slice(0, 8)
+  : [];
+const listedIds = new Set([el.id, ...sameSubIds, ...sharedMol.map((e) => e.id)]);
+const sameCat: any[] = all.filter((e) => !listedIds.has(e.id) && e.category === el.category).slice(0, 8);
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Dataset',
+  name: `${el.name} (${el.id})`,
+  identifier: el.id,
+  description: el.definition,
+  version: `GENESIS ${ver}`,
+  keywords: [el.category, el.subcategory, el.confidence, el.natural_vs_synthetic].filter(Boolean),
+};
+const ldText: string = JSON.stringify(ld).replace(/</g, '\\u003c');
+const infoboxLength = el.length_range && /^\d+(?:\s*[-–]\s*\d+)?$/.test(String(el.length_range).trim())
+  ? `${String(el.length_range).trim()} bp`
+  : (el.length_range || 'not listed');
+---
+<WikiLayout
+  title={el.name}
+  crumbs={[
+    { label: 'Library', href: sitePath('') },
+    { label: `${el.category}: ${catName}`, href: sitePath(`category/${el.category}`) },
+    { label: el.name },
+  ]}
+  description={`${el.name} (${el.id}): ${el.definition}`}
+>
+<script type="application/ld+json" set:html={ldText} />
+<table class="infobox">
+  <caption>{el.name}</caption>
+  <tr><th>ID</th><td class="mono">{el.id}</td></tr>
+  <tr><th>Category</th><td><a href={sitePath(`category/${el.category}`)}>{el.category}: {catName}</a><br /><span class="muted">{(el.subcategory || '').replace(/_/g, ' ')}</span></td></tr>
+  <tr><th>Confidence</th><td><span class={`badge conf-${el.confidence}`}>{el.confidence}</span>{el.needs_verification && <span class="badge nv">needs verification</span>}</td></tr>
+  <tr><th>Function</th><td>{el.biological_role || 'not listed'}</td></tr>
+  <tr><th>Motif</th><td class="mono">{flagged ? 'Withheld' : (el.motif || 'not listed')}</td></tr>
+  <tr><th>Typical length</th><td>{flagged ? 'Withheld' : infoboxLength}</td></tr>
+  <tr><th>Natural / synthetic</th><td>{el.natural_vs_synthetic || 'not listed'}</td></tr>
+</table>
+
+<h1>{el.name}</h1>
+<p>
+  <span class={`badge conf-${el.confidence}`}>{el.confidence}</span>
+  {el.needs_verification && <span class="badge nv">needs verification</span>}
+  {flagged && <span class="badge safe">Reference only</span>}
+  {(el.synonyms?.length > 0) && <span class="muted">aka {el.synonyms.join('; ')}</span>}
+  {(el.abbreviations?.length > 0) && <span class="muted">abbreviated {el.abbreviations.join(', ')}</span>}
+</p>
+<p class="lede" set:html={annotate(el.definition || 'Definition pending curation (needs verification).')} />
+
+{flagged && (
+  <div class="callout warn">
+    <b>Reference only.</b> Sequence motifs, mechanisms, and database payloads are withheld for safety-flagged annotations. Classification and evidence labels remain available.
+  </div>
+)}
+
+<div class="toc">
+  <b>Contents</b>
+  <ol>
+    <li><a href="#function">Function</a></li>
+    {!flagged && <li><a href="#sequence">Sequence / motif</a></li>}
+    <li><a href="#evidence">Evidence &amp; confidence</a></li>
+    <li><a href="#ontology">Ontology &amp; databases</a></li>
+    <li><a href="#related">Related records</a></li>
+    <li><a href="#references">References (this page)</a></li>
+  </ol>
+</div>
+
+<h2 id="function">Function</h2>
+{!hasFunction ? (
+  <p class="muted">{flagged ? 'Detailed functional annotation is withheld for Reference-only records.' : 'No curated functional annotation yet (needs verification).'}</p>
+) : (
+  <div>
+    {el.biological_role && <p><b>Biological role:</b> {el.biological_role}</p>}
+    {el.mechanism && <p><b>Mechanism:</b> <span set:html={annotate(el.mechanism)} /></p>}
+    {(el.molecular_interactions?.length > 0) && (
+      <div><b>Binds or works with:</b>
+      <ul class="pill-list">{el.molecular_interactions.map((m: string) => <li class="mono" title={molLabel(m)}>{molLabel(m)}</li>)}</ul></div>
+    )}
+  </div>
+)}
+
+{!flagged && (
+  <>
+    <h2 id="sequence">Sequence / motif</h2>
+    <MotifViewer motif={el.motif} length_range={el.length_range} />
+    {(el.organism_examples?.length > 0 || el.species_domain_applicability?.length > 0) && (
+      <p>
+        <b>Observed in:</b> {(el.organism_examples?.length ? el.organism_examples : el.species_domain_applicability).join(', ')}
+        {(el.organism_examples?.length > 0 && el.species_domain_applicability?.length > 0) && (
+          <span class="muted"> ({el.species_domain_applicability.join(', ')})</span>
+        )}
+      </p>
+    )}
+  </>
+)}
+
+<h2 id="evidence">Evidence &amp; confidence</h2>
+{el.evidence_review_pending && <p class="callout warn">Evidence tier pending review.</p>}
+<p>
+  <span class={`badge conf-${el.confidence}`}>{el.confidence}</span>
+  <span>{EVIDENCE_TIER_LABELS[el.confidence] ?? 'Assigned curation tier'}</span>
+  {el.needs_verification && <span class="badge nv">needs verification</span>}
+</p>
+{(el.experimental_evidence?.length > 0) ? (
+  <ul class="pill-list">{el.experimental_evidence.map((t: string) => <li>{t}</li>)}</ul>
+) : (
+  <p class="muted">No evidence tags are recorded here. Check the references for available support.</p>
+)}
+
+{(el.research_gaps?.length > 0) && (
+  <>
+    <h2 id="open-questions">Open questions</h2>
+    <p class="muted">Literature-backed gaps curated for this record. Unresolved gaps stay explicit and are never guessed.</p>
+    <ul class="ref-list">{el.research_gaps.map((g: string) => <li>{g}</li>)}</ul>
+  </>
+)}
+
+{(el.revisions?.length > 0) && (
+  <>
+    <h2 id="revisions">Revision history</h2>
+    <ul class="ref-list">
+      {el.revisions.map((r: any) => <li><span class="mono">{r.date}</span>{r.release && <> <span class="badge">{r.release}</span></>} {r.note}</li>)}
+    </ul>
+  </>
+)}
+
+<h2 id="ontology">Ontology &amp; databases</h2>
+{(el.ontology_terms?.length > 0) ? (
+  <ul class="pill-list">{el.ontology_terms.map((t: string) => <li class="mono">{/^SO:\d+$/.test(t) ? <a href={soUrl(t.slice(3))} target="_blank" rel="noopener">{t}</a> : t}</li>)}</ul>
+) : <p class="muted">No ontology terms curated.</p>}
+{(el.databases && Object.keys(el.databases).length > 0) ? (
+  <dl class="kv">
+    {Object.entries(el.databases).map(([k, v]: any) => {
+      const items = parseDatabaseLinks(String(v));
+      return (
+        <>
+          <dt>{String(k).replace(/_/g, ' ')}</dt>
+          <dd class="mono">
+            {items.map((item, idx) => (
+              <>
+                {idx > 0 && '; '}
+                {item.href ? <a href={item.href} target="_blank" rel="noopener">{item.text}</a> : item.text}
+              </>
+            ))}
+          </dd>
+        </>
+      );
+    })}
+  </dl>
+) : <p class="muted">No database links curated.</p>}
+
+{!flagged && (
+  <section>
+    <h2 id="curation">Not yet curated (needs research)</h2>
+    {(notCurated.length === 0) ? (
+      <p class="muted">This record has a value for every field listed in its category coverage table.</p>
+    ) : (
+      <>
+        <p class="muted">Fields tracked for category {el.category} that are not yet curated on this record. Entries without primary sources stay blank by policy.</p>
+        <ul class="pill-list">{notCurated.map((f: string) => <li class="mono">{f.replace(/_/g, ' ')}</li>)}</ul>
+        <p><a href={sitePath(`category/${el.category}`)}>Category {el.category} field coverage</a> across all {catName} records.</p>
+      </>
+    )}
+  </section>
+)}
+
+<details id="related">
+<summary><b>Related records ({sameSub.length + sharedMol.length + sameCat.length})</b> <span class="muted">(open to browse)</span></summary>
+{sameSub.length === 0 && sharedMol.length === 0 && sameCat.length === 0 ? (
+  <p class="muted">No related records indexed.</p>
+) : (
+  <div>
+    {sameSub.length > 0 && (
+      <div><h3>Same subclass ({(el.subcategory || '').replace(/_/g, ' ')})</h3>
+      <ul class="rel-list">{sameSub.map((e: any) => <li><a href={sitePath(`element/${e.id.replace(':', '_')}`)}>{e.name}</a> <span class="muted mono">{e.id}</span></li>)}</ul></div>
+    )}
+    {sharedMol.length > 0 && (
+      <div><h3>Shared interactors</h3>
+      <ul class="rel-list">{sharedMol.map((e: any) => <li><a href={sitePath(`element/${e.id.replace(':', '_')}`)}>{e.name}</a> <span class="muted mono">{e.id}</span></li>)}</ul></div>
+    )}
+    {sameCat.length > 0 && (
+      <div><h3>More in category {el.category}</h3>
+      <ul class="rel-list">{sameCat.map((e: any) => <li><a href={sitePath(`element/${e.id.replace(':', '_')}`)}>{e.name}</a> <span class="muted mono">{e.id}</span></li>)}</ul></div>
+    )}
+  </div>
+)}
+</details>
+
+<p><a href={sitePath('data/records/' + slug + '.json')}>Download record {el.id} (JSON)</a></p>
+<h2 id="references">References (this page)</h2>
+<CitationList refs={el.references ?? ''} />
+{el.notes && <p class="muted"><b>Curator note:</b> {el.notes}</p>}
+
+<div class="cite-box" data-name={el.name} data-rec={el.id} data-ver={ver} data-year={year}>
+  <div class="cite-box-head">
+    <b>Cite this record</b>
+    <button id="cite-copy" class="secondary" type="button">Copy citation</button>
+  </div>
+  <code id="cite-text">Bioassembly, &amp; GENESIS contributors. ({year}). {el.name} ({el.id}) [Data set record]. In GENESIS: Genomic element reference catalog (Version {ver}). https://github.com/bioassembly/genesis</code>
+</div>
+
+<script is:inline>
+(function () {
+  var box = document.querySelector('.cite-box');
+  if (box) {
+    var b = document.getElementById('cite-copy');
+    if (b) b.addEventListener('click', async function () {
+      var txt = 'Bioassembly, & GENESIS contributors. (' + box.dataset.year + '). '
+        + box.dataset.name + ' (' + box.dataset.rec + ') [Data set record]. In GENESIS: Genomic element reference catalog (Version '
+        + box.dataset.ver + '). ' + window.location.origin + window.location.pathname;
+      try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied ✓'; }
+      catch (e) { b.textContent = 'Select and copy the citation'; }
+    });
+  }
+  function openTarget() {
+    var id = window.location.hash.slice(1);
+    if (!id) return;
+    var t = document.getElementById(id);
+    if (t && t.tagName === 'DETAILS' && !t.open) t.open = true;
+  }
+  document.querySelectorAll('.toc a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var id = a.getAttribute('href').slice(1);
+      var t = document.getElementById(id);
+      if (t && t.tagName === 'DETAILS') t.open = true;
+    });
+  });
+  window.addEventListener('hashchange', openTarget);
+  openTarget();
+})();
+</script>
+</WikiLayout>

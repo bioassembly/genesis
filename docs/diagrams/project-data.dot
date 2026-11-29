@@ -1,0 +1,30 @@
+digraph GenesisData {
+    graph [rankdir=TB, splines=polyline, nodesep=0.32, ranksep=0.44, pad=0.20, bgcolor="#f8fafc"];
+    node [shape=box, style="rounded,filled", fontname="Liberation Sans", fontsize=15,
+          fontcolor="#0f172a", color="#64748b", fillcolor="#ffffff", margin="0.19,0.11"];
+    edge [fontname="Liberation Sans", fontsize=12, color="#475569", fontcolor="#334155", penwidth=1.5];
+
+    catalog [label=<<B>Authoritative JSON data</B><BR/><FONT POINT-SIZE="12">elements, taxonomy, evidence, relationships</FONT>>,
+             fillcolor="#eff6ff", color="#2563eb"];
+
+    validate [label=<<B>Validate catalog</B><BR/><FONT POINT-SIZE="12">validate.py</FONT>>,
+              fillcolor="#fff7ed", color="#c2410c"];
+    generate [label=<<B>Generate Markdown</B><BR/><FONT POINT-SIZE="12">generate_wiki.py</FONT>>,
+              fillcolor="#f5f3ff", color="#7c3aed"];
+    export [label=<<B>Export snapshots</B><BR/><FONT POINT-SIZE="12">export.py</FONT>>,
+            fillcolor="#f5f3ff", color="#7c3aed"];
+    { rank=same; validate; generate; export; }
+
+    verified [label=<<B>Verified records</B><BR/><FONT POINT-SIZE="12">Schema, tiers, safety boundary</FONT>>,
+              fillcolor="#f0fdf4", color="#15803d"];
+    pages [label=<<B>On-demand Markdown</B><BR/><FONT POINT-SIZE="12">docs/wiki/ (git-ignored)</FONT>>,
+           fillcolor="#f0fdf4", color="#15803d"];
+    formats [label=<<B>Portable files</B><BR/><FONT POINT-SIZE="12">CSV, JSON, Markdown, SQLite</FONT>>,
+             fillcolor="#f0fdf4", color="#15803d"];
+    { rank=same; verified; pages; formats; }
+
+    catalog -> { validate generate export };
+    validate -> verified [weight=4];
+    generate -> pages [weight=4];
+    export -> formats [weight=4];
+}

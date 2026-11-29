@@ -1,0 +1,20 @@
+digraph GenesisMaintenance {
+    graph [rankdir=TB, splines=polyline, nodesep=0.35, ranksep=0.42, pad=0.20,
+           bgcolor="#f8fafc", fontname="Liberation Sans", fontsize=13, fontcolor="#334155"];
+    node [shape=box, style="rounded,filled", fontname="Liberation Sans", fontsize=15,
+          fontcolor="#0f172a", color="#64748b", fillcolor="#ffffff", margin="0.19,0.11"];
+    edge [fontname="Liberation Sans", fontsize=12, color="#475569", fontcolor="#334155", penwidth=1.5];
+
+    version [label=<<B>Declare release version</B><BR/><FONT POINT-SIZE="12">CITATION.cff, web/package.json, CHANGELOG.md</FONT>>,
+             fillcolor="#eff6ff", color="#2563eb"];
+    edit [label=<<B>Edit maintained sources</B><BR/><FONT POINT-SIZE="12">data/, schema/, scripts/, web/, docs/</FONT>>,
+          fillcolor="#eff6ff", color="#2563eb"];
+    checks [label=<<B>Run local validators and builds</B><BR/><FONT POINT-SIZE="12">validate.py, unittest, Astro build, check_links, check_release</FONT>>,
+            fillcolor="#fff7ed", color="#c2410c"];
+    ci [label=<<B>GitHub Actions pull request review</B><BR/><FONT POINT-SIZE="12">Independent checks at / and /genesis</FONT>>,
+        fillcolor="#fff7ed", color="#c2410c"];
+    deploy [label=<<B>Manual Pages deployment</B><BR/><FONT POINT-SIZE="12">npm audit gate -&gt; bioassembly.github.io/genesis/</FONT>>,
+            fillcolor="#f0fdf4", color="#15803d"];
+
+    version -> edit -> checks -> ci -> deploy;
+}

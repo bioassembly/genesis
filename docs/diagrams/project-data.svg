@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="575pt" height="240pt"
+ viewBox="0.00 0.00 574.60 240.00" xmlns="http://www.w3.org/2000/svg">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(14.4 225.6)">
+<title>GenesisData</title>
+<polygon fill="#f8fafc" stroke="transparent" points="-14.4,14.4 -14.4,-225.6 560.2,-225.6 560.2,14.4 -14.4,14.4"/>
+<g id="node1" class="node">
+<title>catalog</title>
+<path fill="#eff6ff" stroke="#2563eb" d="M385,-211C385,-211 160,-211 160,-211 154,-211 148,-205 148,-199 148,-199 148,-180 148,-180 148,-174 154,-168 160,-168 160,-168 385,-168 385,-168 391,-168 397,-174 397,-180 397,-180 397,-199 397,-199 397,-205 391,-211 385,-211"/>
+<text text-anchor="middle" x="272.5" y="-191" font-family="Liberation Sans" font-weight="bold" font-size="15.00" fill="#0f172a">Authoritative JSON data</text>
+<text text-anchor="middle" x="272.5" y="-178" font-family="Liberation Sans" font-size="12.00" fill="#0f172a">elements, taxonomy, evidence, relationships</text>
+</g>
+<g id="node2" class="node">
+<title>validate</title>
+<path fill="#fff7ed" stroke="#c2410c" d="M150,-124C150,-124 12,-124 12,-124 6,-124 0,-118 0,-112 0,-112 0,-93 0,-93 0,-87 6,-81 12,-81 12,-81 150,-81 150,-81 156,-81 162,-87 162,-93 162,-93 162,-112 162,-112 162,-118 156,-124 150,-124"/>
+<text text-anchor="middle" x="81" y="-104" font-family="Liberation Sans" font-weight="bold" font-size="15.00" fill="#0f172a">Validate catalog</text>
+<text text-anchor="middle" x="81" y="-91" font-family="Liberation Sans" font-size="12.00" fill="#0f172a">validate.py</text>
+</g>
+<g id="node3" class="node">
+<title>generate</title>
+<path fill="#f5f3ff" stroke="#7c3aed" d="M348,-124C348,-124 197,-124 197,-124 191,-124 185,-118 185,-112 185,-112 185,-93 185,-93 185,-87 191,-81 197,-81 197,-81 348,-81 348,-81 354,-81 360,-87 360,-93 360,-93 360,-112 360,-112 360,-118 354,-124 348,-124"/>
+<text text-anchor="middle" x="272.5" y="-104" font-family="Liberation Sans" font-weight="bold" font-size="15.00" fill="#0f172a">Generate Markdown</text>
+<text text-anchor="middle" x="272.5" y="-91" font-family="Liberation Sans" font-size="12.00" fill="#0f172a">generate_wiki.py</text>
+</g>
+<g id="node4" class="node">
+<title>export</title>
+<path fill="#f5f3ff" stroke="#7c3aed" d="M534,-124C534,-124 395,-124 395,-124 389,-124 383,-118 383,-112 383,-112 383,-93 383,-93 383,-87 389,-81 395,-81 395,-81 534,-81 534,-81 540,-81 546,-87 546,-93 546,-93 546,-112 546,-112 546,-118 540,-124 534,-124"/>
+<text text-anchor="middle" x="464.5" y="-104" font-family="Liberation Sans" font-weight="bold" font-size="15.00" fill="#0f172a">Export snapshots</text>
+<text text-anchor="middle" x="464.5" y="-91" font-family="Liberation Sans" font-size="12.00" fill="#0f172a">export.py</text>
+</g>
+<g id="node5" class="node">
+<title>verified</title>
+<path fill="#f0fdf4" stroke="#15803d" d="M150,-43C150,-43 12,-43 12,-43 6,-43 0,-37 0,-31 0,-31 0,-12 0,-12 0,-6 6,0 12,0 12,0 150,0 150,0 156,0 162,-6 162,-12 162,-12 162,-31 162,-31 162,-37 156,-43 150,-43"/>
+<text text-anchor="middle" x="81" y="-23" font-family="Liberation Sans" font-weight="bold" font-size="15.00" fill="#0f172a">Verified records</text>
+<text text-anchor="middle" x="81" y="-10" font-family="Liberation Sans" font-size="12.00" fill="#0f172a">Schema, tiers, safety</text>
+</g>
+<g id="node6" class="node">
+<title>pages</title>
+<path fill="#f0fdf4" stroke="#15803d" d="M348,-43C348,-43 197,-43 197,-43 191,-43 185,-37 185,-31 185,-31 185,-12 185,-12 185,-6 191,0 197,0 197,0 348,0 348,0 354,0 360,-6 360,-12 360,-12 360,-31 360,-31 360,-37 354,-43 348,-43"/>
+<text text-anchor="middle" x="272.5" y="-23" font-family="Liberation Sans" font-weight="bold" font-size="15.00" fill="#0f172a">On-demand Markdown</text>
+<text text-anchor="middle" x="272.5" y="-10" font-family="Liberation Sans" font-size="12.00" fill="#0f172a">docs/wiki/ (git-ignored)</text>
+</g>
+<g id="node7" class="node">
+<title>formats</title>
+<path fill="#f0fdf4" stroke="#15803d" d="M534,-43C534,-43 395,-43 395,-43 389,-43 383,-37 383,-31 383,-31 383,-12 383,-12 383,-6 389,0 395,0 395,0 534,0 534,0 540,0 546,-6 546,-12 546,-12 546,-31 546,-31 546,-37 540,-43 534,-43"/>
+<text text-anchor="middle" x="464.5" y="-23" font-family="Liberation Sans" font-weight="bold" font-size="15.00" fill="#0f172a">Portable files</text>
+<text text-anchor="middle" x="464.5" y="-10" font-family="Liberation Sans" font-size="12.00" fill="#0f172a">CSV, JSON, MD, SQLite</text>
+</g>
+<g class="edge"><path fill="none" stroke="#475569" stroke-width="1.5" d="M225,-168L130,-129"/><polygon fill="#475569" stroke="#475569" points="131,-132.5 121,-125 133,-126"/></g>
+<g class="edge"><path fill="none" stroke="#475569" stroke-width="1.5" d="M272.5,-168L272.5,-134"/><polygon fill="#475569" stroke="#475569" points="276,-134 272.5,-124 269,-134"/></g>
+<g class="edge"><path fill="none" stroke="#475569" stroke-width="1.5" d="M320,-168L415,-129"/><polygon fill="#475569" stroke="#475569" points="412,-126 424,-125 414,-132.5"/></g>
+<g class="edge"><path fill="none" stroke="#475569" stroke-width="1.5" d="M81,-81L81,-53"/><polygon fill="#475569" stroke="#475569" points="84.5,-53 81,-43 77.5,-53"/></g>
+<g class="edge"><path fill="none" stroke="#475569" stroke-width="1.5" d="M272.5,-81L272.5,-53"/><polygon fill="#475569" stroke="#475569" points="276,-53 272.5,-43 269,-53"/></g>
+<g class="edge"><path fill="none" stroke="#475569" stroke-width="1.5" d="M464.5,-81L464.5,-53"/><polygon fill="#475569" stroke="#475569" points="468,-53 464.5,-43 461,-53"/></g>
+</g>
+</svg>

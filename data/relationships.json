@@ -1,0 +1,200 @@
+{
+  "version": "0.1.0",
+  "relations": [
+    {
+      "name": "is_a",
+      "inverse": "has_subtype",
+      "desc": "Subclass membership"
+    },
+    {
+      "name": "part_of",
+      "inverse": "has_part",
+      "desc": "Component of larger structure"
+    },
+    {
+      "name": "regulates",
+      "inverse": "regulated_by",
+      "desc": "Generic regulation"
+    },
+    {
+      "name": "activates",
+      "inverse": "activated_by",
+      "desc": "Positive regulation"
+    },
+    {
+      "name": "represses",
+      "inverse": "repressed_by",
+      "desc": "Negative regulation"
+    },
+    {
+      "name": "insulates",
+      "inverse": "insulated_by",
+      "desc": "Blocks interaction"
+    },
+    {
+      "name": "binds",
+      "inverse": "bound_by",
+      "desc": "Molecular binding"
+    },
+    {
+      "name": "overlaps",
+      "inverse": "overlapped_by",
+      "desc": "Genomic overlap"
+    },
+    {
+      "name": "adjacent_to",
+      "inverse": "adjacent_to",
+      "desc": "Neighboring, symmetric"
+    },
+    {
+      "name": "upstream_of",
+      "inverse": "downstream_of",
+      "desc": "5' positional relation"
+    },
+    {
+      "name": "downstream_of",
+      "inverse": "upstream_of",
+      "desc": "3' positional relation"
+    },
+    {
+      "name": "within_intron_of",
+      "inverse": "contains_intronic",
+      "desc": "Intronic nesting"
+    },
+    {
+      "name": "within_exon_of",
+      "inverse": "contains_exonic",
+      "desc": "Exonic nesting"
+    },
+    {
+      "name": "within_utr_of",
+      "inverse": "contains_utr",
+      "desc": "UTR nesting"
+    },
+    {
+      "name": "loops_to",
+      "inverse": "looped_from",
+      "desc": "3D contact"
+    },
+    {
+      "name": "contacts",
+      "inverse": "contacted_by",
+      "desc": "Hi-C contact"
+    },
+    {
+      "name": "requires",
+      "inverse": "required_by",
+      "desc": "Dependency"
+    },
+    {
+      "name": "conflicts_with",
+      "inverse": "conflicts_with",
+      "desc": "Incompatible, symmetric"
+    },
+    {
+      "name": "enhances",
+      "inverse": "enhanced_by",
+      "desc": "Boosts activity"
+    },
+    {
+      "name": "suppresses",
+      "inverse": "suppressed_by",
+      "desc": "Dampens activity"
+    },
+    {
+      "name": "modifies",
+      "inverse": "modified_by",
+      "desc": "Generic modification"
+    },
+    {
+      "name": "methylates",
+      "inverse": "methylated_by",
+      "desc": "Methylation action"
+    },
+    {
+      "name": "unmethylated_in",
+      "inverse": "unmethylated_context_for",
+      "desc": "Active-when-unmethylated context"
+    },
+    {
+      "name": "recruits",
+      "inverse": "recruited_by",
+      "desc": "Recruitment"
+    },
+    {
+      "name": "blocks",
+      "inverse": "blocked_by",
+      "desc": "Steric/functional block"
+    },
+    {
+      "name": "terminates",
+      "inverse": "terminated_by",
+      "desc": "Ends process"
+    },
+    {
+      "name": "initiates",
+      "inverse": "initiated_by",
+      "desc": "Starts process"
+    },
+    {
+      "name": "recombines_with",
+      "inverse": "recombines_with",
+      "desc": "Recombination partner"
+    },
+    {
+      "name": "integrates_into",
+      "inverse": "integration_target_of",
+      "desc": "Integration"
+    },
+    {
+      "name": "excises_from",
+      "inverse": "excision_source_for",
+      "desc": "Excision"
+    },
+    {
+      "name": "duplicates_as",
+      "inverse": "duplicate_of",
+      "desc": "Duplication"
+    },
+    {
+      "name": "evolves_from",
+      "inverse": "gives_rise_to",
+      "desc": "Ancestry"
+    },
+    {
+      "name": "orthologous_to",
+      "inverse": "orthologous_to",
+      "desc": "Cross-species ortholog"
+    },
+    {
+      "name": "paralogous_to",
+      "inverse": "paralogous_to",
+      "desc": "Within-genome paralog"
+    },
+    {
+      "name": "exapted_from",
+      "inverse": "exapted_to",
+      "desc": "Co-option source"
+    },
+    {
+      "name": "derived_from",
+      "inverse": "source_for",
+      "desc": "Derivation"
+    },
+    {
+      "name": "synthetic_version_of",
+      "inverse": "natural_version_of",
+      "desc": "Synthetic/natural pair"
+    },
+    {
+      "name": "predicted_version_of",
+      "inverse": "predicted_from",
+      "desc": "Prediction link"
+    },
+    {
+      "name": "disputed_version_of",
+      "inverse": "disputed_by",
+      "desc": "Disputed claim link"
+    }
+  ]
+}

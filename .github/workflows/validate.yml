@@ -1,0 +1,92 @@
+name: Validate and publish
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the reviewed static reference site to GitHub Pages
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: ${{ github.event_name == 'pull_request' && 0 || 1 }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Check Conventional Commits on pull requests
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/check_commits.py --range "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+      - name: Validate catalog data and generators
+        run: |
+          python3 scripts/validate.py
+          python3 scripts/generate_wiki.py
+          python3 scripts/check_wiki.py
+          python3 -m unittest discover -s tests
+      - name: Install locked web dependencies
+        run: npm ci --prefix web
+      - name: Verify root build
+        run: |
+          node --check web/public/catalog-search.js
+          python3 scripts/check_ids.py
+          npm run sync --prefix web
+          npm run build --prefix web
+          python3 scripts/check_links.py --base /
+          python3 scripts/check_release.py
+          node --test tests/web.mjs
+      - name: Read Pages configuration
+        id: pages
+        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref_name == github.event.repository.default_branch
+        uses: actions/configure-pages@v5
+      - name: Build and verify Pages project-path artifact
+        env:
+          GENESIS_SITE: ${{ steps.pages.outputs.origin || 'https://bioassembly.github.io' }}
+          GENESIS_BASE_PATH: ${{ steps.pages.outcome == 'success' && (steps.pages.outputs.base_path || '/') || '/genesis' }}
+        run: |
+          npm run sync --prefix web
+          npm run build --prefix web
+          python3 scripts/check_links.py --base "$GENESIS_BASE_PATH"
+          python3 scripts/check_release.py
+          node --test tests/web.mjs
+      - name: Check release dependency advisories
+        if: steps.pages.outcome == 'success'
+        run: npm audit --prefix web --omit=dev --audit-level=high
+      - name: Upload the checked site artifact
+        if: steps.pages.outcome == 'success'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist-web
+  pages:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref_name == github.event.repository.default_branch
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: genesis-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy
