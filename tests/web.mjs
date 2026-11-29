@@ -129,13 +129,26 @@ test('relevance search ranks exact name and SO matches above description matches
   assert.ok(rows.innerHTML.indexOf('GENELEM:0028') < rows.innerHTML.indexOf('GENELEM:0001'));
 });
 
-test('element pages show plain-English tier labels and link verified JASPAR and Dfam accessions', () => {
+test('element pages show plain-English tier labels, structured verification, and verified links', () => {
   const tata = readFileSync(new URL('element/GENELEM_0001/index.html', site), 'utf8');
   assert.ok(tata.includes('Multiple experimental systems'));
-  assert.ok(tata.includes('https://jaspar.elixir.no/matrix/MA0108/'));
+  assert.ok(tata.includes('https://jaspar.elixir.no/matrix/MA0108.3/'));
+  assert.ok(tata.includes('Verification and review status'));
+  assert.ok(tata.includes('AI-assisted curation (human review pending)'));
+  assert.ok(tata.includes('None (no independent expert review)'));
+  assert.ok(tata.includes('Limitations and biological context'));
+  assert.ok(tata.includes('Sequence motif'));
   const alu = readFileSync(new URL('element/GENELEM_0064/index.html', site), 'utf8');
   assert.ok(alu.includes('https://dfam.org/family/DF000000002'));
   assert.ok(alu.includes('SO:0000206'));
+  assert.ok(alu.includes('Narrow (external term is narrower)'));
+  assert.ok(alu.includes('Broad (external term is broader)'));
+  const j23119 = readFileSync(new URL('element/GENELEM_0111/index.html', site), 'utf8');
+  assert.ok(j23119.includes('BBa_J23119'));
+  assert.ok(j23119.includes('unverified'));
+  const g4 = readFileSync(new URL('element/GENELEM_0385/index.html', site), 'utf8');
+  assert.ok(g4.includes('Disputed'));
+  assert.ok(g4.includes('Documents dispute or caveat'));
 });
 
 test('SEO metadata, hyperlinked breadcrumbs, motif labels, and sitemap.xml are built', () => {

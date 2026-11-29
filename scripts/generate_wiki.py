@@ -192,9 +192,12 @@ PAGE_TEMPLATE = """# {title}
 |---|---|
 | GENESIS category | {cat}: {domain} |
 | Subclass key | `{key}` |
+| Record kind | `{record_kind}` |
+| Epistemic status | `{epistemic_status}` |
 | Sequence Ontology | {so} |
 | Evidence / confidence | {ev} |
 | Verification | {verif} |
+| Review summary | {review_summary} |
 
 ## 1. Definition
 
@@ -338,6 +341,14 @@ def main():
                 length = r0.get("length_range") or "needs verification"
                 tags = ", ".join(r0.get("experimental_evidence", [])) or "none curated"
                 ev = r0.get("confidence", "L6")
+                record_kind = r0.get("record_kind", "unclassified")
+                epistemic_status = r0.get("epistemic_status", "unreviewed")
+                verif_obj = r0.get("verification", {})
+                review_summary = (
+                    f"citation metadata: {verif_obj.get('citation_metadata', 'unchecked')}; "
+                    f"claim assessment: {verif_obj.get('claim_assessment', 'unassessed')}; "
+                    f"expert review: {verif_obj.get('expert_review', 'none')}"
+                )
                 seqprops = r0.get("sequence_properties") or "needs verification"
                 dbs = r0.get("databases", {}).get("mappings", "needs verification")
                 so = "; ".join(r0.get("ontology_terms", [])) or d["so"] or "needs verification"
@@ -346,6 +357,8 @@ def main():
                 ex_extra = f" (+{n_extra} related inventory record(s))" if n_extra else ""
             else:
                 motif, length, tags, ev = "needs verification", "needs verification", "none curated", "L6"
+                record_kind, epistemic_status = "unclassified", "unreviewed"
+                review_summary = "citation metadata: unchecked; claim assessment: unassessed; expert review: none"
                 seqprops, dbs = "needs verification", "needs verification"
                 so = d["so"] or "needs verification"
                 verif, ex_extra = "needs verification (no inventory record yet)", ""
@@ -369,22 +382,26 @@ def main():
                 related_extra = (" Interacting molecules: " + ", ".join(rec_int) + ".") if rec_int else ""
                 rec_refs = r0.get("references") or ""
                 refs_text = (" References: " + rec_refs) if rec_refs and rec_refs != "needs verification" else ""
+                rec_lims = r0.get("verification", {}).get("limitations") or []
+                lim_text = "\n".join(f"- {item}" for item in rec_lims)
             else:
                 subclass_defn = f"Subclass `{s}` of {info['title']}. Full definition pending curation (needs verification)."
                 mech_text = "Subclass mechanism pending curation (needs verification). See the domain page for context."
-                orgs_text, related_extra, refs_text = info["orgs"] + " (Domain-level context; subclass detail pending, needs verification.)", "", ""
+                orgs_text, related_extra, refs_text, lim_text = info["orgs"] + " (Domain-level context; subclass detail pending, needs verification.)", "", "", ""
             page = PAGE_TEMPLATE.format(
                 title=s.replace("_", " "), cat=letter, domain=info["title"], key=s,
-                so=so, ev=ev, verif=verif, defn=subclass_defn, mech=mech_text, examples=f"- {examples}{ex_extra}",
+                record_kind=record_kind, epistemic_status=epistemic_status,
+                so=so, ev=ev, verif=verif, review_summary=review_summary,
+                defn=subclass_defn, mech=mech_text, examples=f"- {examples}{ex_extra}",
                 motif="Withheld for annotation-only records." if restricted else motif_n or motif,
                 length="Withheld" if restricted else length, seqprops="Withheld" if restricted else seqprops,
                 orgs=orgs_text, detect=info["detect"], dbs=dbs,
                 related=(related_n or "See domain page for sibling subclasses.") + related_extra,
-                openq=f"- {openq_n}" if openq_n else f"- {info['openq']}",
+                openq=lim_text or (f"- {openq_n}" if openq_n else f"- {info['openq']}"),
                 evnote=("Curated from inventory record." + refs_text) if recs else "No inventory record; placeholder.",
                 tags=tags,
                 ver=ver,
-                disputed=("None recorded; general domain disputes (if any) noted on domain page." if ev in ("L1", "L2")
+                disputed=("None recorded; general domain disputes (if any) noted on domain page." if ev in ("L1", "L2") and epistemic_status != "disputed"
                           else "Claim status uncertain or contested: needs verification before relying on it."))
             (outdir / f"{s}.md").write_text(page)
             total += 1

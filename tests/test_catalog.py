@@ -287,20 +287,97 @@ class CatalogTests(unittest.TestCase):
         long_def = "A" * 420
         standard = public_projection({
             **record(),
+            "record_kind": "sequence_motif",
+            "epistemic_status": "established",
             "definition": long_def,
             "mechanism": "Recruits TBP.",
-            "ontology_terms": ["SO:0000174"],
-            "databases": {"mappings": "JASPAR:MA0108 (TBP, verified 2026-09-06)"},
-            "references": "PMID:12345 (verified 2026-11-29)",
+            "sources": [
+                {
+                    "id": "PMID:8643494",
+                    "kind": "primary_research",
+                    "citation": "Nikolov DB et al. PNAS 1996",
+                    "role": "supports_mechanism",
+                    "metadata_checked": "2026-11-29",
+                    "checked_against": "Europe PMC",
+                }
+            ],
+            "xrefs": [
+                {
+                    "db": "SO",
+                    "id": "SO:0000174",
+                    "label": "TATA_box",
+                    "relation": "exact",
+                    "verified_date": "2026-11-29",
+                    "checked_against": "EBI OLS4",
+                },
+                {
+                    "db": "JASPAR",
+                    "id": "MA0108.3",
+                    "label": "TBP",
+                    "relation": "related",
+                    "verified_date": "2026-11-29",
+                    "checked_against": "JASPAR API",
+                },
+            ],
+            "verification": {
+                "citation_metadata": "verified",
+                "citation_metadata_checked": "2026-11-29",
+                "claim_assessment": "ai_assisted",
+                "claim_assessment_date": "2026-11-29",
+                "claim_assessment_scope": ["definition", "mechanism"],
+                "source_access": "abstract_only",
+                "claim_assessment_note": "Checked abstract.",
+                "xref_mapping": "verified",
+                "xref_mapping_checked": "2026-11-29",
+                "expert_review": "none",
+                "expert_reviewer": "",
+                "expert_review_date": "",
+                "limitations": ["Minority of mammalian promoters."],
+            },
             "experimental_evidence": ["reporter assay supported"],
         })
         flagged = public_projection({
             **record(),
             "id": "GENELEM:0499",
+            "record_kind": "genomic_context",
             "definition": ANNOTATION_ONLY_DEFINITION,
             "safety_flags": ["annotation_only"],
             "motif": "TATAWAAR",
-            "references": "PMID:99999 (verified 2026-11-29)",
+            "sources": [
+                {
+                    "id": "PMID:99999",
+                    "kind": "primary_research",
+                    "citation": "Withheld",
+                    "role": "supports_definition",
+                    "metadata_checked": "2026-11-29",
+                    "checked_against": "Europe PMC",
+                }
+            ],
+            "xrefs": [
+                {
+                    "db": "SO",
+                    "id": "SO:0000174",
+                    "label": "TATA_box",
+                    "relation": "exact",
+                    "verified_date": "2026-11-29",
+                    "checked_against": "EBI OLS4",
+                }
+            ],
+            "verification": {
+                "citation_metadata": "verified",
+                "citation_metadata_checked": "2026-11-29",
+                "claim_assessment": "ai_assisted",
+                "claim_assessment_date": "2026-11-29",
+                "claim_assessment_scope": ["definition"],
+                "source_access": "abstract_only",
+                "claim_assessment_note": "Should be redacted.",
+                "xref_mapping": "verified",
+                "xref_mapping_checked": "2026-11-29",
+                "expert_review": "none",
+                "expert_reviewer": "",
+                "expert_review_date": "",
+                "limitations": ["Should be redacted."],
+            },
             "experimental_evidence": ["reporter assay supported"],
         })
         with tempfile.TemporaryDirectory() as tmp:
@@ -313,21 +390,26 @@ class CatalogTests(unittest.TestCase):
                     cols[:8],
                     ["id", "name", "category", "subcategory", "confidence", "motif", "definition", "needs_verification"],
                 )
+                self.assertIn("record_kind", cols)
+                self.assertIn("claim_assessment", cols)
                 self.assertEqual(db.execute("SELECT COUNT(*) FROM evidence").fetchone(), (2,))
                 self.assertEqual(db.execute("SELECT COUNT(*) FROM ontology_terms").fetchone(), (1,))
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM sources").fetchone(), (1,))
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM xrefs").fetchone(), (2,))
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM limitations").fetchone(), (1,))
                 std_row = db.execute(
-                    "SELECT definition, mechanism, references_text, dated_citation_present FROM elements WHERE id=?",
+                    "SELECT definition, mechanism, record_kind, claim_assessment, source_access, dated_citation_present FROM elements WHERE id=?",
                     ("GENELEM:0001",),
                 ).fetchone()
-                self.assertEqual(std_row, (long_def, "Recruits TBP.", "PMID:12345 (verified 2026-11-29)", 1))
+                self.assertEqual(std_row, (long_def, "Recruits TBP.", "sequence_motif", "ai_assisted", "abstract_only", 1))
                 flg_row = db.execute(
-                    "SELECT definition, motif, references_text, dated_citation_present FROM elements WHERE id=?",
+                    "SELECT definition, motif, references_text, claim_assessment, claim_assessment_note, dated_citation_present FROM elements WHERE id=?",
                     ("GENELEM:0499",),
                 ).fetchone()
-                self.assertEqual(flg_row, (ANNOTATION_ONLY_DEFINITION, "", "", 0))
+                self.assertEqual(flg_row, (ANNOTATION_ONLY_DEFINITION, "", "", "unassessed", "", 0))
             export_sqlite(db_out, [])
             with sqlite3.connect(db_out) as db:
-                for table in ("elements", "evidence", "ontology_terms"):
+                for table in ("elements", "evidence", "ontology_terms", "sources", "xrefs", "limitations"):
                     self.assertEqual(db.execute(f"SELECT COUNT(*) FROM {table}").fetchone(), (0,))
 
             csv_out = Path(tmp) / "catalog.csv"
@@ -346,10 +428,18 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(len(rows), 2)
             self.assertEqual(rows[0]["definition"], long_def)
             self.assertEqual(rows[0]["ontology_terms"], "SO:0000174")
-            self.assertEqual(rows[0]["references"], "PMID:12345 (verified 2026-11-29)")
+            self.assertEqual(rows[0]["record_kind"], "sequence_motif")
+            self.assertEqual(rows[0]["claim_assessment"], "ai_assisted")
+            self.assertEqual(len(json.loads(rows[0]["sources_json"])), 1)
+            self.assertEqual(len(json.loads(rows[0]["xrefs_json"])), 2)
+            self.assertEqual(json.loads(rows[0]["limitations_json"]), ["Minority of mammalian promoters."])
             self.assertEqual(rows[1]["definition"], ANNOTATION_ONLY_DEFINITION)
             self.assertEqual(rows[1]["motif"], "")
             self.assertEqual(rows[1]["references"], "")
+            self.assertEqual(rows[1]["claim_assessment"], "unassessed")
+            self.assertEqual(json.loads(rows[1]["sources_json"]), [])
+            self.assertEqual(json.loads(rows[1]["xrefs_json"]), [])
+            self.assertEqual(json.loads(rows[1]["limitations_json"]), [])
 
     def test_project_path_checks_links_forms_and_fragments(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -7,7 +7,21 @@ import { sitePath } from '../../site';
 import WikiLayout from '../../layouts/WikiLayout.astro';
 import CitationList from '../../components/CitationList.astro';
 import MotifViewer from '../../components/MotifViewer.astro';
-import { EVIDENCE_TIER_LABELS, parseDatabaseLinks, soUrl } from '../../components/citations';
+import {
+  CLAIM_ASSESSMENT_LABELS,
+  EPISTEMIC_LABELS,
+  EVIDENCE_TIER_LABELS,
+  EXPERT_REVIEW_LABELS,
+  RECORD_KIND_LABELS,
+  SOURCE_ACCESS_LABELS,
+  SOURCE_KIND_LABELS,
+  SOURCE_ROLE_LABELS,
+  XREF_RELATION_LABELS,
+  parseDatabaseLinks,
+  soUrl,
+  sourceUrl,
+  xrefUrl,
+} from '../../components/citations';
 import { annotate, molLabel } from '../../components/acronyms';
 import taxonomy from '../../data/taxonomy.json';
 import meta from '../../data/meta.json';
@@ -66,6 +80,14 @@ const ldText: string = JSON.stringify(ld).replace(/</g, '\\u003c');
 const infoboxLength = el.length_range && /^\d+(?:\s*[-–]\s*\d+)?$/.test(String(el.length_range).trim())
   ? `${String(el.length_range).trim()} bp`
   : (el.length_range || 'not listed');
+const verif = el.verification ?? {};
+const hasStructuredVerif = !flagged && (
+  verif.claim_assessment !== 'unassessed'
+  || verif.citation_metadata !== 'unchecked'
+  || verif.xref_mapping !== 'unchecked'
+  || verif.expert_review !== 'none'
+  || (verif.limitations?.length ?? 0) > 0
+);
 ---
 <WikiLayout
   title={el.name}
@@ -81,6 +103,8 @@ const infoboxLength = el.length_range && /^\d+(?:\s*[-–]\s*\d+)?$/.test(String
   <caption>{el.name}</caption>
   <tr><th>ID</th><td class="mono">{el.id}</td></tr>
   <tr><th>Category</th><td><a href={sitePath(`category/${el.category}`)}>{el.category}: {catName}</a><br /><span class="muted">{(el.subcategory || '').replace(/_/g, ' ')}</span></td></tr>
+  <tr><th>Record kind</th><td>{RECORD_KIND_LABELS[el.record_kind] ?? el.record_kind ?? 'Unclassified'}</td></tr>
+  <tr><th>Consensus</th><td>{EPISTEMIC_LABELS[el.epistemic_status] ?? el.epistemic_status ?? 'Unreviewed'}</td></tr>
   <tr><th>Confidence</th><td><span class={`badge conf-${el.confidence}`}>{el.confidence}</span>{el.needs_verification && <span class="badge nv">needs verification</span>}</td></tr>
   <tr><th>Function</th><td>{el.biological_role || 'not listed'}</td></tr>
   <tr><th>Motif</th><td class="mono">{flagged ? 'Withheld' : (el.motif || 'not listed')}</td></tr>
@@ -158,6 +182,57 @@ const infoboxLength = el.length_range && /^\d+(?:\s*[-–]\s*\d+)?$/.test(String
   <p class="muted">No evidence tags are recorded here. Check the references for available support.</p>
 )}
 
+{hasStructuredVerif && (
+  <>
+    <h3 id="verification">Verification and review status</h3>
+    <table class="wikitable">
+      <tbody>
+        <tr>
+          <th>Citation metadata</th>
+          <td>
+            <span class={`badge ${verif.citation_metadata === 'verified' ? 'ok' : 'nv'}`}>{verif.citation_metadata}</span>
+            {verif.citation_metadata_checked && <span class="muted"> (checked {verif.citation_metadata_checked})</span>}
+          </td>
+        </tr>
+        <tr>
+          <th>Scientific claim assessment</th>
+          <td>
+            {CLAIM_ASSESSMENT_LABELS[verif.claim_assessment] ?? verif.claim_assessment}
+            {verif.claim_assessment_date && <span class="muted"> ({verif.claim_assessment_date})</span>}
+            {verif.source_access && verif.source_access !== 'none' && (
+              <div class="muted">Source access: {SOURCE_ACCESS_LABELS[verif.source_access] ?? verif.source_access}</div>
+            )}
+            {verif.claim_assessment_scope?.length > 0 && (
+              <div class="muted">Scope: {verif.claim_assessment_scope.map((s: string) => s.replace(/_/g, ' ')).join(', ')}</div>
+            )}
+            {verif.claim_assessment_note && <div>{verif.claim_assessment_note}</div>}
+          </td>
+        </tr>
+        <tr>
+          <th>External mappings</th>
+          <td>
+            <span class={`badge ${verif.xref_mapping === 'verified' ? 'ok' : ''}`}>{String(verif.xref_mapping ?? 'unchecked').replace(/_/g, ' ')}</span>
+            {verif.xref_mapping_checked && <span class="muted"> (checked {verif.xref_mapping_checked})</span>}
+          </td>
+        </tr>
+        <tr>
+          <th>Independent expert review</th>
+          <td>
+            {EXPERT_REVIEW_LABELS[verif.expert_review] ?? verif.expert_review}
+            {verif.expert_reviewer && <> ({verif.expert_reviewer}{verif.expert_review_date ? `, ${verif.expert_review_date}` : ''})</>}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    {(verif.limitations?.length > 0) && (
+      <>
+        <h3 id="limitations">Limitations and biological context</h3>
+        <ul class="ref-list">{verif.limitations.map((item: string) => <li>{item}</li>)}</ul>
+      </>
+    )}
+  </>
+)}
+
 {(el.revisions?.length > 0) && (
   <>
     <h2 id="revisions">Revision history</h2>
@@ -168,29 +243,57 @@ const infoboxLength = el.length_range && /^\d+(?:\s*[-–]\s*\d+)?$/.test(String
 )}
 
 <h2 id="ontology">Ontology &amp; databases</h2>
-{(el.ontology_terms?.length > 0) ? (
-  <ul class="pill-list">{el.ontology_terms.map((t: string) => <li class="mono">{/^SO:\d+$/.test(t) ? <a href={soUrl(t.slice(3))} target="_blank" rel="noopener">{t}</a> : t}</li>)}</ul>
-) : <p class="muted">No ontology terms curated.</p>}
-{(el.databases && Object.keys(el.databases).length > 0) ? (
-  <dl class="kv">
-    {Object.entries(el.databases).map(([k, v]: any) => {
-      const items = parseDatabaseLinks(String(v));
-      return (
-        <>
-          <dt>{String(k).replace(/_/g, ' ')}</dt>
-          <dd class="mono">
-            {items.map((item, idx) => (
-              <>
-                {idx > 0 && '; '}
-                {item.href ? <a href={item.href} target="_blank" rel="noopener">{item.text}</a> : item.text}
-              </>
-            ))}
-          </dd>
-        </>
-      );
-    })}
-  </dl>
-) : <p class="muted">No database links curated.</p>}
+{(!flagged && el.xrefs?.length > 0) ? (
+  <table class="wikitable">
+    <thead>
+      <tr><th>Database</th><th>Identifier</th><th>Label</th><th>Relation (GENESIS to external)</th><th>Check status</th></tr>
+    </thead>
+    <tbody>
+      {el.xrefs.map((x: any) => {
+        const href = xrefUrl(x);
+        return (
+          <tr>
+            <td class="mono">{x.db}</td>
+            <td class="mono">{href ? <a href={href} target="_blank" rel="noopener">{x.id}</a> : x.id}</td>
+            <td>{x.label}</td>
+            <td>{XREF_RELATION_LABELS[x.relation] ?? x.relation}</td>
+            <td>
+              {x.verified_date
+                ? <><span class="badge ok">verified {x.verified_date}</span> <span class="muted">({x.checked_against})</span></>
+                : <span class="badge nv">unverified</span>}
+            </td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+) : (
+  <>
+    {(el.ontology_terms?.length > 0) ? (
+      <ul class="pill-list">{el.ontology_terms.map((t: string) => <li class="mono">{/^SO:\d+$/.test(t) ? <a href={soUrl(t.slice(3))} target="_blank" rel="noopener">{t}</a> : t}</li>)}</ul>
+    ) : <p class="muted">{verif.xref_mapping === 'not_applicable' ? 'No applicable external ontology or database mapping (checked ' + verif.xref_mapping_checked + ').' : 'No ontology terms curated.'}</p>}
+    {(el.databases && Object.keys(el.databases).length > 0) ? (
+      <dl class="kv">
+        {Object.entries(el.databases).map(([k, v]: any) => {
+          const items = parseDatabaseLinks(String(v));
+          return (
+            <>
+              <dt>{String(k).replace(/_/g, ' ')}</dt>
+              <dd class="mono">
+                {items.map((item, idx) => (
+                  <>
+                    {idx > 0 && '; '}
+                    {item.href ? <a href={item.href} target="_blank" rel="noopener">{item.text}</a> : item.text}
+                  </>
+                ))}
+              </dd>
+            </>
+          );
+        })}
+      </dl>
+    ) : (verif.xref_mapping !== 'not_applicable' && <p class="muted">No database links curated.</p>)}
+  </>
+)}
 
 {!flagged && (
   <section>
@@ -231,7 +334,29 @@ const infoboxLength = el.length_range && /^\d+(?:\s*[-–]\s*\d+)?$/.test(String
 
 <p><a href={sitePath('data/records/' + slug + '.json')}>Download record {el.id} (JSON)</a></p>
 <h2 id="references">References (this page)</h2>
-<CitationList refs={el.references ?? ''} />
+{(!flagged && el.sources?.length > 0) ? (
+  <>
+    <ol class="ref-list">
+      {el.sources.map((s: any) => {
+        const href = sourceUrl(s.id);
+        return (
+          <li>
+            <span>{s.citation}</span>{' '}
+            {href ? <a class="mono" href={href} target="_blank" rel="noopener">{s.id}</a> : (s.id !== 'unindexed' && <span class="mono">{s.id}</span>)}{' '}
+            <span class="badge">{SOURCE_KIND_LABELS[s.kind] ?? s.kind}</span>{' '}
+            <span class="muted">({SOURCE_ROLE_LABELS[s.role] ?? s.role})</span>{' '}
+            {s.metadata_checked
+              ? <span class="badge ok">metadata checked {s.metadata_checked} ({s.checked_against})</span>
+              : <span class="badge nv">metadata unchecked</span>}
+          </li>
+        );
+      })}
+    </ol>
+    <p class="muted">Metadata checks confirm the cited publication against {el.sources[0]?.checked_against || 'primary registries'}, not independent expert review (<a href={sitePath('about')}>read the evidence and verification policy</a>).</p>
+  </>
+) : (
+  <CitationList refs={el.references ?? ''} />
+)}
 {el.notes && <p class="muted"><b>Curator note:</b> {el.notes}</p>}
 
 <div class="cite-box" data-name={el.name} data-rec={el.id} data-ver={ver} data-year={year}>

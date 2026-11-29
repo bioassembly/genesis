@@ -5,7 +5,7 @@ import { sitePath } from '../site';
  * from registry meta. Documents inventory composition and curation progress.
  */
 import WikiLayout from '../layouts/WikiLayout.astro';
-import { EVIDENCE_TIER_LABELS } from '../components/citations';
+import { CLAIM_ASSESSMENT_LABELS, EVIDENCE_TIER_LABELS, RECORD_KIND_LABELS } from '../components/citations';
 import taxonomy from '../data/taxonomy.json';
 import meta from '../data/meta.json';
 const m: any = meta;
@@ -13,6 +13,9 @@ const cats: string[] = Object.keys(taxonomy).sort();
 const maxCat: number = Math.max(...cats.map((c) => m.byCat?.[c] ?? 0));
 const confOrder = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'];
 const maxConf: number = Math.max(...confOrder.map((l) => m.byConf?.[l] ?? 0));
+const kindOrder = ['sequence_motif', 'regulatory_element', 'functional_region', 'coding_or_rna_unit', 'mobile_or_repetitive_element', 'genomic_context', 'unclassified'];
+const maxKind: number = Math.max(1, ...kindOrder.map((k) => m.byKind?.[k] ?? 0));
+const claimOrder = ['curator_reviewed', 'ai_assisted', 'unassessed'];
 const evList: Array<{ tag: string; n: number }> = m.topEvidence ?? [];
 const maxEv: number = Math.max(1, ...evList.map((x) => x.n));
 const unmarked = m.count - m.needsVerification;
@@ -57,7 +60,25 @@ const pct = (n: number) => (100 * n / Math.max(1, m.count)).toFixed(1);
     <span class="bar-num">{m.byConf?.[l] ?? 0}</span>
   </div>
 ))}
-<p><a href={sitePath('about')}>Evidence tier rubric</a></p>
+<p><a href={sitePath('about')}>Evidence tier and verification rubric</a></p>
+
+<h2>Record kinds</h2>
+{kindOrder.map((k) => (
+  <div class="bar-row">
+    <span>{RECORD_KIND_LABELS[k] ?? k}</span>
+    <div class="bar-track"><div class="bar-fill conf" style={`width:${(100 * (m.byKind?.[k] ?? 0) / maxKind).toFixed(1)}%`}></div></div>
+    <span class="bar-num">{m.byKind?.[k] ?? 0}</span>
+  </div>
+))}
+
+<h2>Scientific claim assessment</h2>
+{claimOrder.map((c) => (
+  <div class="bar-row">
+    <span>{CLAIM_ASSESSMENT_LABELS[c] ?? c}</span>
+    <div class="bar-track"><div class="bar-fill" style={`width:${pct(m.byClaimAssessment?.[c] ?? 0)}%`}></div></div>
+    <span class="bar-num">{m.byClaimAssessment?.[c] ?? 0}</span>
+  </div>
+))}
 
 <h2>Top evidence tags</h2>
 {evList.map((x) => (

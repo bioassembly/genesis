@@ -34,8 +34,20 @@ const bibtex = catalogBibtex(meta.version, meta.releaseYear);
 </table>
 <p>{meta.evidenceReviewPending} records have a tier pending review. Their record pages retain available evidence tags and citations. The record verification flag can also mark other outstanding curation.</p>
 
-<h2>Citation status</h2>
-<p>A dated verification marker records a metadata check confirming that the cited PubMed identifier, Sequence Ontology term, or external database accession resolves to the stated publication or concept. Metadata verification is distinct from independent expert review of the underlying biological claim. A record can contain both dated and unchecked citations, and records lacking a dated citation check carry the <code>needs verification</code> flag.</p>
+<h2>Verification and review model</h2>
+<p>GENESIS separates six dimensions so metadata lookups are never conflated with scientific validation:</p>
+<ul>
+  <li><b>Biological evidence tier (L1 to L6):</b> assigned curation tier paired with controlled evidence tags. Multiple tags are a structural rubric prerequisite, not automatic proof of independent experimental replication.</li>
+  <li><b>Citation metadata check:</b> confirms that cited PubMed identifiers (PMIDs), Digital Object Identifiers (DOIs), or specifications resolve to the stated work. Ontology or database accessions alone do not satisfy literature verification.</li>
+  <li><b>Scientific claim assessment:</b> distinguishes unassessed records, AI-assisted curation, and human curator review, while recording what source text was actually inspected (metadata only, abstracts, or full text) and concrete biological limitations.</li>
+  <li><b>Independent expert review:</b> tracked separately (<code>none</code>, <code>pending</code>, or <code>reviewed</code> with an identifiable human reviewer and date). Automated or AI-assisted passes always remain <code>none</code>.</li>
+  <li><b>External ontology and database mappings:</b> Sequence Ontology (SO), JASPAR, Dfam, and related cross-references record Simple Knowledge Organization System (SKOS) directionality from GENESIS to the external term (<code>exact</code>, <code>broad</code>, <code>narrow</code>, or <code>related</code>).</li>
+  <li><b>Public safety classification:</b> enforced through a single fail-closed field allowlist (<code>schema/public_policy.json</code>) keeping all {meta.safetyFlagged} safety-flagged records strictly annotation-only.</li>
+</ul>
+<p>On migrated records, the legacy <code>needs verification</code> flag stays set conservatively until both citation metadata verification and human review are recorded. Automated validators check structural consistency and safety boundaries, not scientific truth.</p>
+
+<h2>Record kinds and consensus status</h2>
+<p>Alongside the 20 biological domains and origin (<code>natural</code> vs <code>synthetic</code>), GENESIS classifies records incrementally into six mutually exclusive structural kinds (<code>sequence_motif</code>, <code>regulatory_element</code>, <code>functional_region</code>, <code>coding_or_rna_unit</code>, <code>mobile_or_repetitive_element</code>, and <code>genomic_context</code>) plus <code>unclassified</code> for unaudited or ambiguous entries. Scientific consensus status (<code>established</code>, <code>candidate</code>, <code>disputed</code>, or <code>unreviewed</code>) is tracked orthogonally so scientific uncertainty is never mixed with biological type.</p>
 
 <h2>Publication scope</h2>
 <p>Standard records publish curated definitions, consensus motifs, mechanisms, interacting molecules, and primary citations, along with browser-side motif scanning tools. Records labeled Reference only are redacted to classification and evidence annotations and excluded from sequence scanning.</p>

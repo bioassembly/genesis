@@ -13,7 +13,7 @@ Browse definitions, sequence motifs, citation metadata checks, and Sequence Onto
 | GENESIS is | GENESIS is not |
 |---|---|
 | A structured, versioned reference library and taxonomy of genomic element classes in JSON (under active curation) | A genome browser, BLAST database, or complete catalog of genomic loci |
-| Metadata-checked and transparent: 310 standard records carry PubMed IDs (`PMID`) with dated bibliographic metadata checks (314 dated citation metadata checks overall), 124 carry OLS4-checked SO terms, and 294 records remain explicitly flagged (`needs_verification`) | Independently peer-reviewed, complete, or uniform in experimental certainty |
+| Metadata-checked and transparent: 315 standard records carry dated primary literature citation checks, 124 carry OLS4-checked SO terms, 31 foundational pilot records carry structured verification metadata (`ai_assisted`, no independent expert review), 66 records carry curated structural `record_kind` labels (401 remain `unclassified`), and 313 records remain explicitly flagged (`needs_verification`) | Independently peer-reviewed, complete, or uniform in experimental certainty |
 | Biosecurity-aware: 17 safety-flagged records stay strictly annotation-only across `data/elements.json`, the website, exports, and sequence tools | A wetlab protocol manual or DNA synthesis order tool |
 
 ## Use the data in Python
@@ -86,7 +86,7 @@ The built site provides instant faceted search, domain and element pages, per-pa
 | `schema/` | `element.schema.json`, `public_record.schema.json`, and fail-closed `public_policy.json` |
 | `scripts/` | Stdlib-only validator, exporters, Markdown generator, and site release checks |
 | `web/` | Astro source for the static catalog website and JSON API |
-| `docs/` | [Architecture](docs/architecture.md), [roadmap](docs/plan.md), [safety policy](docs/safety.md), [citation policy](docs/sources.md), [exports](docs/exports.md), [launch runbook](docs/specs/public-launch.md) |
+| `docs/` | [Architecture](docs/architecture.md), [curation rubric](docs/curation_rubric.md), [roadmap](docs/plan.md), [safety policy](docs/safety.md), [citation policy](docs/sources.md), [exports](docs/exports.md), [launch runbook](docs/specs/public-launch.md) |
 | `examples/` | Minimal valid element record |
 | `tests/` | Catalog and browser script regression tests |
 
@@ -106,7 +106,7 @@ If you use GENESIS in research, teaching, or software, please cite the release v
 **Plain text (American Psychological Association (APA) 7th edition):**
 
 ```text
-Bioassembly, & GENESIS contributors. (2026). GENESIS: Genomic element reference catalog (Version 0.82.0) [Data set]. GitHub. https://github.com/bioassembly/genesis
+Bioassembly, & GENESIS contributors. (2026). GENESIS: Genomic element reference catalog (Version 0.83.0) [Data set]. GitHub. https://github.com/bioassembly/genesis
 ```
 
 **BibTeX:**
@@ -116,10 +116,10 @@ Bioassembly, & GENESIS contributors. (2026). GENESIS: Genomic element reference 
   author       = {{Bioassembly} and {GENESIS contributors}},
   title        = {{GENESIS}: Genomic element reference catalog},
   year         = {2026},
-  version      = {0.82.0},
+  version      = {0.83.0},
   howpublished = {GitHub},
   url          = {https://github.com/bioassembly/genesis},
-  note         = {Version 0.82.0 [Data set]}
+  note         = {Version 0.83.0 [Data set]}
 }
 ```
 
