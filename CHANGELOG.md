@@ -7,6 +7,8 @@ All notable changes, append-only.
 - Introduce a single authoritative fail-closed public field allowlist (`schema/public_policy.json`) consumed by both `scripts/catalog.py` and `web/scripts/sync-data.mjs`, with schema-coverage enforcement, flagged-field content checks, and Python/Node projection parity tests.
 - Mark `data/relationships.json` explicitly as `reserved_unpopulated` and remove wording implying a populated cross-record graph; deprecate `research_gaps` in active authoring and UI while retaining the empty `research_gaps` compatibility field in public JSON.
 - Update completed baseline launch items in `docs/plan.md` and `docs/specs/public-launch.md` (historical Git remediation and verified GitHub Private Vulnerability Reporting link).
+- Add the structured scientific verification model (`verification`, `sources`, `xrefs`), orthogonal `record_kind` (six mutually exclusive structural classes plus `unclassified` with deterministic precedence rules) and `epistemic_status` fields, and deterministic legacy projection (`references`, `ontology_terms`, `databases`) across `schema/`, `scripts/catalog.py`, `scripts/validate.py`, `web/scripts/sync-data.mjs`, and `docs/curation_rubric.md`.
+- Tighten legacy dated-citation validation so ontology-only and database-only strings no longer satisfy literature checks (re-flagging `GENELEM:0001`, `0018`, `0019`, and `0020` pending curation), and enforce conservative `needs_verification: true` semantics on migrated records until human review is recorded.
 
 ## [0.82.0] - 2026-11-29
 

@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "safety_flags": [
     "clinical_only",
     "CRISPR_use_only",
@@ -12,6 +12,8 @@
       "name",
       "category",
       "subcategory",
+      "record_kind",
+      "epistemic_status",
       "definition",
       "natural_vs_synthetic",
       "confidence",
@@ -34,6 +36,9 @@
       "ontology_terms",
       "references",
       "notes",
+      "sources",
+      "xrefs",
+      "verification",
       "research_gaps"
     ]
   },
@@ -43,6 +48,8 @@
       "name",
       "category",
       "subcategory",
+      "record_kind",
+      "epistemic_status",
       "natural_vs_synthetic",
       "confidence",
       "experimental_evidence",
@@ -65,6 +72,23 @@
       "ontology_terms": [],
       "references": "",
       "notes": "",
+      "sources": [],
+      "xrefs": [],
+      "verification": {
+        "citation_metadata": "unchecked",
+        "citation_metadata_checked": "",
+        "claim_assessment": "unassessed",
+        "claim_assessment_date": "",
+        "claim_assessment_scope": [],
+        "source_access": "none",
+        "claim_assessment_note": "",
+        "xref_mapping": "unchecked",
+        "xref_mapping_checked": "",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": []
+      },
       "revisions": [],
       "research_gaps": [],
       "dated_citation_present": false

@@ -47,8 +47,14 @@
       "safety_flags": [],
       "references": "SO:0000174 (Ontobee, verified 2026-09-06); JASPAR MA0108 (TBP)",
       "notes": "",
-      "needs_verification": false,
-      "revisions": []
+      "needs_verification": true,
+      "revisions": [
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Set needs_verification=true under tightened literature citation check (prior dated string referenced ontology or database only)."
+        }
+      ]
     },
     {
       "id": "GENELEM:0002",
@@ -704,12 +710,17 @@
       "safety_flags": [],
       "references": "JASPAR MA0150 (verified 2026-09-06)",
       "notes": "",
-      "needs_verification": false,
+      "needs_verification": true,
       "revisions": [
         {
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000165 to SO:0002205 (response_element) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Set needs_verification=true under tightened literature citation check (prior dated string referenced ontology or database only)."
         }
       ]
     },
@@ -748,12 +759,17 @@
       "safety_flags": [],
       "references": "JASPAR MA0259 (verified 2026-09-06)",
       "notes": "",
-      "needs_verification": false,
+      "needs_verification": true,
       "revisions": [
         {
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000165 to SO:0002205 (response_element) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Set needs_verification=true under tightened literature citation check (prior dated string referenced ontology or database only)."
         }
       ]
     },
@@ -792,8 +808,14 @@
       "safety_flags": [],
       "references": "SO:0000057 operator (Ontobee, verified 2026-09-06); Gilbert W, Maxam AM, Proc Natl Acad Sci USA 1973;70:3581-3584 (lac operator 24-bp sequence, citation needs verification)",
       "notes": "",
-      "needs_verification": false,
-      "revisions": []
+      "needs_verification": true,
+      "revisions": [
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Set needs_verification=true under tightened literature citation check (prior dated string referenced ontology or database only)."
+        }
+      ]
     },
     {
       "id": "GENELEM:0021",

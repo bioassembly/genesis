@@ -3,6 +3,8 @@
   "name": "TATA box example",
   "category": "C",
   "subcategory": "TATA_box",
+  "record_kind": "sequence_motif",
+  "epistemic_status": "unreviewed",
   "definition": "AT-rich core promoter element bound by TATA-box binding protein (TBP) ~25-30 bp upstream of transcription start site (TSS).",
   "confidence": "L6",
   "natural_vs_synthetic": "natural",

@@ -4,19 +4,36 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "id", "name", "category", "subcategory", "synonyms", "abbreviations",
-    "definition", "biological_role", "mechanism", "molecular_interactions",
-    "motif", "length_range", "species_domain_applicability", "organism_examples",
-    "databases", "ontology_terms", "natural_vs_synthetic", "confidence",
+    "id", "name", "category", "subcategory", "record_kind", "epistemic_status",
+    "synonyms", "abbreviations", "definition", "biological_role", "mechanism",
+    "molecular_interactions", "motif", "length_range",
+    "species_domain_applicability", "organism_examples", "databases",
+    "ontology_terms", "natural_vs_synthetic", "confidence",
     "experimental_evidence", "safety_flags", "references", "notes",
-    "revisions", "research_gaps", "needs_verification",
-    "evidence_review_pending", "dated_citation_present"
+    "sources", "xrefs", "verification", "revisions", "research_gaps",
+    "needs_verification", "evidence_review_pending", "dated_citation_present"
   ],
   "properties": {
     "id": {"type": "string", "pattern": "^GENELEM:[0-9]{4}$"},
     "name": {"type": "string"},
     "category": {"type": "string", "pattern": "^[A-SU]$"},
     "subcategory": {"type": "string"},
+    "record_kind": {
+      "type": "string",
+      "enum": [
+        "sequence_motif",
+        "regulatory_element",
+        "functional_region",
+        "coding_or_rna_unit",
+        "mobile_or_repetitive_element",
+        "genomic_context",
+        "unclassified"
+      ]
+    },
+    "epistemic_status": {
+      "type": "string",
+      "enum": ["established", "candidate", "disputed", "unreviewed"]
+    },
     "synonyms": {"type": "array", "items": {"type": "string"}},
     "abbreviations": {"type": "array", "items": {"type": "string"}},
     "definition": {"type": "string"},
@@ -35,6 +52,104 @@
     "safety_flags": {"type": "array", "items": {"type": "string"}},
     "references": {"type": "string"},
     "notes": {"type": "string"},
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "citation", "role", "metadata_checked", "checked_against"],
+        "properties": {
+          "id": {"type": "string"},
+          "kind": {
+            "type": "string",
+            "enum": ["primary_research", "review", "specification", "database_record"]
+          },
+          "citation": {"type": "string"},
+          "role": {
+            "type": "string",
+            "enum": [
+              "supports_definition",
+              "supports_motif",
+              "supports_mechanism",
+              "supports_evidence_tier",
+              "supports_dispute",
+              "background_context"
+            ]
+          },
+          "metadata_checked": {"type": "string", "pattern": "^(|2[0-9]{3}-[0-9]{2}-[0-9]{2})$"},
+          "checked_against": {"type": "string"}
+        }
+      }
+    },
+    "xrefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["db", "id", "label", "relation", "verified_date", "checked_against"],
+        "properties": {
+          "db": {
+            "type": "string",
+            "enum": [
+              "SO", "JASPAR", "Dfam", "Rfam", "GENCODE", "RegulonDB",
+              "iGEM", "Addgene", "ENCODE", "Ensembl", "RefSeq",
+              "ClinVar", "IMGT", "SGD", "DoriC", "miRBase"
+            ]
+          },
+          "id": {"type": "string"},
+          "label": {"type": "string"},
+          "relation": {"type": "string", "enum": ["exact", "broad", "narrow", "related"]},
+          "verified_date": {"type": "string", "pattern": "^(|2[0-9]{3}-[0-9]{2}-[0-9]{2})$"},
+          "checked_against": {"type": "string"}
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "citation_metadata",
+        "citation_metadata_checked",
+        "claim_assessment",
+        "claim_assessment_date",
+        "claim_assessment_scope",
+        "source_access",
+        "claim_assessment_note",
+        "xref_mapping",
+        "xref_mapping_checked",
+        "expert_review",
+        "expert_reviewer",
+        "expert_review_date",
+        "limitations"
+      ],
+      "properties": {
+        "citation_metadata": {"type": "string", "enum": ["unchecked", "partial", "verified"]},
+        "citation_metadata_checked": {"type": "string", "pattern": "^(|2[0-9]{3}-[0-9]{2}-[0-9]{2})$"},
+        "claim_assessment": {"type": "string", "enum": ["unassessed", "ai_assisted", "curator_reviewed"]},
+        "claim_assessment_date": {"type": "string", "pattern": "^(|2[0-9]{3}-[0-9]{2}-[0-9]{2})$"},
+        "claim_assessment_scope": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "definition", "motif", "mechanism", "evidence_tier",
+              "taxonomy", "xrefs", "limitations"
+            ]
+          }
+        },
+        "source_access": {
+          "type": "string",
+          "enum": ["none", "metadata_only", "abstract_only", "full_text_and_abstract", "full_text"]
+        },
+        "claim_assessment_note": {"type": "string"},
+        "xref_mapping": {"type": "string", "enum": ["unchecked", "partial", "verified", "not_applicable"]},
+        "xref_mapping_checked": {"type": "string", "pattern": "^(|2[0-9]{3}-[0-9]{2}-[0-9]{2})$"},
+        "expert_review": {"type": "string", "enum": ["none", "pending", "reviewed"]},
+        "expert_reviewer": {"type": "string"},
+        "expert_review_date": {"type": "string", "pattern": "^(|2[0-9]{3}-[0-9]{2}-[0-9]{2})$"},
+        "limitations": {"type": "array", "items": {"type": "string"}}
+      }
+    },
     "revisions": {
       "type": "array",
       "items": {

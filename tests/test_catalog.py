@@ -106,13 +106,125 @@ class CatalogTests(unittest.TestCase):
             **record(),
             "motif": "TATAWAAR",
             "mechanism": "Recruits TBP to core promoter.",
-            "references": "SO:0000174 (verified 2026-09-06)",
+            "references": "PMID:6267067 (verified 2026-09-06)",
         }
         projected = public_projection(row)
         self.assertEqual(projected["motif"], "TATAWAAR")
         self.assertEqual(projected["mechanism"], "Recruits TBP to core promoter.")
         self.assertTrue(projected["dated_citation_present"])
         self.assertTrue(projected["evidence_review_pending"])
+        self.assertEqual(projected["record_kind"], "unclassified")
+        self.assertEqual(projected["epistemic_status"], "unreviewed")
+
+    def test_ontology_only_reference_does_not_pass_dated_citation_check(self):
+        spec = schema("element.schema.json")
+        row = {
+            **record(),
+            "confidence": "L1",
+            "experimental_evidence": ["reporter assay supported", "phylogenetic conservation supported"],
+            "needs_verification": False,
+            "references": "SO:0000174 (Ontobee, verified 2026-09-06); JASPAR MA0108 (TBP)",
+        }
+        errors = validate.validate_records([row], spec)
+        self.assertTrue(any("dated literature citation" in e for e in errors), errors)
+        self.assertFalse(public_projection(row)["dated_citation_present"])
+
+    def test_structured_verification_rules_and_deterministic_derivation(self):
+        spec = schema("element.schema.json")
+        pub_spec = schema("public_record.schema.json")
+        valid_ai = {
+            **record(),
+            "record_kind": "sequence_motif",
+            "epistemic_status": "established",
+            "confidence": "L1",
+            "experimental_evidence": ["reporter assay supported", "phylogenetic conservation supported"],
+            "needs_verification": True,
+            "sources": [
+                {
+                    "id": "PMID:6267067",
+                    "kind": "review",
+                    "citation": "Breathnach R, Chambon P. Annu Rev Biochem 1981;50:349-383",
+                    "role": "supports_definition",
+                    "metadata_checked": "2026-11-29",
+                    "checked_against": "Europe PMC",
+                }
+            ],
+            "xrefs": [
+                {
+                    "db": "SO",
+                    "id": "SO:0000174",
+                    "label": "TATA_box",
+                    "relation": "exact",
+                    "verified_date": "2026-11-29",
+                    "checked_against": "EBI OLS4",
+                },
+                {
+                    "db": "JASPAR",
+                    "id": "MA0108.3",
+                    "label": "TBP",
+                    "relation": "related",
+                    "verified_date": "2026-11-29",
+                    "checked_against": "JASPAR API",
+                },
+            ],
+            "verification": {
+                "citation_metadata": "verified",
+                "citation_metadata_checked": "2026-11-29",
+                "claim_assessment": "ai_assisted",
+                "claim_assessment_date": "2026-11-29",
+                "claim_assessment_scope": ["definition", "motif", "xrefs"],
+                "source_access": "abstract_only",
+                "claim_assessment_note": "Checked against Europe PMC abstract.",
+                "xref_mapping": "verified",
+                "xref_mapping_checked": "2026-11-29",
+                "expert_review": "none",
+                "expert_reviewer": "",
+                "expert_review_date": "",
+                "limitations": ["Minority of mammalian RNA Pol II promoters use a canonical TATA box."],
+            },
+        }
+        self.assertEqual(validate.validate_records([valid_ai], spec, pub_spec), [])
+        proj = public_projection(valid_ai)
+        self.assertTrue(proj["dated_citation_present"])
+        self.assertEqual(proj["ontology_terms"], ["SO:0000174"])
+        self.assertIn("JASPAR:MA0108.3 (TBP, related, verified 2026-11-29)", proj["databases"]["mappings"])
+        self.assertIn("PMID:6267067 (verified 2026-11-29)", proj["references"])
+
+        # AI-assisted assessment must not clear needs_verification
+        ai_cleared = {**valid_ai, "needs_verification": False}
+        errs = validate.validate_records([ai_cleared], spec)
+        self.assertTrue(any("needs_verification=true" in e for e in errs), errs)
+
+        # Partial unchecked source cannot claim citation_metadata='verified'
+        mixed_sources = {
+            **valid_ai,
+            "sources": valid_ai["sources"] + [{
+                "id": "unindexed",
+                "kind": "primary_research",
+                "citation": "Unchecked citation",
+                "role": "background_context",
+            }],
+        }
+        errs = validate.validate_records([mixed_sources], spec)
+        self.assertTrue(any("every entry in sources" in e for e in errs), errs)
+
+        # Fabricated AI expert review is rejected
+        fake_expert = {
+            **valid_ai,
+            "verification": {
+                **valid_ai["verification"],
+                "expert_review": "reviewed",
+                "expert_reviewer": "AI Assistant",
+                "expert_review_date": "2026-11-29",
+            },
+        }
+        errs = validate.validate_records([fake_expert], spec)
+        self.assertTrue(any("real human expert_reviewer" in e for e in errs), errs)
+
+        # Redundant legacy references alongside sources is rejected
+        drift = {**valid_ai, "references": "PMID:6267067 (verified 2026-11-29)"}
+        errs = validate.validate_records([drift], spec)
+        self.assertTrue(any("omit legacy references" in e for e in errs), errs)
 
     def test_evidence_tier_gates(self):
         spec = schema("element.schema.json")
@@ -127,8 +239,8 @@ class CatalogTests(unittest.TestCase):
             ("L4", [assay, conservation], {}, "without recorded conservation"),
             ("L5", [], {}, "empty evidence requires L6"),
             ("L6", [], {"needs_verification": False}, "L6 requires needs_verification"),
-            ("L1", [assay, conservation], {"needs_verification": False, "references": "Unchecked ref"}, "dated citation check"),
-            ("L2", [assay], {"needs_verification": False, "references": ""}, "dated citation check"),
+            ("L1", [assay, conservation], {"needs_verification": False, "references": "Unchecked ref"}, "dated literature citation check"),
+            ("L2", [assay], {"needs_verification": False, "references": ""}, "dated literature citation check"),
             ("L6", ["unknown tag"], {}, "controlled vocabulary"),
         ]:
             with self.subTest(tier=tier, tags=tags, extra=extra):

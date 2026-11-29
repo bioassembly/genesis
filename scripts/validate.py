@@ -6,7 +6,8 @@ import re
 
 from catalog import (
     ROOT, SAFETY_FLAGS, evidence_review_reasons, evidence_tag_groups,
-    flagged_boundary_errors, parse_taxonomy, public_policy_errors, public_projection,
+    flagged_boundary_errors, parse_taxonomy, public_policy_errors,
+    public_projection, verification_errors,
 )
 from schema_checks import schema_errors
 
@@ -30,6 +31,7 @@ def validate_records(elements, schema, public_schema=None):
         if subcategory and subcategory not in domain["subclasses"]:
             errors.append(f"{label}: subclass {subcategory!r} is outside domain {record['category']}")
         errors.extend(f"{label}: {reason}" for reason in evidence_review_reasons(record, tag_groups))
+        errors.extend(f"{label}: {reason}" for reason in verification_errors(record))
         flags = set(record.get("safety_flags", []))
         if flags - SAFETY_FLAGS:
             errors.append(f"{label}: unknown safety flags")
