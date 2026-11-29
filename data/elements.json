@@ -31,12 +31,6 @@
         "Homo sapiens",
         "Saccharomyces cerevisiae"
       ],
-      "databases": {
-        "mappings": "JASPAR:MA0108 (TBP, verified 2026-09-06);GENCODE:promoter"
-      },
-      "ontology_terms": [
-        "SO:0000174"
-      ],
       "experimental_evidence": [
         "reporter assay supported",
         "mutagenesis supported",
@@ -45,7 +39,6 @@
       "confidence": "L1",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "SO:0000174 (Ontobee, verified 2026-09-06); JASPAR MA0108 (TBP)",
       "notes": "",
       "needs_verification": true,
       "revisions": [
@@ -53,8 +46,85 @@
           "date": "2026-11-29",
           "release": "0.83.0",
           "note": "Set needs_verification=true under tightened literature citation check (prior dated string referenced ontology or database only)."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): migrated to structured sources and xrefs, replaced ontology-only citation with live-verified PMIDs, upgraded JASPAR to MA0108.3, and recorded limitations."
         }
-      ]
+      ],
+      "record_kind": "sequence_motif",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:8643494",
+          "kind": "primary_research",
+          "citation": "Nikolov DB et al. Proc Natl Acad Sci U S A 1996;93:4862-4867",
+          "role": "supports_mechanism",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:12651739",
+          "kind": "review",
+          "citation": "Smale ST, Kadonaga JT. Annu Rev Biochem 2003;72:449-479",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:6791577",
+          "kind": "review",
+          "citation": "Breathnach R, Chambon P. Annu Rev Biochem 1981;50:349-383",
+          "role": "background_context",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0000174",
+          "label": "TATA_box",
+          "relation": "exact",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        },
+        {
+          "db": "JASPAR",
+          "id": "MA0108.3",
+          "label": "TBP",
+          "relation": "related",
+          "verified_date": "2026-11-29",
+          "checked_against": "JASPAR API"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Replaced prior ontology-only reference with live-verified Europe PMC literature records (abstracts read for PMID:8643494 and PMID:12651739; metadata only for PMID:6791577) and dropped unverified GENCODE:promoter shorthand. Independent human review remains pending.",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "TATA-containing promoters represent a minority of mammalian RNA polymerase II promoters; many promoters initiate via Initiator, DPE, or CpG island architectures.",
+          "Consensus degeneracy varies across eukaryotic lineages, and full-text primary mutagenesis papers were not read in full during this AI-assisted pass."
+        ]
+      }
     },
     {
       "id": "GENELEM:0002",
@@ -95,7 +165,8 @@
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000171 to SO:0000016 (BREu_motif) (verified against EBI OLS4)."
         }
-      ]
+      ],
+      "record_kind": "sequence_motif"
     },
     {
       "id": "GENELEM:0003",
@@ -135,7 +206,8 @@
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000171 to SO:0001663 (BREd_motif) (verified against EBI OLS4)."
         }
-      ]
+      ],
+      "record_kind": "sequence_motif"
     },
     {
       "id": "GENELEM:0004",
@@ -154,10 +226,6 @@
       "length_range": "7",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
-      "ontology_terms": [
-        "SO:0000014"
-      ],
       "experimental_evidence": [
         "CAGE supported",
         "reporter assay supported"
@@ -165,7 +233,6 @@
       "confidence": "L1",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Smale et al. Cell 1989, PMID:2467742 (verified 2026-09-06); Papai et al. Structure 2009, PMID:19278651 (verified 2026-10-17)",
       "notes": "",
       "revisions": [
         {
@@ -177,9 +244,70 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000175 to SO:0000014 (INR_motif) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): migrated to structured verification, sources, and SO:0000014 exact xref; set conservative needs_verification=true pending human review."
         }
       ],
-      "needs_verification": false
+      "needs_verification": true,
+      "record_kind": "sequence_motif",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:2467742",
+          "kind": "primary_research",
+          "citation": "Smale ST, Baltimore D. Cell 1989;57:103-113",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:19278651",
+          "kind": "primary_research",
+          "citation": "Papai G et al. Structure 2009;17:363-372",
+          "role": "supports_mechanism",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0000014",
+          "label": "INR_motif",
+          "relation": "exact",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Verified Smale and Baltimore 1989 and Papai et al. 2009 abstracts on Europe PMC. Retained L1 based on two independent experimental systems (functional transcription assay and structural TFIID mapping); CAGE tag reflects genome-wide TSS mapping context not directly in these two papers.",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "The classical YYANWYY consensus is derived primarily from mammalian biochemical studies; focused human CAGE analyses also highlight a narrower BBCA+1BW consensus, and Drosophila Initiators follow a distinct TCA+1KTY motif.",
+          "Full text was not read during this AI-assisted assessment; human review pending."
+        ]
+      }
     },
     {
       "id": "GENELEM:0005",
@@ -218,7 +346,8 @@
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000172 to SO:0000015 (DPE_motif) (verified against EBI OLS4)."
         }
-      ]
+      ],
+      "record_kind": "sequence_motif"
     },
     {
       "id": "GENELEM:0006",
@@ -256,7 +385,8 @@
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000173 to SO:0001162 (MTE) (verified against EBI OLS4)."
         }
-      ]
+      ],
+      "record_kind": "sequence_motif"
     },
     {
       "id": "GENELEM:0007",
@@ -313,26 +443,73 @@
       "biological_role": "activation",
       "mechanism": "",
       "molecular_interactions": [],
-      "motif": "TF-dependent; no universal motif",
+      "motif": "",
       "length_range": "50-1500",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
-      "ontology_terms": [
-        "SO:0000165"
-      ],
       "experimental_evidence": [
-        "reporter assay supported",
-        "CRISPR deletion supported",
-        "ATAC-seq supported"
+        "reporter assay supported"
       ],
-      "confidence": "L1",
+      "confidence": "L2",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Banerji et al. Cell 1981, PMID:6277502 (verified 2026-09-06)",
       "notes": "",
-      "needs_verification": false,
-      "revisions": []
+      "needs_verification": true,
+      "revisions": [
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): migrated to structured sources/xrefs, cleared free-text motif placeholder, and conservatively downgraded L1 to L2 to match cited primary study."
+        }
+      ],
+      "record_kind": "regulatory_element",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:6277502",
+          "kind": "primary_research",
+          "citation": "Banerji J, Rusconi S, Schaffner W. Cell 1981;27:299-308",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0000165",
+          "label": "enhancer",
+          "relation": "exact",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Downgraded from L1 to L2 in this conservative audit because only one primary transient transfection study (Banerji et al. 1981) is currently cited; removed unbacked CRISPR deletion and ATAC-seq tags until supporting primary studies are added, and cleared non-sequence prose from motif.",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Generic enhancers lack a universal sequence motif; activity depends on cell-type-specific transcription factor combinations and chromatin context.",
+          "Only one historical primary transfection study is currently cited in sources; additional perturbation and chromatin studies are needed to justify L1."
+        ]
+      }
     },
     {
       "id": "GENELEM:0009",
@@ -445,30 +622,78 @@
       "abbreviations": [],
       "category": "B",
       "subcategory": "insulator",
-      "definition": "CTCF-dependent element blocking enhancer-promoter contact or heterochromatin spread. Function depends on CTCF motif orientation (convergent pairs anchor loops).",
+      "definition": "Cis-acting boundary element that blocks enhancer-promoter activation or limits heterochromatin spread; vertebrate enhancer-blocking insulators frequently depend on CTCF.",
       "biological_role": "insulation",
       "mechanism": "",
       "molecular_interactions": [],
-      "motif": "CCGCNGGNGGCAG",
+      "motif": "",
       "length_range": "20-2000",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
-      "ontology_terms": [
-        "SO:0000627"
-      ],
       "experimental_evidence": [
-        "ChIP-seq supported",
-        "Hi-C supported",
-        "reporter assay supported"
+        "reporter assay supported",
+        "electrophoretic mobility shift assay supported"
       ],
-      "confidence": "L1",
+      "confidence": "L2",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Bell et al. Cell 1999, PMID:10458613 (verified 2026-09-06)",
       "notes": "",
-      "needs_verification": false,
-      "revisions": []
+      "needs_verification": true,
+      "revisions": [
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): refined CTCF scope in definition, cleared CTCF-only motif from generic insulator class, downgraded L1 to L2 to match cited evidence."
+        }
+      ],
+      "record_kind": "regulatory_element",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:10458613",
+          "kind": "primary_research",
+          "citation": "Bell AC, West AG, Felsenfeld G. Cell 1999;98:387-396",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0000627",
+          "label": "insulator",
+          "relation": "exact",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Refined definition to avoid claiming all insulators are CTCF-dependent (non-CTCF insulators exist in Drosophila and yeast), cleared CTCF-specific motif from generic insulator record, and downgraded L1 to L2 to match the single cited study (Bell et al. 1999).",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Not all insulators use CTCF; invertebrates such as Drosophila also employ Su(Hw), BEAF-32, and Zw5 boundary complexes.",
+          "Enhancer-blocking and chromatin-barrier activities are separable mechanisms at many loci."
+        ]
+      }
     },
     {
       "id": "GENELEM:0013",
@@ -607,35 +832,89 @@
       "subcategory": "heat_shock_element_HSE",
       "definition": "Trimeric inverted repeat bound by HSF1 under heat stress.",
       "biological_role": "stress activation",
-      "mechanism": "Trimeric heat-shock factor (HSF family; MA0771 profile is HSF4) binds inverted nGAAn repeats; activates heat-stress transcription.",
+      "mechanism": "Trimeric heat-shock factor (HSF1 in vertebrates; HSF in Drosophila) binds inverted 5-bp nGAAn repeat units to activate heat-shock transcription.",
       "molecular_interactions": [],
       "motif": "nGAAnnTTCn",
       "length_range": "15-25",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {
-        "mappings": "JASPAR:MA0771 (HSF4, verified 2026-09-06)"
-      },
-      "ontology_terms": [
-        "SO:0002205"
-      ],
       "experimental_evidence": [
-        "ChIP-seq supported",
-        "reporter assay supported"
+        "electrophoretic mobility shift assay supported",
+        "mutagenesis supported"
       ],
-      "confidence": "L1",
+      "confidence": "L2",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Xiao et al. Cell 1991, PMID:1899357 (verified 2026-09-06)",
       "notes": "Was HSF1-specific; corrected to HSF family (profiled factor HSF4).",
-      "needs_verification": false,
+      "needs_verification": true,
       "revisions": [
         {
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000165 to SO:0002205 (response_element) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): corrected JASPAR mapping from MA0771 (HSF4) to verified MA0486.2 (HSF1), marked SO:0002205 broad, downgraded L1 to L2 to match cited source."
         }
-      ]
+      ],
+      "record_kind": "sequence_motif",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:1899357",
+          "kind": "primary_research",
+          "citation": "Xiao H, Perisic O, Lis JT. Cell 1991;64:585-593",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0002205",
+          "label": "response_element",
+          "relation": "broad",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        },
+        {
+          "db": "JASPAR",
+          "id": "MA0486.2",
+          "label": "HSF1",
+          "relation": "related",
+          "verified_date": "2026-11-29",
+          "checked_against": "JASPAR API"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Replaced prior JASPAR MA0771 (HSF4) mapping with live-verified JASPAR MA0486.2 (HSF1) matching the definition, marked SO:0002205 as broad (general response_element), and downgraded L1 to L2 because only one Drosophila HSF binding study is currently cited.",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Functional HSEs vary in copy number (typically three or more alternating nGAAn/nTTCn 5-bp units) and spacing.",
+          "SO:0002205 (response_element) is broader than HSE; no HSE-specific Sequence Ontology term was identified."
+        ]
+      }
     },
     {
       "id": "GENELEM:0017",
@@ -695,20 +974,13 @@
       "length_range": "10-11",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {
-        "mappings": "JASPAR:MA0150 (NFE2L2/NRF2, verified 2026-09-06)"
-      },
-      "ontology_terms": [
-        "SO:0002205"
-      ],
       "experimental_evidence": [
-        "ChIP-seq supported",
-        "reporter assay supported"
+        "reporter assay supported",
+        "mutagenesis supported"
       ],
       "confidence": "L2",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "JASPAR MA0150 (verified 2026-09-06)",
       "notes": "",
       "needs_verification": true,
       "revisions": [
@@ -721,8 +993,69 @@
           "date": "2026-11-29",
           "release": "0.83.0",
           "note": "Set needs_verification=true under tightened literature citation check (prior dated string referenced ontology or database only)."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): replaced JASPAR-only citation with live-verified PMID:1646813, updated JASPAR to MA0150.3, and recorded broad SO relation."
         }
-      ]
+      ],
+      "record_kind": "sequence_motif",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:1646813",
+          "kind": "primary_research",
+          "citation": "Rushmore TH, Morton MR, Pickett CB. J Biol Chem 1991;266:11632-11639",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0002205",
+          "label": "response_element",
+          "relation": "broad",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        },
+        {
+          "db": "JASPAR",
+          "id": "MA0150.3",
+          "label": "Nfe2l2",
+          "relation": "related",
+          "verified_date": "2026-11-29",
+          "checked_against": "JASPAR API"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Fixed prior JASPAR-only false-pass citation by adding live-verified Rushmore et al. 1991 (mutational and deletion analysis of ARE), updated JASPAR to MA0150.3 (Nfe2l2), and aligned evidence tags to the cited mutagenesis and reporter experiments.",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Rushmore et al. 1991 defined the rat GST Ya / NQO1 ARE core prior to later identification of NRF2/sMAF heterodimers; adding a primary NRF2 ChIP/knockout citation is recommended.",
+          "SO:0002205 (response_element) is broader than ARE."
+        ]
+      }
     },
     {
       "id": "GENELEM:0019",
@@ -744,20 +1077,13 @@
       "length_range": "5",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {
-        "mappings": "JASPAR:MA0259 (ARNT::HIF1A, verified 2026-09-06)"
-      },
-      "ontology_terms": [
-        "SO:0002205"
-      ],
       "experimental_evidence": [
-        "ChIP-seq supported",
-        "reporter assay supported"
+        "reporter assay supported",
+        "electrophoretic mobility shift assay supported"
       ],
-      "confidence": "L1",
+      "confidence": "L2",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "JASPAR MA0259 (verified 2026-09-06)",
       "notes": "",
       "needs_verification": true,
       "revisions": [
@@ -770,8 +1096,69 @@
           "date": "2026-11-29",
           "release": "0.83.0",
           "note": "Set needs_verification=true under tightened literature citation check (prior dated string referenced ontology or database only)."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): replaced JASPAR-only citation with live-verified PMID:1448077, updated JASPAR to MA0259.2, and downgraded L1 to L2."
         }
-      ]
+      ],
+      "record_kind": "sequence_motif",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:1448077",
+          "kind": "primary_research",
+          "citation": "Semenza GL, Wang GL. Mol Cell Biol 1992;12:5447-5454",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0002205",
+          "label": "response_element",
+          "relation": "broad",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        },
+        {
+          "db": "JASPAR",
+          "id": "MA0259.2",
+          "label": "ARNT::HIF1A",
+          "relation": "related",
+          "verified_date": "2026-11-29",
+          "checked_against": "JASPAR API"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Fixed prior JASPAR-only false-pass citation by adding live-verified Semenza and Wang 1992 (hypoxia-inducible EPO 3' enhancer reporter and binding analysis), updated JASPAR to MA0259.2, and downgraded L1 to L2 to match the single cited experimental study.",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "The 5-bp RCGTG core occurs frequently in genomes; functional hypoxia responsiveness requires chromatin accessibility and often flanking ancillary sequences.",
+          "SO:0002205 (response_element) is broader than HRE."
+        ]
+      }
     },
     {
       "id": "GENELEM:0020",
@@ -795,18 +1182,12 @@
       "organism_examples": [
         "Escherichia coli"
       ],
-      "databases": {},
-      "ontology_terms": [
-        "SO:0000057"
-      ],
       "experimental_evidence": [
-        "electrophoretic mobility shift assay supported",
-        "synthetic biology validated"
+        "electrophoretic mobility shift assay supported"
       ],
-      "confidence": "L1",
+      "confidence": "L2",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "SO:0000057 operator (Ontobee, verified 2026-09-06); Gilbert W, Maxam AM, Proc Natl Acad Sci USA 1973;70:3581-3584 (lac operator 24-bp sequence, citation needs verification)",
       "notes": "",
       "needs_verification": true,
       "revisions": [
@@ -814,8 +1195,61 @@
           "date": "2026-11-29",
           "release": "0.83.0",
           "note": "Set needs_verification=true under tightened literature citation check (prior dated string referenced ontology or database only)."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): verified PMID:4587255 (Gilbert and Maxam 1973), marked SO:0000057 broad, and conservatively set L2 pending additional primary studies."
         }
-      ]
+      ],
+      "record_kind": "sequence_motif",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:4587255",
+          "kind": "primary_research",
+          "citation": "Gilbert W, Maxam A. Proc Natl Acad Sci U S A 1973;70:3581-3584",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0000057",
+          "label": "operator",
+          "relation": "broad",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Fixed prior Ontobee-only false-pass citation by verifying Gilbert and Maxam 1973 (PMID:4587255) on Europe PMC, marked SO:0000057 (operator) as broad, and conservatively downgraded L1 to L2 because only one primary biochemical protection/sequencing study is cited.",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Gilbert and Maxam 1973 sequenced a ~27-bp nuclease-protected fragment; the 21-bp AATTGTGAGCGGATAACAATT motif represents the core lacO1 palindrome, and natural E. coli lac repression also relies on auxiliary operators lacO2 and lacO3 via DNA looping.",
+          "RegulonDB accession was not verified via a live API during this pass."
+        ]
+      }
     },
     {
       "id": "GENELEM:0021",
@@ -918,31 +1352,78 @@
       "biological_role": "termination",
       "mechanism": "",
       "molecular_interactions": [],
-      "motif": "hairpin + UUUUUUU",
+      "motif": "",
       "length_range": "30-60",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
-      "ontology_terms": [
-        "SO:0000982"
-      ],
       "experimental_evidence": [
-        "RNA-seq supported",
-        "comparative genomics supported"
+        "mutagenesis supported"
       ],
-      "confidence": "L1",
+      "confidence": "L2",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Wilson et al. PNAS 1995, PMID:7568019 (verified 2026-09-06)",
       "notes": "",
-      "needs_verification": false,
+      "needs_verification": true,
       "revisions": [
         {
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000614 to SO:0000982 (rho_independent_bacterial_terminator) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): migrated to structured verification, cleared non-IUPAC motif prose, and downgraded L1 to L2 to match cited primary study."
         }
-      ]
+      ],
+      "record_kind": "regulatory_element",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:7568019",
+          "kind": "primary_research",
+          "citation": "Wilson KS, von Hippel PH. Proc Natl Acad Sci U S A 1995;92:8793-8797",
+          "role": "supports_mechanism",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0000982",
+          "label": "rho_independent_bacterial_terminator",
+          "relation": "exact",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Verified Wilson and von Hippel 1995 abstract on Europe PMC, cleared non-IUPAC text from motif, and downgraded L1 to L2 with mutagenesis tag matching the cited biochemical hairpin-termination study rather than unverified RNA-seq/comparative tags.",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Intrinsic terminators are defined by RNA secondary structure (GC-rich stem-loop plus downstream U-rich tract) rather than a single linear IUPAC motif.",
+          "Termination efficiency is sensitive to upstream RNA folding, downstream sequence context, and elongation factors such as NusA."
+        ]
+      }
     },
     {
       "id": "GENELEM:0024",
@@ -1091,29 +1572,75 @@
       "organism_examples": [
         "Escherichia coli"
       ],
-      "databases": {
-        "mappings": "iGEM:BBa_B0034 context"
-      },
-      "ontology_terms": [
-        "SO:0000552"
-      ],
       "experimental_evidence": [
-        "mutagenesis supported",
-        "synthetic biology validated"
+        "comparative genomics supported",
+        "mutagenesis supported"
       ],
-      "confidence": "L1",
+      "confidence": "L2",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Shine et al. PNAS 1974, PMID:4598299 (verified 2026-09-06)",
       "notes": "",
-      "needs_verification": false,
+      "needs_verification": true,
       "revisions": [
         {
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000135 to SO:0000552 (Shine_Dalgarno_sequence) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): migrated to structured sources/xrefs, removed unverified iGEM context note, and conservatively downgraded L1 to L2."
         }
-      ]
+      ],
+      "record_kind": "sequence_motif",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:4598299",
+          "kind": "primary_research",
+          "citation": "Shine J, Dalgarno L. Proc Natl Acad Sci U S A 1974;71:1342-1346",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0000552",
+          "label": "Shine_Dalgarno_sequence",
+          "relation": "exact",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Verified Shine and Dalgarno 1974 abstract on Europe PMC, dropped unverified 'iGEM:BBa_B0034 context' string from databases, and downgraded L1 to L2 because only the original 1974 rRNA complementarity paper is cited (no dedicated experimental mutagenesis/synthetic-biology paper cited yet).",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Not all bacterial or archaeal mRNAs use a Shine-Dalgarno sequence; leaderless transcripts and S1-mediated initiation occur widely across prokaryotes.",
+          "Additional primary mutational studies should be added to verify direct translational rescue assays."
+        ]
+      }
     },
     {
       "id": "GENELEM:0028",
@@ -1132,27 +1659,75 @@
       "length_range": "9-10",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
-      "ontology_terms": [
-        "SO:0001647"
-      ],
       "experimental_evidence": [
-        "reporter assay supported",
-        "comparative genomics supported"
+        "comparative genomics supported",
+        "reporter assay supported"
       ],
-      "confidence": "L1",
+      "confidence": "L2",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Kozak Nucleic Acids Res 1984, PMID:6694911 (verified 2026-09-06)",
       "notes": "",
-      "needs_verification": false,
+      "needs_verification": true,
       "revisions": [
         {
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000135 to SO:0001647 (kozak_sequence) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): migrated to structured sources/xrefs and conservatively set L2 until a primary mutational reporter study is added alongside Kozak 1984."
         }
-      ]
+      ],
+      "record_kind": "sequence_motif",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:6694911",
+          "kind": "primary_research",
+          "citation": "Kozak M. Nucleic Acids Res 1984;12:857-872",
+          "role": "supports_motif",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0001647",
+          "label": "kozak_sequence",
+          "relation": "exact",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Verified Kozak 1984 abstract on Europe PMC (compilation of 211 eukaryotic mRNAs establishing conserved purine at -3). Conservatively downgraded L1 to L2 pending addition of a primary experimental mutagenesis/reporter study (such as Kozak 1986 Cell).",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "GCCRCCAUGG reflects vertebrate consensus; optimal start-codon contexts differ in yeast, plants, and invertebrates.",
+          "PMID:6694911 is primarily a sequence compilation study; adding a primary mutational reporter paper is needed before restoring L1."
+        ]
+      }
     },
     {
       "id": "GENELEM:0029",
@@ -1169,31 +1744,79 @@
       "biological_role": "translation repression",
       "mechanism": "",
       "molecular_interactions": [],
-      "motif": "AUG...stop in 5UTR",
+      "motif": "",
       "length_range": "9-300",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
-      "ontology_terms": [
-        "SO:0002027"
-      ],
       "experimental_evidence": [
-        "RNA-seq supported",
+        "mutagenesis supported",
         "reporter assay supported"
       ],
-      "confidence": "L1",
+      "confidence": "L2",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Hinnebusch et al. PNAS 1984, PMID:6387704 (verified 2026-09-06)",
       "notes": "",
-      "needs_verification": false,
+      "needs_verification": true,
       "revisions": [
         {
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000009 to SO:0002027 (uORF) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): migrated to structured sources/xrefs, cleared free-text motif placeholder, and conservatively downgraded L1 to L2."
         }
-      ]
+      ],
+      "record_kind": "coding_or_rna_unit",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:6387704",
+          "kind": "primary_research",
+          "citation": "Hinnebusch AG. Proc Natl Acad Sci U S A 1984;81:6442-6446",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0002027",
+          "label": "uORF",
+          "relation": "exact",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Verified Hinnebusch 1984 abstract on Europe PMC (yeast GCN4 translational control via upstream leader region), cleared non-IUPAC text from motif, and conservatively downgraded L1 to L2 because only one yeast GCN4 study is cited.",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "uORF regulatory outcomes depend strongly on start-codon context, uORF length, intercistronic spacing, and cellular stress state; many predicted uORFs lack demonstrated regulatory impact.",
+          "Ribosome profiling studies should be added to represent genome-wide metazoan uORFs."
+        ]
+      }
     },
     {
       "id": "GENELEM:0030",
@@ -1286,24 +1909,80 @@
       "biological_role": "translation enhancement",
       "mechanism": "",
       "molecular_interactions": [],
-      "motif": "structured; type I-IV",
+      "motif": "",
       "length_range": "200-600",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
-      "ontology_terms": [
-        "SO:0000243"
-      ],
       "experimental_evidence": [
         "reporter assay supported"
       ],
       "confidence": "L2",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Pelletier et al. Nature 1988, PMID:2839775 (verified 2026-09-06)",
       "notes": "",
-      "needs_verification": false,
-      "revisions": []
+      "needs_verification": true,
+      "revisions": [
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): migrated to structured verification, added Jackson 2013 review on cellular IRES caveats, and cleared non-IUPAC motif placeholder."
+        }
+      ],
+      "record_kind": "regulatory_element",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:2839775",
+          "kind": "primary_research",
+          "citation": "Pelletier J, Sonenberg N. Nature 1988;334:320-325",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:23378589",
+          "kind": "review",
+          "citation": "Jackson RJ. Cold Spring Harb Perspect Biol 2013;5:a011569",
+          "role": "supports_dispute",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0000243",
+          "label": "internal_ribosome_entry_site",
+          "relation": "exact",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Verified Pelletier and Sonenberg 1988 (poliovirus IRES discovery) and Jackson 2013 review (critical evaluation of cellular mRNA IRES claims) abstracts on Europe PMC; cleared free-text motif placeholder.",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Viral IRES classes (picornavirus, HCV, dicistrovirus) are experimentally well established, whereas many claimed vertebrate cellular mRNA IRESs remain disputed due to cryptic promoter or splicing artifacts in bicistronic DNA reporter assays."
+        ]
+      }
     },
     {
       "id": "GENELEM:0033",
@@ -1328,21 +2007,78 @@
         "Homo sapiens",
         "Saccharomyces cerevisiae"
       ],
-      "databases": {},
-      "ontology_terms": [
-        "SO:0000163"
-      ],
       "experimental_evidence": [
-        "RNA-seq supported",
-        "comparative genomics supported"
+        "comparative genomics supported",
+        "RNA-seq supported"
       ],
-      "confidence": "L1",
+      "confidence": "L2",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Lerner et al. Nature 1980, PMID:7350545 (verified 2026-09-06)",
       "notes": "",
-      "needs_verification": false,
-      "revisions": []
+      "needs_verification": true,
+      "revisions": [
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): added Mount 1982 consensus source alongside Lerner 1980, marked SO:0000163 broad, and set conservative L2."
+        }
+      ],
+      "record_kind": "sequence_motif",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:7350545",
+          "kind": "primary_research",
+          "citation": "Lerner MR et al. Nature 1980;283:220-224",
+          "role": "supports_mechanism",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:7063411",
+          "kind": "primary_research",
+          "citation": "Mount SM. Nucleic Acids Res 1982;10:459-472",
+          "role": "supports_motif",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0000163",
+          "label": "five_prime_cis_splice_site",
+          "relation": "broad",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Verified Mount 1982 abstract on Europe PMC (consensus of 139 exon-intron donor boundaries); Lerner et al. 1980 (PMID:7350545) had no abstract in Europe PMC and was checked at metadata level only. Marked SO:0000163 broad because it includes non-GT 5' splice sites; downgraded L1 to L2 pending primary U1 base-pairing mutagenesis citation.",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Non-canonical 5' splice donors (most commonly GC-AG, and minor U12-dependent AT-AC introns) occur in eukaryotic genomes.",
+          "PMID:7350545 lacks an abstract in Europe PMC; full text was not inspected during this AI-assisted pass."
+        ]
+      }
     },
     {
       "id": "GENELEM:0034",
@@ -1366,17 +2102,13 @@
       "length_range": "15-40",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
-      "ontology_terms": [
-        "SO:0000164"
-      ],
       "experimental_evidence": [
-        "RNA-seq supported"
+        "mutagenesis supported",
+        "comparative genomics supported"
       ],
-      "confidence": "L6",
+      "confidence": "L2",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Mount SM. Nucleic Acids Research 1982, PMID:7063411 (verified 2026-10-17)",
       "notes": "",
       "revisions": [
         {
@@ -1387,9 +2119,69 @@
         {
           "date": "2026-11-18",
           "note": "Moved from L1 to L6 pending evidence review. L1 requires two distinct evidence tags."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): promoted L6 to L2 with verified Mount 1982 and Reed 1989 sources and marked SO:0000164 broad."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "sequence_motif",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:7063411",
+          "kind": "primary_research",
+          "citation": "Mount SM. Nucleic Acids Res 1982;10:459-472",
+          "role": "supports_motif",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:2628164",
+          "kind": "primary_research",
+          "citation": "Reed R. Genes Dev 1989;3:2113-2123",
+          "role": "supports_mechanism",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0000164",
+          "label": "three_prime_cis_splice_site",
+          "relation": "broad",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Promoted conservatively from L6 to L2 after verifying Mount 1982 (splice junction compilation) and Reed 1989 (functional mutational organization of mammalian 3' splice-site sequences) abstracts on Europe PMC. Marked SO:0000164 broad because it also covers non-AG 3' splice sites.",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Minor U12-dependent AT-AC introns use non-AG 3' splice acceptors, and branch-point/polypyrimidine tract spacing differs substantially between yeast and mammals."
+        ]
+      }
     },
     {
       "id": "GENELEM:0035",
@@ -1436,7 +2228,8 @@
           "note": "Corrected Sequence Ontology mapping from SO:0000331 to SO:0000611 (branch_site) (verified against EBI OLS4)."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "sequence_motif"
     },
     {
       "id": "GENELEM:0036",
@@ -1483,7 +2276,8 @@
           "note": "Corrected Sequence Ontology mapping from SO:0000332 to SO:0000612 (polypyrimidine_tract) (verified against EBI OLS4)."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "sequence_motif"
     },
     {
       "id": "GENELEM:0037",
@@ -1645,21 +2439,70 @@
       "length_range": "6",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
-      "ontology_terms": [
-        "SO:0000551"
-      ],
       "experimental_evidence": [
-        "RNA-seq supported",
-        "comparative genomics supported"
+        "comparative genomics supported",
+        "RNA-seq supported"
       ],
-      "confidence": "L1",
+      "confidence": "L2",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Proudfoot et al. Nature 1976, PMID:822353 (verified 2026-09-06)",
       "notes": "",
-      "needs_verification": false,
-      "revisions": []
+      "needs_verification": true,
+      "revisions": [
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): migrated to structured sources/xrefs, marked SO:0000551 broad, and downgraded L1 to L2 pending primary CPSF mechanistic paper."
+        }
+      ],
+      "record_kind": "sequence_motif",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:822353",
+          "kind": "primary_research",
+          "citation": "Proudfoot NJ, Brownlee GG. Nature 1976;263:211-214",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0000551",
+          "label": "polyA_signal_sequence",
+          "relation": "broad",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Verified Proudfoot and Brownlee 1976 abstract on Europe PMC (AAUAAA conserved in six purified eukaryotic mRNAs). Marked SO:0000551 broad because it includes non-AAUAAA variants, and downgraded L1 to L2 pending addition of primary CPSF biochemical cleavage/mutagenesis citation.",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Alternative polyadenylation signals (most frequently AUUAAA and other single-base variants) account for a substantial fraction of eukaryotic 3'-end cleavage sites.",
+          "AAUAAA alone is insufficient without downstream GU/U-rich cleavage stimulation elements."
+        ]
+      }
     },
     {
       "id": "GENELEM:0041",
@@ -1777,7 +2620,8 @@
       "references": "Lee et al. Cell 1993, PMID:8252621 (verified 2026-09-06)",
       "notes": "",
       "needs_verification": false,
-      "revisions": []
+      "revisions": [],
+      "record_kind": "coding_or_rna_unit"
     },
     {
       "id": "GENELEM:0044",
@@ -1818,7 +2662,8 @@
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000655 to SO:0002127 (lncRNA_gene) (verified against EBI OLS4)."
         }
-      ]
+      ],
+      "record_kind": "coding_or_rna_unit"
     },
     {
       "id": "GENELEM:0045",
@@ -1859,7 +2704,8 @@
           "note": "Moved from L1 to L6 pending evidence review. L1 requires two distinct evidence tags."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "coding_or_rna_unit"
     },
     {
       "id": "GENELEM:0046",
@@ -1898,7 +2744,8 @@
           "note": "Moved from L1 to L6 pending evidence review. L1 requires two distinct evidence tags."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "coding_or_rna_unit"
     },
     {
       "id": "GENELEM:0047",
@@ -1937,7 +2784,8 @@
           "note": "Moved from L1 to L6 pending evidence review. L1 requires two distinct evidence tags. L1 requires an experimental assay tag."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "coding_or_rna_unit"
     },
     {
       "id": "GENELEM:0048",
@@ -1978,7 +2826,8 @@
           "note": "Moved from L1 to L6 pending evidence review. L1 requires two distinct evidence tags."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "coding_or_rna_unit"
     },
     {
       "id": "GENELEM:0049",
@@ -2023,23 +2872,19 @@
       "subcategory": "CRISPR_DNA_array_repeat_spacer",
       "definition": "Repeat-spacer array of adaptive immunity (DNA level).",
       "biological_role": "spacer storage",
-      "mechanism": "",
+      "mechanism": "Prokaryotic repeat-spacer locus transcribed as precursor crRNA and processed into mature guide RNAs that direct Cas effector complexes in natural adaptive defense against mobile genetic elements.",
       "molecular_interactions": [],
-      "motif": "repeat ~25-40 + spacers",
+      "motif": "",
       "length_range": "500-10000",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
-      "ontology_terms": [
-        "SO:0001459"
-      ],
       "experimental_evidence": [
-        "comparative genomics supported"
+        "comparative genomics supported",
+        "mutagenesis supported"
       ],
-      "confidence": "L6",
+      "confidence": "L2",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Jansen et al. Mol Microbiol 2002, PMID:11952905 (verified 2026-09-06)",
       "notes": "",
       "revisions": [
         {
@@ -2050,9 +2895,78 @@
           "date": "2026-11-29",
           "release": "0.81.0",
           "note": "Reclassified from F/CRISPR_array to F/CRISPR_DNA_array_repeat_spacer."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): promoted L6 to L2 with verified natural prokaryotic immunity sources (PMID:11952905, 17379808, 18703739) and cleared free-text motif."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "coding_or_rna_unit",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:11952905",
+          "kind": "primary_research",
+          "citation": "Jansen R et al. Mol Microbiol 2002;43:1565-1575",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:17379808",
+          "kind": "primary_research",
+          "citation": "Barrangou R et al. Science 2007;315:1709-1712",
+          "role": "supports_evidence_tier",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:18703739",
+          "kind": "primary_research",
+          "citation": "Brouns SJ et al. Science 2008;321:960-964",
+          "role": "supports_mechanism",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0001459",
+          "label": "CRISPR",
+          "relation": "exact",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Promoted conservatively from L6 to L2 after verifying Jansen et al. 2002 (nomenclature and comparative discovery), Barrangou et al. 2007 (adaptive viral resistance via spacer acquisition), and Brouns et al. 2008 (crRNA processing) abstracts on Europe PMC. Kept strictly at natural biological description with no editing or design protocols.",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Repeat length, sequence, palindromic character, and processing pathways vary widely across CRISPR-Cas types I through VI.",
+          "Record describes natural prokaryotic repeat-spacer arrays conceptually and intentionally excludes genome-editing design instructions."
+        ]
+      }
     },
     {
       "id": "GENELEM:0051",
@@ -2146,31 +3060,88 @@
       "subcategory": "origin_of_replication_oriC",
       "definition": "DnaA-box cluster where bidirectional replication initiates in bacteria. DnaA melts the AT-rich unwinding element and loads helicase.",
       "biological_role": "replication initiation",
-      "mechanism": "",
+      "mechanism": "DnaA-ATP binds clustered DnaA boxes at oriC, promotes localized unwinding of the adjacent AT-rich DNA unwinding element, and recruits the replicative helicase DnaB for bidirectional initiation.",
       "molecular_interactions": [],
-      "motif": "TTATCCACA (DnaA box)",
+      "motif": "",
       "length_range": "200-1000",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
-      "ontology_terms": [
-        "SO:0000296"
-      ],
       "experimental_evidence": [
+        "electrophoretic mobility shift assay supported",
         "comparative genomics supported"
       ],
-      "confidence": "L6",
+      "confidence": "L2",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Fuller et al. Cell 1984, PMID:6091903 (verified 2026-09-06)",
       "notes": "",
       "revisions": [
         {
           "date": "2026-11-18",
           "note": "Moved from L1 to L6 pending evidence review. L1 requires two distinct evidence tags. L1 requires an experimental assay tag."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): promoted L6 to L2 with verified Kornberg lab oriC studies, marked SO:0000296 broad, and cleared non-IUPAC motif text."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "functional_region",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:6091903",
+          "kind": "primary_research",
+          "citation": "Fuller RS, Funnell BE, Kornberg A. Cell 1984;38:889-900",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:2835363",
+          "kind": "primary_research",
+          "citation": "Sekimizu K, Bramhill D, Kornberg A. J Biol Chem 1988;263:7124-7130",
+          "role": "supports_mechanism",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0000296",
+          "label": "origin_of_replication",
+          "relation": "broad",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Promoted conservatively from L6 to L2 after verifying Fuller et al. 1984 (DnaA binding to E. coli oriC) and Sekimizu, Bramhill, and Kornberg 1988 (in vitro oriC initiation stages) abstracts on Europe PMC; cleared mixed prose from motif and marked SO:0000296 broad.",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "oriC architecture (DnaA box count, spacing, and bipartite vs monopartite layout) diverges substantially across bacterial phyla.",
+          "SO:0000296 (origin_of_replication) covers all eukaryotic, archaeal, viral, and bacterial origins and is broader than bacterial oriC."
+        ]
+      }
     },
     {
       "id": "GENELEM:0054",
@@ -2398,25 +3369,82 @@
       "organism_examples": [
         "Homo sapiens"
       ],
-      "databases": {},
-      "ontology_terms": [
-        "SO:0000624"
-      ],
       "experimental_evidence": [
-        "comparative genomics supported"
+        "comparative genomics supported",
+        "mutagenesis supported"
       ],
-      "confidence": "L6",
+      "confidence": "L2",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Moyzis et al. PNAS 1988, PMID:3413114 (verified 2026-09-06)",
       "notes": "",
       "revisions": [
         {
           "date": "2026-11-18",
           "note": "Moved from L1 to L6 pending evidence review. L1 requires two distinct evidence tags. L1 requires an experimental assay tag."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): promoted L6 to L2 with verified Moyzis 1988 and Greider/Blackburn 1985 sources and marked SO:0000624 broad."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "functional_region",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:3413114",
+          "kind": "primary_research",
+          "citation": "Moyzis RK et al. Proc Natl Acad Sci U S A 1988;85:6622-6626",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:3907856",
+          "kind": "primary_research",
+          "citation": "Greider CW, Blackburn EH. Cell 1985;43:405-413",
+          "role": "supports_mechanism",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0000624",
+          "label": "telomere",
+          "relation": "broad",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Promoted conservatively from L6 to L2 after verifying Moyzis et al. 1988 (human (TTAGGG)n telomere repeat) and Greider and Blackburn 1985 (telomere terminal transferase activity in Tetrahymena) abstracts on Europe PMC. Classified as functional_region (chromosomal terminal structure) while noting tandem-repeat boundary overlap.",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "The TTAGGG repeat applies to vertebrates; repeat units differ across eukaryotes (for example, TTGGGG in Tetrahymena, TTTAGGG in Arabidopsis, and irregular TG1-3 repeats in budding yeast), and some insects maintain telomeres via retrotransposons.",
+          "Greider and Blackburn 1985 used biochemical extract activity assays rather than mutagenesis; adding a primary telomerase knockout or shelterin paper would strengthen the evidence tags."
+        ]
+      }
     },
     {
       "id": "GENELEM:0060",
@@ -2599,23 +3627,17 @@
       "biological_role": "retrotransposition",
       "mechanism": "",
       "molecular_interactions": [],
-      "motif": "A/B boxes + polyA",
+      "motif": "",
       "length_range": "280-320",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {
-        "mappings": "Dfam:DF000000002 (AluY subfamily, verified 2026-11-29)"
-      },
-      "ontology_terms": [
-        "SO:0000206"
-      ],
       "experimental_evidence": [
-        "comparative genomics supported"
+        "comparative genomics supported",
+        "clinical association supported"
       ],
-      "confidence": "L6",
+      "confidence": "L3",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Schmid et al. Science 1982, PMID:6281889 (verified 2026-09-06)",
       "notes": "",
       "revisions": [
         {
@@ -2631,9 +3653,86 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Updated broken Dfam accession DF0000002 (HTTP 404) to verified Dfam:DF000000002 (AluY subfamily)."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): promoted L6 to L3, verified SO:0000206 (broad) and Dfam:DF000000002 (narrow), and cleared non-IUPAC motif placeholder."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "mobile_or_repetitive_element",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:6281889",
+          "kind": "review",
+          "citation": "Schmid CW, Jelinek WR. Science 1982;216:1065-1070",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:22204421",
+          "kind": "review",
+          "citation": "Deininger P. Genome Biol 2011;12:236",
+          "role": "supports_evidence_tier",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:12213770",
+          "kind": "primary_research",
+          "citation": "Roy-Engel AM et al. Genome Res 2002;12:1333-1344",
+          "role": "supports_mechanism",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0000206",
+          "label": "SINE_element",
+          "relation": "broad",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        },
+        {
+          "db": "Dfam",
+          "id": "DF000000002",
+          "label": "AluY",
+          "relation": "narrow",
+          "verified_date": "2026-11-29",
+          "checked_against": "Dfam API"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Promoted conservatively from L6 to L3 (comparative genomics and disease/polymorphism literature) after verifying Schmid and Jelinek 1982, Deininger 2011, and Roy-Engel et al. 2002 abstracts on Europe PMC; kept below L2 until a primary trans-mobilization retrotransposition assay (such as Dewannieux et al. 2003) is added. Verified SO:0000206 (broad) and Dfam DF000000002 AluY (narrow).",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Dfam DF000000002 represents the AluY subfamily only (narrow match), not the entire AluJ/AluS/AluY superfamily.",
+          "Alu elements are primate-specific; rodent B1 elements share 7SL RNA ancestry but are distinct SINE families."
+        ]
+      }
     },
     {
       "id": "GENELEM:0065",
@@ -2678,7 +3777,8 @@
           "note": "Corrected Sequence Ontology mapping from SO:0000208 to SO:0002272 (L1_LINE_retrotransposon) (verified against EBI OLS4)."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "mobile_or_repetitive_element"
     },
     {
       "id": "GENELEM:0066",
@@ -2729,7 +3829,8 @@
           "note": "Corrected Sequence Ontology mapping from SO:0000206 to SO:0000186 (LTR_retrotransposon) (verified against EBI OLS4)."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "mobile_or_repetitive_element"
     },
     {
       "id": "GENELEM:0067",
@@ -2771,7 +3872,8 @@
           "note": "Corrected Sequence Ontology mapping from SO:0000206 to SO:0001003 (solo_LTR) (verified against EBI OLS4)."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "mobile_or_repetitive_element"
     },
     {
       "id": "GENELEM:0068",
@@ -2815,7 +3917,8 @@
           "note": "Moved from L1 to L6 pending evidence review. L1 requires two distinct evidence tags. L1 requires an experimental assay tag."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "mobile_or_repetitive_element"
     },
     {
       "id": "GENELEM:0069",
@@ -2864,7 +3967,8 @@
           "note": "Corrected Sequence Ontology mapping from SO:0000182 to SO:0000338 (MITE) (verified against EBI OLS4)."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "mobile_or_repetitive_element"
     },
     {
       "id": "GENELEM:0070",
@@ -2911,7 +4015,8 @@
           "note": "Corrected Sequence Ontology mapping from SO:0000182 to SO:0000544 (helitron) (verified against EBI OLS4)."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "mobile_or_repetitive_element"
     },
     {
       "id": "GENELEM:0071",
@@ -2953,7 +4058,8 @@
           "note": "Corrected Sequence Ontology mapping from SO:0000182 to SO:0000973 (insertion_sequence) (verified against EBI OLS4)."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "mobile_or_repetitive_element"
     },
     {
       "id": "GENELEM:0072",
@@ -3070,17 +4176,13 @@
       "length_range": "34",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
-      "ontology_terms": [
-        "SO:0000342"
-      ],
       "experimental_evidence": [
+        "mutagenesis supported",
         "synthetic biology validated"
       ],
-      "confidence": "L6",
+      "confidence": "L2",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Sternberg et al. J Mol Biol 1981, PMID:6276557 (verified 2026-09-06)",
       "notes": "",
       "revisions": [
         {
@@ -3091,9 +4193,70 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000430 to SO:0000342 (site_specific_recombination_target_region) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): promoted L6 to L2 with verified Hoess et al. 1982 (PMID:6954485) alongside Sternberg and Hamilton 1981, and marked SO:0000342 broad."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "sequence_motif",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:6276557",
+          "kind": "primary_research",
+          "citation": "Sternberg N, Hamilton D. J Mol Biol 1981;150:467-486",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:6954485",
+          "kind": "primary_research",
+          "citation": "Hoess RH, Ziese M, Sternberg N. Proc Natl Acad Sci U S A 1982;79:3398-3402",
+          "role": "supports_motif",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0000342",
+          "label": "site_specific_recombination_target_region",
+          "relation": "broad",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Promoted conservatively from L6 to L2 after verifying Hoess, Ziese, and Sternberg 1982 abstract on Europe PMC (exact nucleotide sequence and recombination of P1 loxP sites); Sternberg and Hamilton 1981 had no abstract in Europe PMC and was checked at metadata level only. Marked SO:0000342 broad.",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "The wild-type 8-bp asymmetric spacer of loxP is ATGTATGC (shown with NNNTANNN variability in synthetic variant families); spacer mutations alter cross-recombination compatibility.",
+          "Cryptic pseudo-loxP sites in mammalian genomes can mediate off-target Cre recombination."
+        ]
+      }
     },
     {
       "id": "GENELEM:0075",
@@ -3137,7 +4300,8 @@
           "note": "Corrected Sequence Ontology mapping from SO:0000430 to SO:0000342 (site_specific_recombination_target_region) (verified against EBI OLS4)."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "sequence_motif"
     },
     {
       "id": "GENELEM:0076",
@@ -3240,24 +4404,20 @@
         "DNMTs",
         "MBD_proteins"
       ],
-      "motif": "CG-rich",
+      "motif": "",
       "length_range": "200-3000",
       "species_domain_applicability": [],
       "organism_examples": [
         "Homo sapiens",
         "Mus musculus"
       ],
-      "databases": {},
-      "ontology_terms": [
-        "SO:0000307"
-      ],
       "experimental_evidence": [
-        "comparative genomics supported"
+        "comparative genomics supported",
+        "RNA-seq supported"
       ],
-      "confidence": "L6",
+      "confidence": "L3",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Gardiner-Garden et al. J Mol Biol 1987, PMID:3656447 (verified 2026-09-06)",
       "notes": "",
       "revisions": [
         {
@@ -3268,9 +4428,70 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000208 to SO:0000307 (CpG_island) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): promoted L6 to L3 with verified Gardiner-Garden/Frommer 1987 and Bird 1986 sources and verified SO:0000307 exact xref."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "functional_region",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:3656447",
+          "kind": "primary_research",
+          "citation": "Gardiner-Garden M, Frommer M. J Mol Biol 1987;196:261-282",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:2423876",
+          "kind": "review",
+          "citation": "Bird AP. Nature 1986;321:209-213",
+          "role": "supports_mechanism",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0000307",
+          "label": "CpG_island",
+          "relation": "exact",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Promoted conservatively from L6 to L3 (not L2) because the two verified citations (Gardiner-Garden and Frommer 1987 computational definition and Bird 1986 review) do not include a primary experimental perturbation assay; cleared non-IUPAC formula from motif.",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Algorithmic CpG island definitions (GC >= 50%, observed/expected CpG >= 0.6, length >= 200 bp) vary across genome browsers and do not uniquely separate unmethylated promoter islands from repetitive GC-rich regions.",
+          "CpG islands are a vertebrate-centric epigenomic feature and do not generalize directly to organisms lacking pervasive CpG DNA methylation."
+        ]
+      }
     },
     {
       "id": "GENELEM:0079",
@@ -3495,29 +4716,83 @@
         "Homo sapiens",
         "Mus musculus"
       ],
-      "databases": {
-        "mappings": "JASPAR:MA0139 (CTCF, verified 2026-09-06)"
-      },
-      "ontology_terms": [
-        "SO:0001974"
-      ],
       "experimental_evidence": [
-        "ChIP-seq supported",
-        "Hi-C supported"
+        "electrophoretic mobility shift assay supported",
+        "ChIP-seq supported"
       ],
-      "confidence": "L1",
+      "confidence": "L2",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Lobanenkov et al. Oncogene 1990, PMID:2284094 (verified 2026-09-06)",
       "notes": "",
-      "needs_verification": false,
+      "needs_verification": true,
       "revisions": [
         {
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000208 to SO:0001974 (CTCF_binding_site) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): migrated to structured sources/xrefs, updated JASPAR to MA0139.2, and conservatively set L2 pending primary ChIP-seq citation."
         }
-      ]
+      ],
+      "record_kind": "sequence_motif",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:2284094",
+          "kind": "primary_research",
+          "citation": "Lobanenkov VV et al. Oncogene 1990;5:1743-1753",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0001974",
+          "label": "CTCF_binding_site",
+          "relation": "exact",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        },
+        {
+          "db": "JASPAR",
+          "id": "MA0139.2",
+          "label": "CTCF",
+          "relation": "related",
+          "verified_date": "2026-11-29",
+          "checked_against": "JASPAR API"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Verified Lobanenkov et al. 1990 abstract on Europe PMC (discovery of CTCF binding at chicken c-myc) and live-verified JASPAR MA0139.2 (CTCF) and SO:0001974 (exact). Conservatively downgraded L1 to L2 pending addition of a primary genome-wide ChIP-seq / motif-orientation study (such as Kim et al. 2007 or Rao et al. 2014).",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "CTCF uses combinatorial subsets of its 11 zinc fingers, producing binding-site variability beyond the core 13-14 bp consensus.",
+          "CpG methylation within the motif modulates CTCF occupancy at a subset of loci such as imprinting control regions."
+        ]
+      }
     },
     {
       "id": "GENELEM:0085",
@@ -3534,30 +4809,87 @@
       "biological_role": "domain insulation",
       "mechanism": "",
       "molecular_interactions": [],
-      "motif": "CTCF cluster",
+      "motif": "",
       "length_range": "5000-50000",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
-      "ontology_terms": [
-        "SO:0002305"
-      ],
       "experimental_evidence": [
-        "Hi-C supported"
+        "Hi-C supported",
+        "CRISPR deletion supported"
       ],
       "confidence": "L2",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Dixon et al. Nature 2012, PMID:22495300 (verified 2026-09-06)",
       "notes": "",
-      "needs_verification": false,
+      "needs_verification": true,
       "revisions": [
         {
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000208 to SO:0002305 (topologically_associated_domain_boundary) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): added Rao et al. 2017 cohesin-depletion caveat alongside Dixon et al. 2012, verified SO:0002305 exact xref, and cleared non-IUPAC motif."
         }
-      ]
+      ],
+      "record_kind": "functional_region",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:22495300",
+          "kind": "primary_research",
+          "citation": "Dixon JR et al. Nature 2012;485:376-380",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:28985562",
+          "kind": "primary_research",
+          "citation": "Rao SSP et al. Cell 2017;171:305-320",
+          "role": "supports_dispute",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0002305",
+          "label": "topologically_associated_domain_boundary",
+          "relation": "exact",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Verified Dixon et al. 2012 (TAD discovery in mammalian genomes) and Rao et al. 2017 (cohesin depletion eliminates loop domains with modest immediate global transcription changes) abstracts on Europe PMC; cleared non-IUPAC text from motif.",
+        "xref_mapping": "verified",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "While TAD boundaries are reproducibly detected by Hi-C in metazoans, the extent to which loop-domain loss globally alters transcription (as opposed to locus-specific developmental enhancers) remains actively debated.",
+          "Boundary calls depend on Hi-C resolution and domain-calling algorithms."
+        ]
+      }
     },
     {
       "id": "GENELEM:0086",
@@ -4665,20 +5997,13 @@
       "length_range": "35",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {
-        "mappings": "iGEM:BBa_J23119"
-      },
-      "ontology_terms": [
-        "SO:0000167",
-        "SO:0000804"
-      ],
       "experimental_evidence": [
-        "synthetic biology validated"
+        "synthetic biology validated",
+        "reporter assay supported"
       ],
-      "confidence": "L6",
+      "confidence": "L2",
       "natural_vs_synthetic": "synthetic",
       "safety_flags": [],
-      "references": "Kelly et al. Journal of Biological Engineering 2009, PMID:19298678 (verified 2026-10-17)",
       "notes": "",
       "revisions": [
         {
@@ -4694,9 +6019,78 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000804 to SO:0000167 (promoter), SO:0000804 (engineered_region) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): promoted L6 to L2 via Kelly et al. 2009, marked SO terms broad, and recorded partial xref verification due to unverified iGEM API."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "regulatory_element",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:19298678",
+          "kind": "primary_research",
+          "citation": "Kelly JR et al. J Biol Eng 2009;3:4",
+          "role": "supports_evidence_tier",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [
+        {
+          "db": "SO",
+          "id": "SO:0000167",
+          "label": "promoter",
+          "relation": "broad",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        },
+        {
+          "db": "SO",
+          "id": "SO:0000804",
+          "label": "engineered_region",
+          "relation": "broad",
+          "verified_date": "2026-11-29",
+          "checked_against": "EBI OLS4"
+        },
+        {
+          "db": "iGEM",
+          "id": "BBa_J23119",
+          "label": "Anderson constitutive promoter J23119",
+          "relation": "exact",
+          "verified_date": "",
+          "checked_against": ""
+        }
+      ],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Promoted conservatively from L6 to L2 after verifying Kelly et al. 2009 (open-access J Biol Eng study characterizing BioBrick promoters in vivo) abstract on Europe PMC. Marked xref_mapping='partial' because SO:0000167 and SO:0000804 were verified via EBI OLS4 while iGEM Registry BBa_J23119 lacks a verified automated API check.",
+        "xref_mapping": "partial",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Promoter strength is chassis-, plasmid-copy-, and junction-context-dependent and does not transfer unchanged outside E. coli sigma-70 hosts.",
+          "iGEM Registry identifier BBa_J23119 could not be API-verified during this pass and remains unverified in xrefs."
+        ]
+      }
     },
     {
       "id": "GENELEM:0112",
@@ -5045,19 +6439,16 @@
       "biological_role": "domain spacing",
       "mechanism": "",
       "molecular_interactions": [],
-      "motif": "GGTGGTTCT...",
+      "motif": "",
       "length_range": "15-60",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
-      "ontology_terms": [],
       "experimental_evidence": [
         "synthetic biology validated"
       ],
       "confidence": "L6",
       "natural_vs_synthetic": "synthetic",
       "safety_flags": [],
-      "references": "Chen et al. Adv Drug Deliv Rev 2013, PMID:23026637 (verified 2026-10-17)",
       "notes": "",
       "revisions": [
         {
@@ -5073,9 +6464,53 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Removed misassigned or obsolete Sequence Ontology mapping (SO:0000704) after EBI OLS4 audit; left empty pending exact term review."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): retained L6 pending primary experimental source (review-only citation), cleared truncated motif text, and set xref_mapping=not_applicable."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "coding_or_rna_unit",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:23026637",
+          "kind": "review",
+          "citation": "Chen X, Zaro JL, Shen WC. Adv Drug Deliv Rev 2013;65:1357-1369",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Verified Chen et al. 2013 review abstract on Europe PMC. Retained L6 honestly because only a review article (not a primary experimental characterization study) is currently cited; cleared truncated DNA motif placeholder and marked xref_mapping='not_applicable' because no standard SO or sequence-family accession covers generic GS peptide linkers.",
+        "xref_mapping": "not_applicable",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Only a review article (PMID:23026637) is cited; primary experimental fusion-linker characterization studies are still needed to assign an evidence tier above L6.",
+          "Optimal (GGGGS)n repeat count depends on fusion partner geometry, proteolysis sensitivity, and host codon usage."
+        ]
+      }
     },
     {
       "id": "GENELEM:0120",
@@ -9031,7 +10466,8 @@
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to K/polinton_maverick."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "mobile_or_repetitive_element"
     },
     {
       "id": "GENELEM:0206",
@@ -9077,7 +10513,8 @@
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to K/SVA_element."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "mobile_or_repetitive_element"
     },
     {
       "id": "GENELEM:0207",
@@ -9165,7 +10602,8 @@
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to K/integrative_conjugative_element_ICE."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "mobile_or_repetitive_element"
     },
     {
       "id": "GENELEM:0209",
@@ -9209,7 +10647,8 @@
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to K/conjugative_transposon."
         }
       ],
-      "needs_verification": false
+      "needs_verification": false,
+      "record_kind": "mobile_or_repetitive_element"
     },
     {
       "id": "GENELEM:0210",
@@ -9254,7 +10693,8 @@
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to K/group_I_intron_mobile."
         }
       ],
-      "needs_verification": false
+      "needs_verification": false,
+      "record_kind": "mobile_or_repetitive_element"
     },
     {
       "id": "GENELEM:0211",
@@ -9300,7 +10740,8 @@
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to K/group_II_intron_mobile."
         }
       ],
-      "needs_verification": false
+      "needs_verification": false,
+      "record_kind": "mobile_or_repetitive_element"
     },
     {
       "id": "GENELEM:0212",
@@ -10632,7 +12073,8 @@
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to E/uORF_start_codon."
         }
       ],
-      "needs_verification": false
+      "needs_verification": false,
+      "record_kind": "sequence_motif"
     },
     {
       "id": "GENELEM:0239",
@@ -10682,7 +12124,8 @@
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to E/uORF_stop_codon."
         }
       ],
-      "needs_verification": false
+      "needs_verification": false,
+      "record_kind": "sequence_motif"
     },
     {
       "id": "GENELEM:0240",
@@ -12382,7 +13825,8 @@
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to U/disputed_phase_separation_DNA_region."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "epistemic_status": "disputed"
     },
     {
       "id": "GENELEM:0275",
@@ -13376,7 +14820,8 @@
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to K/solo_LTR."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "mobile_or_repetitive_element"
     },
     {
       "id": "GENELEM:0296",
@@ -17260,8 +18705,6 @@
       "organism_examples": [
         "Homo sapiens"
       ],
-      "databases": {},
-      "ontology_terms": [],
       "experimental_evidence": [
         "clinical association supported",
         "RNA-seq supported",
@@ -17270,16 +18713,67 @@
       "confidence": "L4",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "needs verification",
       "notes": "",
       "revisions": [
         {
           "date": "2026-11-29",
           "release": "0.81.0",
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to U/candidate_cis_element_GWAS_eQTL_only."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): added verified GWAS-eQTL methodological citations, classified as genomic_context (candidate), retained L4, set xref_mapping=not_applicable."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "genomic_context",
+      "epistemic_status": "candidate",
+      "sources": [
+        {
+          "id": "PMID:24830394",
+          "kind": "primary_research",
+          "citation": "Giambartolomei C et al. PLoS Genet 2014;10:e1004383",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:32913098",
+          "kind": "primary_research",
+          "citation": "GTEx Consortium. Science 2020;369:1318-1330",
+          "role": "background_context",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Replaced prior 'needs verification' citation placeholder with live-verified methodological and atlas references (Giambartolomei et al. 2014 colocalization and GTEx Consortium 2020) abstracts on Europe PMC. Retained L4 and epistemic_status='candidate' because statistical colocalization does not establish causal regulatory mechanism.",
+        "xref_mapping": "not_applicable",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Linkage disequilibrium and horizontal pleiotropy frequently produce non-causal GWAS-eQTL colocalization signals.",
+          "No Sequence Ontology term represents an unvalidated candidate GWAS-eQTL association class (xref_mapping='not_applicable')."
+        ]
+      }
     },
     {
       "id": "GENELEM:0383",
@@ -17318,7 +18812,8 @@
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to U/predicted_enhancer_chromatin_only."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "epistemic_status": "candidate"
     },
     {
       "id": "GENELEM:0384",
@@ -17361,7 +18856,8 @@
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to U/disputed_phase_separation_DNA_region."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "epistemic_status": "disputed"
     },
     {
       "id": "GENELEM:0385",
@@ -17390,15 +18886,12 @@
       "organism_examples": [
         "Homo sapiens"
       ],
-      "databases": {},
-      "ontology_terms": [],
       "experimental_evidence": [
         "comparative genomics supported"
       ],
       "confidence": "L5",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Biffi et al. Nature Chemistry 2013, PMID:23422559 (verified 2026-10-17)",
       "notes": "",
       "revisions": [
         {
@@ -17410,9 +18903,69 @@
           "date": "2026-11-29",
           "release": "0.81.0",
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to U/disputed_G4_in_vivo_functional."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): restored needs_verification=true on L5 disputed record, added supporting and disputing literature (PMID:27618450, 27708011), and separated record_kind from epistemic_status."
         }
       ],
-      "needs_verification": false
+      "needs_verification": true,
+      "record_kind": "sequence_motif",
+      "epistemic_status": "disputed",
+      "sources": [
+        {
+          "id": "PMID:23422559",
+          "kind": "primary_research",
+          "citation": "Biffi G et al. Nat Chem 2013;5:182-186",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:27618450",
+          "kind": "primary_research",
+          "citation": "Hansel-Hertsch R et al. Nat Genet 2016;48:1267-1272",
+          "role": "supports_evidence_tier",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:27708011",
+          "kind": "primary_research",
+          "citation": "Guo JU, Bartel DP. Science 2016;353:aaf5371",
+          "role": "supports_dispute",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Preserved L5 and set epistemic_status='disputed' and conservative needs_verification=true (previously false despite L5). Added both supporting chromatin G4 detection studies (Biffi et al. 2013, Hansel-Hertsch et al. 2016) and contrasting in-vivo unfolding evidence (Guo and Bartel 2016, showing RNA G4s are globally unfolded in eukaryotic cells).",
+        "xref_mapping": "not_applicable",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "In-vivo G4 prevalence differs sharply between DNA G4 chromatin enrichment signals and RNA G4 chemical-probing studies, and antibody/chemical-probe capture can stabilize transient structures.",
+          "Generic SO:0000003 (G_quartet) describes the canonical structure rather than the disputed in-vivo functional claim class, so xref_mapping is recorded as not_applicable."
+        ]
+      }
     },
     {
       "id": "GENELEM:0386",
@@ -17437,8 +18990,6 @@
       "organism_examples": [
         "Homo sapiens"
       ],
-      "databases": {},
-      "ontology_terms": [],
       "experimental_evidence": [
         "DNase-seq supported",
         "ATAC-seq supported"
@@ -17446,7 +18997,6 @@
       "confidence": "L6",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "ENCODE Project Consortium. Nature 2012, PMID:22955616 (verified 2026-10-17)",
       "notes": "",
       "revisions": [
         {
@@ -17462,9 +19012,53 @@
           "date": "2026-11-29",
           "release": "0.81.0",
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to U/orphan_DHS_no_target."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): classified as genomic_context (candidate), retained L6 pending functional assignment, and set xref_mapping=not_applicable."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "genomic_context",
+      "epistemic_status": "candidate",
+      "sources": [
+        {
+          "id": "PMID:22955616",
+          "kind": "primary_research",
+          "citation": "ENCODE Project Consortium. Nature 2012;489:57-74",
+          "role": "background_context",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Verified ENCODE 2012 abstract on Europe PMC as background context for genome-wide DNase hypersensitivity mapping. Retained L6 and epistemic_status='candidate' because orphan DHS intervals lack assigned regulatory function or target genes.",
+        "xref_mapping": "not_applicable",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Biochemical chromatin accessibility (DNase-seq/ATAC-seq) does not by itself demonstrate causal transcriptional regulation.",
+          "No specific Sequence Ontology term distinguishes orphan DHSs from general hypersensitive sites."
+        ]
+      }
     },
     {
       "id": "GENELEM:0387",
@@ -17518,7 +19112,9 @@
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to U/orphan_TSS_no_transcript."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "genomic_context",
+      "epistemic_status": "candidate"
     },
     {
       "id": "GENELEM:0388",
@@ -17562,7 +19158,8 @@
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to U/unknown_function_conserved_block."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "genomic_context"
     },
     {
       "id": "GENELEM:0389",
@@ -17579,13 +19176,10 @@
       "length_range": "",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
-      "ontology_terms": [],
       "experimental_evidence": [],
       "confidence": "L6",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "needs verification",
       "notes": "",
       "revisions": [
         {
@@ -17597,9 +19191,44 @@
           "date": "2026-11-29",
           "release": "0.81.0",
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to U/conflicting_annotation_locus."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): documented honest incomplete verification outcome (record_kind=unclassified, L6, citation_metadata=unchecked, xref_mapping=not_applicable)."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "unclassified",
+      "epistemic_status": "unreviewed",
+      "sources": [],
+      "xrefs": [],
+      "verification": {
+        "citation_metadata": "unchecked",
+        "citation_metadata_checked": "",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "metadata_only",
+        "claim_assessment_note": "Intentionally documented as an incomplete assessment: this catalog concept describes cross-database annotation disagreements (such as coding vs noncoding or promoter vs enhancer conflicts) with no single canonical primary study, no evidence tags, and no single biological record_kind. Left unclassified, unreviewed, and L6 rather than forcing citations or classification.",
+        "xref_mapping": "not_applicable",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "No canonical primary literature citation or Sequence Ontology term applies uniformly to heterogeneous annotation conflicts.",
+          "Requires locus-specific curation and experimental evidence before any individual conflicting locus can be assigned a biological record_kind or evidence tier."
+        ]
+      }
     },
     {
       "id": "GENELEM:0390",
@@ -17648,7 +19277,8 @@
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to U/candidate_bidirectional_eRNA_functional."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "epistemic_status": "candidate"
     },
     {
       "id": "GENELEM:0391",
@@ -18383,7 +20013,8 @@
           "note": "Corrected Sequence Ontology mapping from SO:0000274 to SO:0000584 (tmRNA) (verified against EBI OLS4)."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "coding_or_rna_unit"
     },
     {
       "id": "GENELEM:0408",
@@ -18430,7 +20061,8 @@
           "note": "Corrected Sequence Ontology mapping from SO:0000655 to SO:0000376 (RNA_6S) (verified against EBI OLS4)."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "coding_or_rna_unit"
     },
     {
       "id": "GENELEM:0409",
@@ -18477,7 +20109,8 @@
           "note": "Corrected Sequence Ontology mapping from SO:0000655 to SO:0000370 (small_regulatory_ncRNA) (verified against EBI OLS4)."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "coding_or_rna_unit"
     },
     {
       "id": "GENELEM:0410",
@@ -18598,7 +20231,8 @@
           "note": "Corrected Sequence Ontology mapping from SO:0000655 to SO:0002341 (RNA_7SK_gene) (verified against EBI OLS4)."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "coding_or_rna_unit"
     },
     {
       "id": "GENELEM:0413",
@@ -18699,7 +20333,7 @@
       "biological_role": "timing gradient",
       "mechanism": "This element sets a progressive delay in origin firing across the interval, so forks entering from the early side replicate the region with a timing slope determined by origin density and fork speed.",
       "molecular_interactions": [],
-      "motif": "variable",
+      "motif": "",
       "length_range": "100000-500000",
       "species_domain_applicability": [
         "Homo sapiens",
@@ -18709,8 +20343,6 @@
         "Homo sapiens",
         "Mus musculus"
       ],
-      "databases": {},
-      "ontology_terms": [],
       "experimental_evidence": [
         "comparative genomics supported",
         "Hi-C supported"
@@ -18718,16 +20350,67 @@
       "confidence": "L3",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "Hiratani et al. Curr Opin Genet Dev 2009, PMID:19345088 (verified 2026-09-06); Pope BD et al., Nature 2014;515:402-405, PMID:25409831 (verified 2026-09-06)",
       "notes": "",
-      "needs_verification": false,
+      "needs_verification": true,
       "revisions": [
         {
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Removed misassigned or obsolete Sequence Ontology mapping (SO:0000296) after EBI OLS4 audit; left empty pending exact term review."
+        },
+        {
+          "date": "2026-11-29",
+          "release": "0.83.0",
+          "note": "Pilot curation (v0.83.0): verified Hiratani 2009 and Pope 2014 sources, retained L3, classified as functional_region, and set xref_mapping=not_applicable."
         }
-      ]
+      ],
+      "record_kind": "functional_region",
+      "epistemic_status": "established",
+      "sources": [
+        {
+          "id": "PMID:19345088",
+          "kind": "review",
+          "citation": "Hiratani I et al. Curr Opin Genet Dev 2009;19:142-149",
+          "role": "supports_definition",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:25409831",
+          "kind": "primary_research",
+          "citation": "Pope BD et al. Nature 2014;515:402-405",
+          "role": "supports_evidence_tier",
+          "metadata_checked": "2026-11-29",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-11-29",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Verified Hiratani et al. 2009 review and Pope et al. 2014 (open-access Nature study linking replication-timing domains to TAD boundaries) abstracts on Europe PMC. Retained L3 (comparative genomics and Hi-C correlation), cleared 'variable' placeholder from motif, and set xref_mapping='not_applicable' because no dedicated SO term exists for replication timing transition regions.",
+        "xref_mapping": "not_applicable",
+        "xref_mapping_checked": "2026-11-29",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "TTR locations and slopes are cell-type-dependent and change across mammalian developmental differentiation.",
+          "Causal sequence determinants specifying TTR boundaries remain incompletely defined."
+        ]
+      }
     },
     {
       "id": "GENELEM:0416",
@@ -20383,7 +22066,8 @@
           "release": "0.82.0",
           "note": "Removed misassigned or obsolete Sequence Ontology mapping (SO:0000208) after EBI OLS4 audit; left empty pending exact term review."
         }
-      ]
+      ],
+      "epistemic_status": "disputed"
     },
     {
       "id": "GENELEM:0457",
@@ -20819,7 +22503,8 @@
           "release": "0.82.0",
           "note": "Removed misassigned or obsolete Sequence Ontology mapping (SO:0000208) after EBI OLS4 audit; left empty pending exact term review."
         }
-      ]
+      ],
+      "epistemic_status": "disputed"
     },
     {
       "id": "GENELEM:0468",
@@ -20858,7 +22543,8 @@
           "release": "0.82.0",
           "note": "Removed misassigned or obsolete Sequence Ontology mapping (SO:0000704) after EBI OLS4 audit; left empty pending exact term review."
         }
-      ]
+      ],
+      "epistemic_status": "disputed"
     },
     {
       "id": "GENELEM:0469",
@@ -20897,7 +22583,8 @@
           "release": "0.82.0",
           "note": "Removed misassigned or obsolete Sequence Ontology mapping (SO:0000704) after EBI OLS4 audit; left empty pending exact term review."
         }
-      ]
+      ],
+      "epistemic_status": "disputed"
     },
     {
       "id": "GENELEM:0470",
@@ -20929,7 +22616,8 @@
           "note": "Evidence list scrubbed: the placeholder string 'needs verification' is not a controlled evidence tag (data/evidence_levels.yaml). Record stays L6 with needs_verification true; the citation gap remains open."
         }
       ],
-      "needs_verification": true
+      "needs_verification": true,
+      "record_kind": "genomic_context"
     }
   ]
 }
