@@ -441,7 +441,7 @@
       "subcategory": "enhancer",
       "definition": "Distal orientation-flexible cis element increasing transcription via looping to promoters. Bound by sequence-specific TFs recruiting Mediator/cohesin; activity is cell-type-specific.",
       "biological_role": "activation",
-      "mechanism": "",
+      "mechanism": "Increases RNA polymerase II transcription initiation from authentic promoter 5' ends at remote cis positions (demonstrated ~200-fold for SV40 enhancer-linked rabbit beta-globin in Banerji et al. 1981); broader metazoan models invoke sequence-specific transcription factors, coactivators, and enhancer-promoter proximity.",
       "molecular_interactions": [],
       "motif": "",
       "length_range": "50-1500",
@@ -460,6 +460,11 @@
           "date": "2026-11-29",
           "release": "0.83.0",
           "note": "Pilot curation (v0.83.0): migrated to structured sources/xrefs, cleared free-text motif placeholder, and conservatively downgraded L1 to L2 to match cited primary study."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.83.0",
+          "note": "Pilot repair (v0.83.0): populated concise source-backed mechanism consistent with Banerji et al. 1981 (PMID:6277502)."
         }
       ],
       "record_kind": "regulatory_element",
@@ -488,7 +493,7 @@
         "citation_metadata": "verified",
         "citation_metadata_checked": "2026-11-29",
         "claim_assessment": "ai_assisted",
-        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_date": "2026-12-03",
         "claim_assessment_scope": [
           "definition",
           "motif",
@@ -1350,7 +1355,7 @@
       "subcategory": "intrinsic_terminator",
       "definition": "GC hairpin followed by U-tract terminating bacterial transcription without Rho. Hairpin pauses RNA polymerase (RNAP); weak rU-dA hybrid collapses the elongation complex.",
       "biological_role": "termination",
-      "mechanism": "",
+      "mechanism": "Nascent RNA folds into a GC-rich stem-loop hairpin immediately upstream of an rU-rich tract; hairpin formation destabilizes the Escherichia coli RNA polymerase elongation complex and, together with a distinct contribution from the rU-rich sequence, triggers transcript and polymerase release without Rho factor (Wilson and von Hippel 1995).",
       "molecular_interactions": [],
       "motif": "",
       "length_range": "30-60",
@@ -1374,6 +1379,11 @@
           "date": "2026-11-29",
           "release": "0.83.0",
           "note": "Pilot curation (v0.83.0): migrated to structured verification, cleared non-IUPAC motif prose, and downgraded L1 to L2 to match cited primary study."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.83.0",
+          "note": "Pilot repair (v0.83.0): populated concise source-backed mechanism from Wilson and von Hippel 1995 (PMID:7568019)."
         }
       ],
       "record_kind": "regulatory_element",
@@ -1402,7 +1412,7 @@
         "citation_metadata": "verified",
         "citation_metadata_checked": "2026-11-29",
         "claim_assessment": "ai_assisted",
-        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_date": "2026-12-03",
         "claim_assessment_scope": [
           "definition",
           "motif",
@@ -1653,7 +1663,7 @@
       "subcategory": "Kozak_sequence",
       "definition": "Eukaryotic start-codon context (GCCRCCAUGG) tuning initiation efficiency. Purine at -3 and G at +4 are the strongest determinants of Kozak strength.",
       "biological_role": "translation enhancement",
-      "mechanism": "",
+      "mechanism": "Conserved nucleotides flanking the 5'-proximal AUG initiator codon (notably a purine at -3 and C-rich -1 to -5 context in vertebrate mRNAs, Kozak 1984) guide eukaryotic ribosome start-site selection during translation initiation; direct mutational kinetics of leaky scanning await an additional primary mutagenesis citation.",
       "molecular_interactions": [],
       "motif": "GCCRCCAUGG",
       "length_range": "9-10",
@@ -1678,6 +1688,11 @@
           "date": "2026-11-29",
           "release": "0.83.0",
           "note": "Pilot curation (v0.83.0): migrated to structured sources/xrefs and conservatively set L2 until a primary mutational reporter study is added alongside Kozak 1984."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.83.0",
+          "note": "Pilot repair (v0.83.0): populated concise source-backed mechanism consistent with Kozak 1984 (PMID:6694911)."
         }
       ],
       "record_kind": "sequence_motif",
@@ -1706,7 +1721,7 @@
         "citation_metadata": "verified",
         "citation_metadata_checked": "2026-11-29",
         "claim_assessment": "ai_assisted",
-        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_date": "2026-12-03",
         "claim_assessment_scope": [
           "definition",
           "motif",
@@ -1742,7 +1757,7 @@
       "subcategory": "uORF",
       "definition": "Short open reading frame (ORF) in 5' untranslated region (UTR) repressing or tuning main-ORF translation. Ribosomes translating the uORF often dissociate before reaching the main start; stress signals can bypass this.",
       "biological_role": "translation repression",
-      "mechanism": "",
+      "mechanism": "Short open reading frames within the 5' mRNA leader modulate translation of the downstream main coding sequence without altering transcript abundance; in yeast GCN4, upstream leader elements repress baseline translation and permit GCN2-dependent translational derepression during amino acid starvation (Hinnebusch 1984).",
       "molecular_interactions": [],
       "motif": "",
       "length_range": "9-300",
@@ -1767,6 +1782,11 @@
           "date": "2026-11-29",
           "release": "0.83.0",
           "note": "Pilot curation (v0.83.0): migrated to structured sources/xrefs, cleared free-text motif placeholder, and conservatively downgraded L1 to L2."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.83.0",
+          "note": "Pilot repair (v0.83.0): populated concise source-backed mechanism from Hinnebusch 1984 (PMID:6387704)."
         }
       ],
       "record_kind": "coding_or_rna_unit",
@@ -1795,7 +1815,7 @@
         "citation_metadata": "verified",
         "citation_metadata_checked": "2026-11-29",
         "claim_assessment": "ai_assisted",
-        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_date": "2026-12-03",
         "claim_assessment_scope": [
           "definition",
           "motif",
@@ -1907,7 +1927,7 @@
       "subcategory": "internal_ribosome_entry_site_IRES",
       "definition": "Structured element permitting cap-independent initiation.",
       "biological_role": "translation enhancement",
-      "mechanism": "",
+      "mechanism": "Structured RNA elements within the 5' noncoding region recruit ribosomes directly to an internal entry site to initiate translation independently of a 5' cap, as demonstrated for uncapped poliovirus RNA (Pelletier and Sonenberg 1988); viral IRES classes use diverse initiation-factor sets, whereas proposed cellular mRNA IRES mechanisms remain contested (Jackson 2013).",
       "molecular_interactions": [],
       "motif": "",
       "length_range": "200-600",
@@ -1926,6 +1946,11 @@
           "date": "2026-11-29",
           "release": "0.83.0",
           "note": "Pilot curation (v0.83.0): migrated to structured verification, added Jackson 2013 review on cellular IRES caveats, and cleared non-IUPAC motif placeholder."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.83.0",
+          "note": "Pilot repair (v0.83.0): populated concise source-backed mechanism from Pelletier and Sonenberg 1988 (PMID:2839775) and Jackson 2013 (PMID:23378589)."
         }
       ],
       "record_kind": "regulatory_element",
@@ -1962,7 +1987,7 @@
         "citation_metadata": "verified",
         "citation_metadata_checked": "2026-11-29",
         "claim_assessment": "ai_assisted",
-        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_date": "2026-12-03",
         "claim_assessment_scope": [
           "definition",
           "motif",
@@ -3625,7 +3650,7 @@
       "subcategory": "SINE_Alu_MIR",
       "definition": "~300-bp non-autonomous Pol III retrotransposon, primate-specific Alu. Mobilized in trans by LINE-1 machinery; major source of structural variation.",
       "biological_role": "retrotransposition",
-      "mechanism": "",
+      "mechanism": "Primate-specific ~300-bp dimeric short interspersed nuclear element transcribed into RNA and mobilized as a non-autonomous retroelement whose retroposition capacity depends strongly on 3' A-tail length (Schmid and Jelinek 1982; Roy-Engel et al. 2002; Deininger 2011); detailed LINE-1 trans-mobilization enzymology awaits an additional primary retrotransposition assay citation.",
       "molecular_interactions": [],
       "motif": "",
       "length_range": "280-320",
@@ -3658,6 +3683,11 @@
           "date": "2026-11-29",
           "release": "0.83.0",
           "note": "Pilot curation (v0.83.0): promoted L6 to L3, verified SO:0000206 (broad) and Dfam:DF000000002 (narrow), and cleared non-IUPAC motif placeholder."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.83.0",
+          "note": "Pilot repair (v0.83.0): populated concise source-backed mechanism from Schmid and Jelinek 1982, Roy-Engel et al. 2002, and Deininger 2011."
         }
       ],
       "needs_verification": true,
@@ -3711,7 +3741,7 @@
         "citation_metadata": "verified",
         "citation_metadata_checked": "2026-11-29",
         "claim_assessment": "ai_assisted",
-        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_date": "2026-12-03",
         "claim_assessment_scope": [
           "definition",
           "motif",
@@ -4807,7 +4837,7 @@
       "subcategory": "topologically_associating_domain_boundary",
       "definition": "CTCF/cohesin-enriched domain partition.",
       "biological_role": "domain insulation",
-      "mechanism": "",
+      "mechanism": "Separates neighboring chromatin contact domains in metazoan chromosomes; mammalian loop domains depend on tethering between CTCF- and cohesin-bound loci, as acute cohesin degradation eliminates loop domains while sparing compartment domains and causing modest immediate global transcriptional shifts (Dixon et al. 2012; Rao et al. 2017).",
       "molecular_interactions": [],
       "motif": "",
       "length_range": "5000-50000",
@@ -4832,6 +4862,11 @@
           "date": "2026-11-29",
           "release": "0.83.0",
           "note": "Pilot curation (v0.83.0): added Rao et al. 2017 cohesin-depletion caveat alongside Dixon et al. 2012, verified SO:0002305 exact xref, and cleared non-IUPAC motif."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.83.0",
+          "note": "Pilot repair (v0.83.0): populated concise source-backed mechanism from Dixon et al. 2012 (PMID:22495300) and Rao et al. 2017 (PMID:28985562)."
         }
       ],
       "record_kind": "functional_region",
@@ -4868,7 +4903,7 @@
         "citation_metadata": "verified",
         "citation_metadata_checked": "2026-11-29",
         "claim_assessment": "ai_assisted",
-        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_date": "2026-12-03",
         "claim_assessment_scope": [
           "definition",
           "motif",
@@ -5991,7 +6026,7 @@
       "subcategory": "synthetic_promoter_J23119_minimal",
       "definition": "Constitutive Anderson-library E. coli promoter (J23119). Standardized strong promoter for synthetic circuits; characterize per chassis.",
       "biological_role": "constitutive transcription",
-      "mechanism": "",
+      "mechanism": "Drives constitutive transcription initiation in Escherichia coli via consensus -35 (TTGACA) and -10 (TATAAT) bacterial promoter hexamers separated by a 17-bp spacer, with promoter output measured in vivo against BioBrick reference standards (Kelly et al. 2009); quantitative activity varies across host strains, plasmid copy number, and junction sequence context.",
       "molecular_interactions": [],
       "motif": "ttgacagctagctcagtcctaggtataatgctagc",
       "length_range": "35",
@@ -6024,6 +6059,11 @@
           "date": "2026-11-29",
           "release": "0.83.0",
           "note": "Pilot curation (v0.83.0): promoted L6 to L2 via Kelly et al. 2009, marked SO terms broad, and recorded partial xref verification due to unverified iGEM API."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.83.0",
+          "note": "Pilot repair (v0.83.0): populated concise source-backed mechanism consistent with Kelly et al. 2009 (PMID:19298678) and recorded 35-bp promoter sequence."
         }
       ],
       "needs_verification": true,
@@ -6069,7 +6109,7 @@
         "citation_metadata": "verified",
         "citation_metadata_checked": "2026-11-29",
         "claim_assessment": "ai_assisted",
-        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_date": "2026-12-03",
         "claim_assessment_scope": [
           "definition",
           "motif",
@@ -6437,7 +6477,7 @@
       "subcategory": "linker_GS_rigid",
       "definition": "Flexible glycine-serine coding linker.",
       "biological_role": "domain spacing",
-      "mechanism": "",
+      "mechanism": "Encodes a flexible glycine- and serine-rich peptide spacer joining recombinant fusion protein domains to maintain physical separation and allow independent domain folding and mobility (summarized from Chen et al. 2013 review; primary experimental study pending).",
       "molecular_interactions": [],
       "motif": "",
       "length_range": "15-60",
@@ -6469,6 +6509,11 @@
           "date": "2026-11-29",
           "release": "0.83.0",
           "note": "Pilot curation (v0.83.0): retained L6 pending primary experimental source (review-only citation), cleared truncated motif text, and set xref_mapping=not_applicable."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.83.0",
+          "note": "Pilot repair (v0.83.0): populated concise review-backed mechanism from Chen et al. 2013 (PMID:23026637) while retaining L6 pending primary experimental characterization."
         }
       ],
       "needs_verification": true,
@@ -6489,7 +6534,7 @@
         "citation_metadata": "verified",
         "citation_metadata_checked": "2026-11-29",
         "claim_assessment": "ai_assisted",
-        "claim_assessment_date": "2026-11-29",
+        "claim_assessment_date": "2026-12-03",
         "claim_assessment_scope": [
           "definition",
           "motif",
@@ -13808,25 +13853,82 @@
       "organism_examples": [
         "Homo sapiens"
       ],
-      "databases": {},
-      "ontology_terms": [],
       "experimental_evidence": [
-        "comparative genomics supported"
+        "ChIP-seq supported"
       ],
       "confidence": "L5",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "needs verification",
       "notes": "",
       "revisions": [
         {
           "date": "2026-11-29",
           "release": "0.81.0",
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to U/disputed_phase_separation_DNA_region."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.83.0",
+          "note": "Live-curated L5 disputed record (v0.83.0): migrated to structured sources with supporting and supports_dispute citations verified via Europe PMC, assigned record_kind='genomic_context', set xref_mapping='not_applicable' after EBI OLS4 check, and recorded limitations."
         }
       ],
       "needs_verification": true,
-      "epistemic_status": "disputed"
+      "epistemic_status": "disputed",
+      "record_kind": "genomic_context",
+      "sources": [
+        {
+          "id": "PMID:29930091",
+          "kind": "primary_research",
+          "citation": "Sabari BR et al. Science 2018;361:eaar3958",
+          "role": "supports_definition",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:31038454",
+          "kind": "primary_research",
+          "citation": "McSwiggen DT et al. Elife 2019;8:e47098",
+          "role": "supports_dispute",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:31594803",
+          "kind": "review",
+          "citation": "McSwiggen DT et al. Genes Dev 2019;33:1619-1634",
+          "role": "supports_dispute",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-12-03",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-12-03",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Retained L5 and epistemic_status='disputed' with needs_verification=true after verifying super-enhancer coactivator condensation evidence (Sabari et al. 2018) alongside contrasting DNA-mediated nuclear compartmentalization and live-cell diagnostic critiques (McSwiggen et al. 2019 eLife; McSwiggen et al. 2019 Genes Dev) on Europe PMC. Assigned record_kind='genomic_context' under precedence rule 1 and replaced unbacked comparative genomics tag with ChIP-seq supported; live EBI OLS4 search confirmed no applicable Sequence Ontology term.",
+        "xref_mapping": "not_applicable",
+        "xref_mapping_checked": "2026-12-03",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Live-cell evidence for liquid-liquid phase separation (LLPS) at endogenous enhancers is frequently phenomenological and difficult to distinguish from cooperative transcription factor binding or DNA-mediated clustering (McSwiggen et al. 2019).",
+          "Live-cell microscopy, fluorescence recovery after photobleaching (FRAP), and in-vitro droplet assays used in condensate studies are not represented as distinct tags in the current GENESIS controlled evidence vocabulary.",
+          "Live EBI OLS4 search confirmed no active Sequence Ontology term represents condensate-associated genomic regions, so xref_mapping is recorded as not_applicable."
+        ]
+      }
     },
     {
       "id": "GENELEM:0275",
@@ -18838,26 +18940,91 @@
       "organism_examples": [
         "Homo sapiens"
       ],
-      "databases": {},
-      "ontology_terms": [],
       "experimental_evidence": [
-        "ChIP-seq supported",
-        "Hi-C supported"
+        "reporter assay supported",
+        "ChIP-seq supported"
       ],
       "confidence": "L5",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "needs verification",
       "notes": "",
       "revisions": [
         {
           "date": "2026-11-29",
           "release": "0.81.0",
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to U/disputed_phase_separation_DNA_region."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.83.0",
+          "note": "Live-curated L5 disputed record (v0.83.0): migrated to structured sources with supporting and supports_dispute citations verified via Europe PMC, assigned record_kind='genomic_context', set xref_mapping='not_applicable' after EBI OLS4 check, and recorded limitations."
         }
       ],
       "needs_verification": true,
-      "epistemic_status": "disputed"
+      "epistemic_status": "disputed",
+      "record_kind": "genomic_context",
+      "sources": [
+        {
+          "id": "PMID:29930094",
+          "kind": "primary_research",
+          "citation": "Cho WK et al. Science 2018;361:412-415",
+          "role": "supports_definition",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:29930091",
+          "kind": "primary_research",
+          "citation": "Sabari BR et al. Science 2018;361:eaar3958",
+          "role": "background_context",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:35537448",
+          "kind": "primary_research",
+          "citation": "Trojanowski J et al. Mol Cell 2022;82:1878-1893.e10",
+          "role": "supports_dispute",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:33814344",
+          "kind": "primary_research",
+          "citation": "Duster R et al. J Biol Chem 2021;296:100260",
+          "role": "supports_dispute",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-12-03",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-12-03",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Retained L5 and epistemic_status='disputed' with needs_verification=true after verifying live-cell Mediator/Pol II and BRD4 condensate reports (Cho et al. 2018; Sabari et al. 2018) alongside contrasting reporter-array perturbation evidence that multivalent transcription activation occurs independently of phase separation (Trojanowski et al. 2022) and biochemical evidence that 1,6-hexanediol directly impairs kinases and phosphatases (Duster et al. 2021) on Europe PMC. Assigned record_kind='genomic_context' under precedence rule 1; live EBI OLS4 search confirmed no applicable Sequence Ontology term.",
+        "xref_mapping": "not_applicable",
+        "xref_mapping_checked": "2026-12-03",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Single-cell reporter-array dissections indicate that multivalent activation-domain interactions enhance transcription independently of phase separation and that liquid-like droplet formation can be neutral or inhibitory (Trojanowski et al. 2022).",
+          "Chemical condensate dissolution with 1,6-hexanediol directly inhibits kinases, phosphatases, and DNA polymerases, confounding attribution of transcription loss to condensate disruption alone (Duster et al. 2021).",
+          "Live EBI OLS4 search confirmed no active Sequence Ontology term represents disputed phase-separation regions, so xref_mapping is recorded as not_applicable."
+        ]
+      }
     },
     {
       "id": "GENELEM:0385",
@@ -22049,15 +22216,14 @@
         "Homo sapiens",
         "Mus musculus"
       ],
-      "databases": {},
-      "ontology_terms": [],
       "experimental_evidence": [
-        "comparative genomics supported"
+        "comparative genomics supported",
+        "ChIP-seq supported",
+        "clinical association supported"
       ],
       "confidence": "L5",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "needs verification",
       "notes": "",
       "needs_verification": true,
       "revisions": [
@@ -22065,9 +22231,85 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Removed misassigned or obsolete Sequence Ontology mapping (SO:0000208) after EBI OLS4 audit; left empty pending exact term review."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.83.0",
+          "note": "Live-curated L5 disputed record (v0.83.0): migrated to structured sources with supporting and supports_dispute citations verified via Europe PMC, assigned record_kind='genomic_context', set xref_mapping='not_applicable' after EBI OLS4 check, and recorded limitations."
         }
       ],
-      "epistemic_status": "disputed"
+      "epistemic_status": "disputed",
+      "record_kind": "genomic_context",
+      "sources": [
+        {
+          "id": "PMID:25124333",
+          "kind": "primary_research",
+          "citation": "Dong DW et al. BMC Genomics 2014;15:677",
+          "role": "supports_definition",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:25193669",
+          "kind": "primary_research",
+          "citation": "Bharti SK et al. J Biol Chem 2014;289:29975-29993",
+          "role": "supports_mechanism",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:22965135",
+          "kind": "primary_research",
+          "citation": "Wanrooij PH et al. Nucleic Acids Res 2012;40:10334-10344",
+          "role": "background_context",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:37351621",
+          "kind": "primary_research",
+          "citation": "Doimo M et al. Nucleic Acids Res 2023;51:7392-7408",
+          "role": "supports_dispute",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:29033127",
+          "kind": "primary_research",
+          "citation": "Hillen HS et al. Cell 2017;171:1082-1093.e13",
+          "role": "supports_dispute",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-12-03",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-12-03",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Retained L5 and epistemic_status='disputed' with needs_verification=true after verifying human mtDNA G4 deletion-breakpoint and Twinkle-helicase studies (Dong et al. 2014; Bharti et al. 2014), CSB II hybrid RNA-DNA G4 formation (Wanrooij et al. 2012), TEFM-mediated suppression of CSB II G4 formation during processive transcription (Hillen et al. 2017), and live-cell mtG4-ChIP evidence showing transient, stalling-enhanced formation where in-vivo folding remains debated (Doimo et al. 2023) on Europe PMC. Assigned record_kind='genomic_context' per docs/curation_rubric.md.",
+        "xref_mapping": "not_applicable",
+        "xref_mapping_checked": "2026-12-03",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Whether canonical DNA G-quadruplexes fold stably under undisturbed physiological conditions in mitochondria remains contested: TEFM suppresses CSB II G4 formation during transcription (Hillen et al. 2017), and live-cell mtG4-ChIP indicates transient structures elevated primarily upon replication stalling and captured with an engineered G4-binding probe (Doimo et al. 2023).",
+          "The simplified 3G consensus motif GGGNGGGNGGGNGGG omits variable loop lengths (typically 1-7 nt), 2G-tract motifs linked to common human mtDNA deletion breakpoints (Dong et al. 2014), and RNA-DNA hybrid G4 structures at CSB II (Wanrooij et al. 2012).",
+          "Live EBI OLS4 check confirmed SO:0000003 (G_quartet) describes the canonical G-quartet structure rather than the disputed mitochondrial G4 context class, so xref_mapping is recorded as not_applicable."
+        ]
+      }
     },
     {
       "id": "GENELEM:0457",
@@ -22474,7 +22716,7 @@
       "biological_role": "contested insulation",
       "mechanism": "This element is proposed to insulate neighboring regulatory domains, but deletion tests disagree on whether loss of the boundary alone is sufficient to cause enhancer adoption at the locus.",
       "molecular_interactions": [],
-      "motif": "variable",
+      "motif": "",
       "length_range": "",
       "species_domain_applicability": [
         "Mus musculus",
@@ -22484,8 +22726,6 @@
         "Mus musculus",
         "Homo sapiens"
       ],
-      "databases": {},
-      "ontology_terms": [],
       "experimental_evidence": [
         "CRISPR deletion supported",
         "Hi-C supported",
@@ -22494,7 +22734,6 @@
       "confidence": "L5",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "needs verification",
       "notes": "",
       "needs_verification": true,
       "revisions": [
@@ -22502,9 +22741,69 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Removed misassigned or obsolete Sequence Ontology mapping (SO:0000208) after EBI OLS4 audit; left empty pending exact term review."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.83.0",
+          "note": "Live-curated L5 disputed record (v0.83.0): migrated to structured sources with supporting and supports_dispute citations verified via Europe PMC, cleared non-IUPAC motif placeholder, assigned record_kind='genomic_context', and set xref_mapping='not_applicable' after EBI OLS4 check."
         }
       ],
-      "epistemic_status": "disputed"
+      "epistemic_status": "disputed",
+      "record_kind": "genomic_context",
+      "sources": [
+        {
+          "id": "PMID:25959774",
+          "kind": "primary_research",
+          "citation": "Lupianez DG et al. Cell 2015;161:1012-1025",
+          "role": "supports_definition",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:31358994",
+          "kind": "primary_research",
+          "citation": "Despang A et al. Nat Genet 2019;51:1263-1271",
+          "role": "supports_dispute",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:31308546",
+          "kind": "primary_research",
+          "citation": "Ghavi-Helm Y et al. Nat Genet 2019;51:1272-1282",
+          "role": "supports_dispute",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-12-03",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-12-03",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Retained L5 and epistemic_status='disputed' with needs_verification=true after verifying contrasting primary boundary-perturbation studies on Europe PMC: pathogenic enhancer adoption upon TAD boundary disruption at EPHA4 (Lupianez et al. 2015) versus TAD fusion without major expression shifts after removing all major CTCF sites at Sox9-Kcnj2 (Despang et al. 2019) and uncoupling of TAD topology from gene expression across rearranged Drosophila balancer chromosomes (Ghavi-Helm et al. 2019). Cleared non-IUPAC 'variable' placeholder from motif and assigned record_kind='genomic_context'.",
+        "xref_mapping": "not_applicable",
+        "xref_mapping_checked": "2026-12-03",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "Functional necessity of a TAD boundary is strongly locus- and context-dependent: deleting CTCF boundary sites fuses domains without major expression changes at Sox9-Kcnj2 (Despang et al. 2019), whereas structural rearrangements repositioning enhancers relative to boundaries drive pathogenic ectopic activation at EPHA4 (Lupianez et al. 2015).",
+          "No universal sequence motif defines disputed TAD-necessity loci, so motif is left empty; Ghavi-Helm et al. 2019 examines Drosophila rather than mammalian loci.",
+          "Live EBI OLS4 check confirmed SO:0002305 (topologically_associated_domain_boundary) maps canonical TAD boundaries (GENELEM:0085) rather than a disputed necessity locus class, so xref_mapping is recorded as not_applicable."
+        ]
+      }
     },
     {
       "id": "GENELEM:0468",
@@ -22517,7 +22816,7 @@
       "biological_role": "contested coding",
       "mechanism": "This element is claimed to translate in two frames from overlapping start codons, but ribosome profiling and conservation signals for the shorter frame are inconsistent across datasets.",
       "molecular_interactions": [],
-      "motif": "variable",
+      "motif": "",
       "length_range": "",
       "species_domain_applicability": [
         "Homo sapiens"
@@ -22525,16 +22824,13 @@
       "organism_examples": [
         "Homo sapiens"
       ],
-      "databases": {},
-      "ontology_terms": [],
       "experimental_evidence": [
-        "RNA-seq supported",
-        "comparative genomics supported"
+        "comparative genomics supported",
+        "mass spectrometry supported"
       ],
       "confidence": "L5",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "needs verification",
       "notes": "",
       "needs_verification": true,
       "revisions": [
@@ -22542,9 +22838,85 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Removed misassigned or obsolete Sequence Ontology mapping (SO:0000704) after EBI OLS4 audit; left empty pending exact term review."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.83.0",
+          "note": "Live-curated L5 disputed record (v0.83.0): migrated to structured sources with supporting and supports_dispute citations verified via Europe PMC, cleared non-IUPAC motif placeholder, assigned record_kind='genomic_context', and set xref_mapping='not_applicable' after EBI OLS4 check."
         }
       ],
-      "epistemic_status": "disputed"
+      "epistemic_status": "disputed",
+      "record_kind": "genomic_context",
+      "sources": [
+        {
+          "id": "PMID:17511511",
+          "kind": "primary_research",
+          "citation": "Chung WY et al. PLoS Comput Biol 2007;3:e91",
+          "role": "supports_definition",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:22593554",
+          "kind": "primary_research",
+          "citation": "Michel AM et al. Genome Res 2012;22:2219-2229",
+          "role": "supports_mechanism",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:23950983",
+          "kind": "primary_research",
+          "citation": "Vanderperre B et al. PLoS One 2013;8:e70698",
+          "role": "supports_evidence_tier",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:29982784",
+          "kind": "primary_research",
+          "citation": "Abascal F et al. Nucleic Acids Res 2018;46:7070-7084",
+          "role": "supports_dispute",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:37572790",
+          "kind": "review",
+          "citation": "Prensner JR et al. Mol Cell Proteomics 2023;22:100631",
+          "role": "supports_dispute",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-12-03",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-12-03",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Retained L5 and epistemic_status='disputed' with needs_verification=true after verifying primary mammalian dual-coding and alternative-ORF discovery reports (Chung et al. 2007; Michel et al. 2012; Vanderperre et al. 2013) alongside contrasting cross-catalog purifying-selection and Ribo-seq/proteomics reassessments (Abascal et al. 2018; Prensner et al. 2023) on Europe PMC. Cleared non-IUPAC 'variable' placeholder from motif, updated evidence tags to match cited comparative genomics and mass spectrometry evidence, and assigned record_kind='genomic_context'.",
+        "xref_mapping": "not_applicable",
+        "xref_mapping_checked": "2026-12-03",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "While a small subset of mammalian overlapping reading frames have strong functional support, genome-wide estimates of non-canonical or dual-coding ORFs vary ~30-fold across studies and many disputed coding annotations lack protein-like purifying selection or reproducible peptide detection (Abascal et al. 2018; Prensner et al. 2023).",
+          "Ribosome profiling (Ribo-seq) evidence cited in Michel et al. 2012 and Prensner et al. 2023 is not represented as a distinct tag in the current GENESIS controlled evidence vocabulary, and no universal sequence motif defines disputed dual-coding loci.",
+          "Live EBI OLS4 search confirmed no active Sequence Ontology term represents disputed dual-coding loci, so xref_mapping is recorded as not_applicable."
+        ]
+      }
     },
     {
       "id": "GENELEM:0469",
@@ -22557,7 +22929,7 @@
       "biological_role": "contested annotation",
       "mechanism": "This element generates overlapping transcripts whose distinct promoters and termini are inconsistently detected, leaving whether they constitute separate transcription units or shared isoforms disputed.",
       "molecular_interactions": [],
-      "motif": "variable",
+      "motif": "",
       "length_range": "",
       "species_domain_applicability": [
         "Homo sapiens"
@@ -22565,8 +22937,6 @@
       "organism_examples": [
         "Homo sapiens"
       ],
-      "databases": {},
-      "ontology_terms": [],
       "experimental_evidence": [
         "CAGE supported",
         "RNA-seq supported"
@@ -22574,7 +22944,6 @@
       "confidence": "L5",
       "natural_vs_synthetic": "natural",
       "safety_flags": [],
-      "references": "needs verification",
       "notes": "",
       "needs_verification": true,
       "revisions": [
@@ -22582,9 +22951,85 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Removed misassigned or obsolete Sequence Ontology mapping (SO:0000704) after EBI OLS4 audit; left empty pending exact term review."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.83.0",
+          "note": "Live-curated L5 disputed record (v0.83.0): migrated to structured sources with supporting and supports_dispute citations verified via Europe PMC, cleared non-IUPAC motif placeholder, assigned record_kind='genomic_context', and set xref_mapping='not_applicable' after EBI OLS4 check."
         }
       ],
-      "epistemic_status": "disputed"
+      "epistemic_status": "disputed",
+      "record_kind": "genomic_context",
+      "sources": [
+        {
+          "id": "PMID:20967262",
+          "kind": "primary_research",
+          "citation": "Prakash T et al. PLoS One 2010;5:e13284",
+          "role": "supports_definition",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:26110515",
+          "kind": "primary_research",
+          "citation": "Frankish A et al. BMC Genomics 2015;16 Suppl 8:S2",
+          "role": "supports_dispute",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:25765860",
+          "kind": "primary_research",
+          "citation": "Zhao S, Zhang B. BMC Genomics 2015;16:97",
+          "role": "supports_dispute",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:28241135",
+          "kind": "primary_research",
+          "citation": "Hon CC et al. Nature 2017;543:199-204",
+          "role": "supports_evidence_tier",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        },
+        {
+          "id": "PMID:35388217",
+          "kind": "primary_research",
+          "citation": "Morales J et al. Nature 2022;604:310-315",
+          "role": "background_context",
+          "metadata_checked": "2026-12-03",
+          "checked_against": "Europe PMC"
+        }
+      ],
+      "xrefs": [],
+      "verification": {
+        "citation_metadata": "verified",
+        "citation_metadata_checked": "2026-12-03",
+        "claim_assessment": "ai_assisted",
+        "claim_assessment_date": "2026-12-03",
+        "claim_assessment_scope": [
+          "definition",
+          "motif",
+          "mechanism",
+          "evidence_tier",
+          "taxonomy",
+          "xrefs",
+          "limitations"
+        ],
+        "source_access": "abstract_only",
+        "claim_assessment_note": "Retained L5 and epistemic_status='disputed' with needs_verification=true after verifying primary studies of conjoined overlapping genes (Prakash et al. 2010), GENCODE versus RefSeq and UCSC gene-model discordance in RNA-seq (Frankish et al. 2015; Zhao and Zhang 2015), FANTOM5 CAGE 5'-end transcript profiling (Hon et al. 2017), and joint MANE transcript reconciliation (Morales et al. 2022) on Europe PMC. Cleared non-IUPAC 'variable' placeholder from motif and assigned record_kind='genomic_context'.",
+        "xref_mapping": "not_applicable",
+        "xref_mapping_checked": "2026-12-03",
+        "expert_review": "none",
+        "expert_reviewer": "",
+        "expert_review_date": "",
+        "limitations": [
+          "While MANE Select harmonizes representative Ensembl/GENCODE and RefSeq transcripts for ~97% of human protein-coding genes (Morales et al. 2022), readthrough/conjoined transcripts, non-coding overlaps, and alternative 5'/3' boundaries remain inconsistently split or merged across reference gene catalogs (Prakash et al. 2010; Frankish et al. 2015; Zhao and Zhang 2015).",
+          "No universal sequence motif applies to disputed overlapping-gene annotations, so motif is left empty; long-read transcript sequencing and 3'-end polyadenylation assays are not represented as separate tags in the current GENESIS evidence vocabulary.",
+          "Live EBI OLS4 search confirmed SO:0000068 (overlapping) is a generic gene attribute rather than a cross-catalog annotation-disagreement class, so xref_mapping is recorded as not_applicable."
+        ]
+      }
     },
     {
       "id": "GENELEM:0470",

@@ -880,12 +880,22 @@ class GovernanceAuditTests(unittest.TestCase):
         # Verify disputed/L5 and contrasting-source records land in P1, and AI-assisted records in P2.
         p1_ids = {item["id"] for item in report_a["review_queue"]["P1"]["items"]}
         p2_ids = {item["id"] for item in report_a["review_queue"]["P2"]["items"]}
-        self.assertTrue({"GENELEM:0385", "GENELEM:0274", "GENELEM:0384", "GENELEM:0467"}.issubset(p1_ids))
+        self.assertTrue(
+            {
+                "GENELEM:0385",
+                "GENELEM:0274",
+                "GENELEM:0384",
+                "GENELEM:0456",
+                "GENELEM:0467",
+                "GENELEM:0468",
+                "GENELEM:0469",
+            }.issubset(p1_ids)
+        )
         self.assertIn("GENELEM:0032", p1_ids)
         self.assertIn("GENELEM:0085", p1_ids)
         self.assertIn("GENELEM:0001", p2_ids)
         self.assertIn("GENELEM:0004", p2_ids)
-        self.assertEqual(summary["missing_field_counts"].get("mechanism_limitation_note"), 9)
+        self.assertEqual(summary["missing_field_counts"].get("mechanism_limitation_note", 0), 0)
         self.assertFalse(report_a["registry_drift"]["enabled"])
         self.assertGreater(report_a["registry_drift"]["unique_so_terms_indexed"], 50)
 

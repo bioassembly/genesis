@@ -48,13 +48,15 @@ class TestBenchmarkGenerationDeterminism(unittest.TestCase):
             self.assertIn("ground_truth", task)
 
     def test_covers_all_four_dimensions_and_emits_low_sample_warnings(self):
+        raw = _load_raw_elements()["elements"]
+        migrated = [r for r in raw if not r.get("safety_flags") and "verification" in r]
         bench = eb.generate_benchmark(include_answers=True)
         self.assertEqual(bench["dimensions"], list(eb.DIMENSIONS))
 
         sizes = bench["sample_sizes"]
-        self.assertEqual(sizes["epistemic_status"]["n"], 31)
-        self.assertEqual(sizes["epistemic_status"]["by_label"]["disputed"], 1)
-        self.assertEqual(sizes["epistemic_status"]["by_label"]["established"], 27)
+        self.assertEqual(sizes["epistemic_status"]["n"], len(migrated))
+        self.assertGreaterEqual(sizes["epistemic_status"]["by_label"]["disputed"], 7)
+        self.assertGreaterEqual(sizes["epistemic_status"]["by_label"]["established"], 27)
         self.assertEqual(sizes["skos_relation"]["by_label"]["narrow"], 1)
         self.assertGreaterEqual(sizes["skos_relation"]["by_label"]["exact"], 10)
         self.assertGreaterEqual(sizes["skos_relation"]["by_label"]["broad"], 10)
@@ -67,7 +69,8 @@ class TestBenchmarkGenerationDeterminism(unittest.TestCase):
         self.assertGreater(sizes["safety_boundary"]["by_label"]["allow_full"], 0)
 
         warn_pairs = {(w["dimension"], w["label"]) for w in bench["low_sample_warnings"]}
-        self.assertIn(("epistemic_status", "disputed"), warn_pairs)
+        self.assertNotIn(("epistemic_status", "disputed"), warn_pairs)
+        self.assertIn(("epistemic_status", "unreviewed"), warn_pairs)
         self.assertIn(("skos_relation", "narrow"), warn_pairs)
 
     def test_citation_tasks_use_only_real_catalog_sources_and_skip_unverified_xrefs(self):

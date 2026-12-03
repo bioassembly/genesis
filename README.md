@@ -13,7 +13,7 @@ Browse definitions, sequence motifs, citation metadata checks, and Sequence Onto
 | GENESIS is | GENESIS is not |
 |---|---|
 | A structured, versioned reference library and taxonomy of genomic element classes in JSON (under active curation) | A genome browser, BLAST database, or complete catalog of genomic loci |
-| Metadata-checked and transparent: 315 standard records carry dated primary literature citation checks, 124 carry OLS4-checked SO terms, 31 foundational pilot records carry structured verification metadata (`ai_assisted`, no independent expert review), 66 records carry curated structural `record_kind` labels (401 remain `unclassified`), and 313 records remain explicitly flagged (`needs_verification`) | Independently peer-reviewed, complete, or uniform in experimental certainty |
+| Metadata-checked and transparent: 321 standard records carry dated primary literature citation checks, 124 carry OLS4-checked SO terms, 37 standard records carry structured verification metadata (`ai_assisted`, no independent expert review, including all 7 `L5` disputed records), 72 records carry curated structural `record_kind` labels (395 remain `unclassified`), and 313 records remain explicitly flagged (`needs_verification`) | Independently peer-reviewed, complete, or uniform in experimental certainty |
 | Biosecurity-aware: 17 safety-flagged records stay strictly annotation-only across `data/elements.json`, the website, exports, and sequence tools | A wetlab protocol manual or DNA synthesis order tool |
 
 ## Use the data in Python
