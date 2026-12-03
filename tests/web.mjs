@@ -9,6 +9,7 @@ const root = meta.base.replace(/\/$/, '') + '/';
 const sharedHelper = readFileSync(new URL('catalog-search.js', site), 'utf8');
 
 function page(path, scriptMarker, deps = {}) {
+  const { search = '?q=fixture', ...envDeps } = deps;
   const html = readFileSync(new URL(path, site), 'utf8');
   const htmlTag = html.match(/<html\b[^>]*>/)[0];
   const declaredRoot = htmlTag.match(/\bdata-site-root="([^"]*)"/)?.[1];
@@ -17,11 +18,11 @@ function page(path, scriptMarker, deps = {}) {
     .map(match => match[1]).find(source => source.includes(scriptMarker));
   assert.ok(script, 'shipped page script exists');
   const nodes = new Map([...html.matchAll(/\sid="([^"]+)"/g)].map(match => [match[1], {
-    handlers: new Map(), value: '', textContent: '', checked: false, style: {},
+    handlers: new Map(), value: '', textContent: '', checked: false, hidden: false, style: {},
     addEventListener(event, fn) { this.handlers.set(event, fn); },
   }]));
   const rows = { innerHTML: '' };
-  const location = new URL('https://example.invalid' + root + 'search/?q=fixture');
+  const location = new URL('https://example.invalid' + root + 'search/' + search);
   const win = { location };
   const ctx = vm.createContext({
     URL, URLSearchParams,
@@ -34,7 +35,7 @@ function page(path, scriptMarker, deps = {}) {
         ? rows : { textContent: 'GENESIS citation' },
       querySelectorAll: () => [],
     },
-    ...deps,
+    ...envDeps,
   });
   vm.runInContext(sharedHelper, ctx);
   vm.runInContext(script, ctx);
@@ -224,4 +225,214 @@ test('data/context.jsonld maps all public record fields to Schema.org, SKOS, and
     apiManifest.endpoints.some((entry) => entry.path === `${root}data/context.jsonld`),
     'api.json should publish data/context.jsonld endpoint'
   );
+});
+
+test('advanced search filters by record_kind, epistemic_status, and verification with URL sync and empty state', async () => {
+  const fixtures = [
+    {
+      id: 'GENELEM:0001', name: 'TATA box', category: 'C', confidence: 'L1',
+      record_kind: 'sequence_motif', epistemic_status: 'established',
+      definition: 'Core promoter motif.', motif: 'TATAWAAR',
+      dated_citation_present: true, needs_verification: true,
+      verification: {
+        claim_assessment: 'ai_assisted', citation_metadata: 'verified',
+        xref_mapping: 'verified', expert_review: 'none',
+      },
+      xrefs: [{ db: 'JASPAR', id: 'MA0108.3', label: 'TBP', relation: 'related' }],
+    },
+    {
+      id: 'GENELEM:0385', name: 'G-quadruplex', category: 'O', confidence: 'L5',
+      record_kind: 'sequence_motif', epistemic_status: 'disputed',
+      definition: 'Secondary structure with disputed in-vivo necessity.', motif: '',
+      dated_citation_present: true, needs_verification: true,
+      verification: {
+        claim_assessment: 'ai_assisted', citation_metadata: 'verified',
+        xref_mapping: 'not_applicable', expert_review: 'none',
+      },
+      xrefs: [],
+    },
+    {
+      id: 'GENELEM:0064', name: 'Alu element', category: 'J', confidence: 'L2',
+      record_kind: 'mobile_or_repetitive_element', epistemic_status: 'established',
+      definition: 'Primate SINE retrotransposon.', motif: '',
+      dated_citation_present: true, needs_verification: true,
+      verification: {
+        claim_assessment: 'ai_assisted', citation_metadata: 'verified',
+        xref_mapping: 'verified', expert_review: 'none',
+      },
+      xrefs: [{ db: 'Dfam', id: 'DF000000002', label: 'AluY', relation: 'narrow' }],
+    },
+    {
+      id: 'GENELEM:0400', name: 'Legacy unreviewed locus', category: 'U', confidence: 'L6',
+      record_kind: 'unclassified', epistemic_status: 'unreviewed',
+      definition: 'Pending annotation.', motif: '',
+      dated_citation_present: false, needs_verification: true,
+      verification: {
+        claim_assessment: 'unassessed', citation_metadata: 'unchecked',
+        xref_mapping: 'unchecked', expert_review: 'none',
+      },
+      xrefs: [],
+    },
+  ];
+  const { nodes, rows, location } = page('search/index.html', "getElementById('s-q')", {
+    search: '',
+    fetch: async () => ({ ok: true, json: async () => fixtures }),
+  });
+  await new Promise(setImmediate);
+
+  // Filter by record_kind
+  nodes.get('s-kind').value = 'mobile_or_repetitive_element';
+  nodes.get('s-kind').handlers.get('change')();
+  assert.equal(location.searchParams.get('kind'), 'mobile_or_repetitive_element');
+  assert.match(rows.innerHTML, /GENELEM:0064/);
+  assert.doesNotMatch(rows.innerHTML, /GENELEM:0001/);
+  assert.equal(nodes.get('s-empty').hidden, true);
+
+  // Combine with epistemic_status -> empty state shown cleanly
+  nodes.get('s-epistemic').value = 'disputed';
+  nodes.get('s-epistemic').handlers.get('change')();
+  assert.equal(location.searchParams.get('epistemic'), 'disputed');
+  assert.equal(rows.innerHTML, '');
+  assert.equal(nodes.get('s-empty').hidden, false);
+  assert.equal(nodes.get('s-empty').style.display, '');
+  assert.match(nodes.get('s-empty-msg').textContent, /No records match the current filters/);
+
+  // Switch record_kind to sequence_motif -> matches GENELEM:0385 only
+  nodes.get('s-kind').value = 'sequence_motif';
+  nodes.get('s-kind').handlers.get('change')();
+  assert.match(rows.innerHTML, /GENELEM:0385/);
+  assert.doesNotMatch(rows.innerHTML, /GENELEM:0001/);
+  assert.equal(nodes.get('s-empty').hidden, true);
+
+  // Reset all filters via button -> restores full list and clears URL params
+  nodes.get('s-reset').handlers.get('click')();
+  assert.equal(nodes.get('s-kind').value, '');
+  assert.equal(nodes.get('s-epistemic').value, '');
+  assert.equal(nodes.get('s-verif').value, '');
+  assert.equal(location.searchParams.toString(), '');
+  assert.match(rows.innerHTML, /GENELEM:0001/);
+  assert.match(rows.innerHTML, /GENELEM:0400/);
+
+  // Filter by verification statuses
+  nodes.get('s-verif').value = 'xref_verified';
+  nodes.get('s-verif').handlers.get('change')();
+  assert.equal(location.searchParams.get('verif'), 'xref_verified');
+  assert.match(rows.innerHTML, /GENELEM:0001/);
+  assert.match(rows.innerHTML, /GENELEM:0064/);
+  assert.doesNotMatch(rows.innerHTML, /GENELEM:0385/);
+  assert.doesNotMatch(rows.innerHTML, /GENELEM:0400/);
+
+  nodes.get('s-verif').value = 'unassessed';
+  nodes.get('s-verif').handlers.get('change')();
+  assert.match(rows.innerHTML, /GENELEM:0400/);
+  assert.doesNotMatch(rows.innerHTML, /GENELEM:0001/);
+
+  nodes.get('s-verif').value = 'expert_reviewed';
+  nodes.get('s-verif').handlers.get('change')();
+  assert.equal(location.searchParams.get('verif'), 'expert_reviewed');
+  assert.equal(rows.innerHTML, '');
+  assert.equal(nodes.get('s-empty').hidden, false);
+  assert.match(nodes.get('s-empty-msg').textContent, /independent expert review/);
+});
+
+test('advanced search hydrates record_kind, epistemic_status, and verification facets from URL parameters', async () => {
+  const fixtures = [
+    {
+      id: 'GENELEM:0001', name: 'TATA box', category: 'C', confidence: 'L1',
+      record_kind: 'sequence_motif', epistemic_status: 'established',
+      definition: 'Core promoter motif.', dated_citation_present: true,
+      verification: { claim_assessment: 'ai_assisted', citation_metadata: 'verified', xref_mapping: 'verified', expert_review: 'none' },
+      xrefs: [],
+    },
+    {
+      id: 'GENELEM:0385', name: 'G-quadruplex', category: 'O', confidence: 'L5',
+      record_kind: 'sequence_motif', epistemic_status: 'disputed',
+      definition: 'Disputed structure.', dated_citation_present: true,
+      verification: { claim_assessment: 'ai_assisted', citation_metadata: 'verified', xref_mapping: 'not_applicable', expert_review: 'none' },
+      xrefs: [],
+    },
+  ];
+  const { nodes, rows, location } = page('search/index.html', "getElementById('s-q')", {
+    search: '?kind=sequence_motif&epistemic=established&verif=citation_verified',
+    fetch: async () => ({ ok: true, json: async () => fixtures }),
+  });
+  await new Promise(setImmediate);
+
+  assert.equal(nodes.get('s-kind').value, 'sequence_motif');
+  assert.equal(nodes.get('s-epistemic').value, 'established');
+  assert.equal(nodes.get('s-verif').value, 'citation_verified');
+  assert.match(rows.innerHTML, /GENELEM:0001/);
+  assert.doesNotMatch(rows.innerHTML, /GENELEM:0385/);
+  assert.equal(location.searchParams.get('kind'), 'sequence_motif');
+  assert.equal(location.searchParams.get('epistemic'), 'established');
+  assert.equal(location.searchParams.get('verif'), 'citation_verified');
+});
+
+test('search indexes xrefs (JASPAR and Dfam IDs, CURIEs, labels), record_kind, and epistemic_status with relevance ranking', async () => {
+  const liveRegistry = JSON.parse(readFileSync(new URL('data/registry.json', site), 'utf8'));
+  const { nodes, rows } = page('search/index.html', "getElementById('s-q')", {
+    search: '',
+    fetch: async () => ({ ok: true, json: async () => liveRegistry }),
+  });
+  await new Promise(setImmediate);
+
+  // Live JASPAR accession and CURIE lookup
+  for (const query of ['MA0108.3', 'JASPAR:MA0108.3']) {
+    nodes.get('s-q').value = query;
+    nodes.get('s-q').handlers.get('input')();
+    assert.match(rows.innerHTML, /GENELEM:0001/, `expected TATA box for query ${query}`);
+    assert.ok(rows.innerHTML.indexOf('GENELEM:0001') < 300, `GENELEM:0001 should rank first for ${query}`);
+  }
+
+  // Live Dfam accession, CURIE, and label lookup
+  for (const query of ['DF000000002', 'Dfam:DF000000002', 'AluY']) {
+    nodes.get('s-q').value = query;
+    nodes.get('s-q').handlers.get('input')();
+    assert.match(rows.innerHTML, /GENELEM:0064/, `expected Alu element for query ${query}`);
+    assert.ok(rows.innerHTML.indexOf('GENELEM:0064') < 300, `GENELEM:0064 should rank first for ${query}`);
+  }
+
+  // Relevance ranking: exact xref, record_kind, and epistemic_status outrank plain definition mentions
+  const rankFixtures = [
+    {
+      id: 'GENELEM:0901', name: 'Mention only', category: 'C', confidence: 'L2',
+      record_kind: 'unclassified', epistemic_status: 'unreviewed',
+      definition: 'Discusses JASPAR:MA0108.3, sequence_motif (sequence motif) classification, and disputed claims.',
+      xrefs: [],
+    },
+    {
+      id: 'GENELEM:0902', name: 'Structured match', category: 'C', confidence: 'L2',
+      record_kind: 'sequence_motif', epistemic_status: 'disputed',
+      definition: 'Curated element with structured fields.',
+      xrefs: [{ db: 'JASPAR', id: 'MA0108.3', label: 'TBP', relation: 'related' }],
+    },
+  ];
+  const ranked = page('search/index.html', "getElementById('s-q')", {
+    search: '',
+    fetch: async () => ({ ok: true, json: async () => rankFixtures }),
+  });
+  await new Promise(setImmediate);
+  ranked.nodes.get('s-sort').value = 'relevance';
+
+  for (const qText of ['MA0108.3', 'JASPAR:MA0108.3', 'sequence_motif', 'sequence motif', 'disputed']) {
+    ranked.nodes.get('s-q').value = qText;
+    ranked.nodes.get('s-q').handlers.get('input')();
+    const posStructured = ranked.rows.innerHTML.indexOf('GENELEM:0902');
+    const posMention = ranked.rows.innerHTML.indexOf('GENELEM:0901');
+    assert.ok(posStructured >= 0 && posMention >= 0, `both records should match "${qText}"`);
+    assert.ok(
+      posStructured < posMention,
+      `structured match should outrank definition mention for "${qText}"`
+    );
+  }
+
+  // Home page quick search also finds records by Dfam xref ID through shared catalog-search.js
+  const home = page('index.html', "getElementById('f-q')", {
+    search: '',
+    fetch: async () => ({ ok: true, json: async () => liveRegistry }),
+  });
+  await new Promise(setImmediate);
+  home.nodes.get('f-q').value = 'DF000000002';
+  home.nodes.get('f-q').handlers.get('input')();
+  assert.match(home.rows.innerHTML, /GENELEM:0064/);
 });

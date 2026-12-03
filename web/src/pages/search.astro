@@ -5,32 +5,61 @@ import { sitePath } from '../site';
  * Uses shared catalog-search.js for client-side filtering against /data/registry.json.
  */
 import WikiLayout from '../layouts/WikiLayout.astro';
+import { EPISTEMIC_LABELS, RECORD_KIND_LABELS } from '../components/citations';
 import taxonomy from '../data/taxonomy.json';
 import meta from '../data/meta.json';
 import data from '../data/registry.json';
 
 const q = (Astro.url.searchParams.get('q') ?? '').trim();
 const cat = Astro.url.searchParams.get('cat') ?? '';
+const kind = Astro.url.searchParams.get('kind') ?? '';
 const conf = Astro.url.searchParams.get('conf') ?? '';
+const epistemic = Astro.url.searchParams.get('epistemic') ?? '';
+const verif = Astro.url.searchParams.get('verif') ?? '';
 const ev = Astro.url.searchParams.get('ev') ?? '';
 const nat = Astro.url.searchParams.get('nat') ?? '';
 const safety = Astro.url.searchParams.get('safety') ?? '';
 const onlyNV = Astro.url.searchParams.get('nv') === '1';
 const sort = Astro.url.searchParams.get('sort') ?? 'relevance';
 
+function matchesVerif(e: any, val: string): boolean {
+  if (!val) return true;
+  const v = e.verification ?? {};
+  const claim = v.claim_assessment || 'unassessed';
+  if (val === 'ai_assisted' || val === 'curator_reviewed' || val === 'unassessed') return claim === val;
+  if (val === 'citation_verified') return v.citation_metadata === 'verified';
+  if (val === 'dated_citation') return Boolean(e.dated_citation_present);
+  if (val === 'xref_verified') return v.xref_mapping === 'verified';
+  if (val === 'expert_reviewed') return v.expert_review === 'reviewed';
+  return false;
+}
+
 function elMatches(e: any): boolean {
   if (cat && e.category !== cat) return false;
+  if (kind && (e.record_kind || 'unclassified') !== kind) return false;
   if (conf && e.confidence !== conf) return false;
+  if (epistemic && (e.epistemic_status || 'unreviewed') !== epistemic) return false;
+  if (verif && !matchesVerif(e, verif)) return false;
   if (nat && (e.natural_vs_synthetic ?? '') !== nat) return false;
   if (safety === 'flagged' && !(e.safety_flags?.length > 0)) return false;
   if (safety === 'clean' && (e.safety_flags?.length > 0)) return false;
   if (onlyNV && !e.needs_verification) return false;
   if (ev && !(e.experimental_evidence ?? []).some((t: string) => t.toLowerCase().includes(ev.toLowerCase()))) return false;
   if (q) {
+    const recordKind = String(e.record_kind ?? '');
+    const xrefText = (e.xrefs ?? []).map((x: any) => {
+      const xdb = String(x.db ?? '').trim();
+      const xid = String(x.id ?? '').trim();
+      const xlabel = String(x.label ?? '').trim();
+      const curie = xdb && xid && !xid.toLowerCase().startsWith(xdb.toLowerCase() + ':') ? `${xdb}:${xid}` : xid;
+      return `${xdb} ${xid} ${curie} ${xlabel} ${xlabel.replace(/_/g, ' ')}`;
+    }).join(' ');
+    const dbVals = e.databases && typeof e.databases === 'object' ? Object.values(e.databases).join(' ') : '';
     const hay = [
-      e.id, e.name, (e.synonyms ?? []).join(' '), (e.abbreviations ?? []).join(' '), e.subcategory, e.definition,
-      e.mechanism ?? '', e.motif ?? '', e.biological_role ?? '', e.references ?? '',
-      (e.ontology_terms ?? []).join(' '), (e.molecular_interactions ?? []).join(' '),
+      e.id, e.name, recordKind, recordKind.replace(/_/g, ' '), e.epistemic_status ?? '',
+      (e.synonyms ?? []).join(' '), (e.abbreviations ?? []).join(' '), e.subcategory, e.definition,
+      e.mechanism ?? '', e.motif ?? '', e.biological_role ?? '', e.references ?? '', dbVals,
+      (e.ontology_terms ?? []).join(' '), xrefText, (e.molecular_interactions ?? []).join(' '),
       (e.experimental_evidence ?? []).join(' '),
     ].join(' ').toLowerCase();
     for (const tok of q.toLowerCase().split(/\s+/).filter(Boolean)) {
@@ -45,6 +74,25 @@ if (sort === 'name') els = [...els].sort((a, b) => a.name.localeCompare(b.name))
 const elsShown = els.slice(0, 100);
 const m: any = meta;
 const cats: string[] = Object.keys(taxonomy).sort();
+const kindOrder = [
+  'sequence_motif',
+  'regulatory_element',
+  'functional_region',
+  'coding_or_rna_unit',
+  'mobile_or_repetitive_element',
+  'genomic_context',
+  'unclassified',
+];
+const epistemicOrder = ['established', 'candidate', 'disputed', 'unreviewed'];
+const verifOptions: Array<[string, string]> = [
+  ['ai_assisted', 'AI-assisted curation'],
+  ['curator_reviewed', 'Curator reviewed'],
+  ['unassessed', 'Not yet assessed'],
+  ['citation_verified', 'Citation metadata verified'],
+  ['dated_citation', 'Dated literature check'],
+  ['xref_verified', 'External mappings verified'],
+  ['expert_reviewed', 'Expert reviewed'],
+];
 const evTags: string[] = (m.topEvidence ?? []).map((x: any) => x.tag);
 ---
 <WikiLayout
@@ -55,7 +103,7 @@ const evTags: string[] = (m.topEvidence ?? []).map((x: any) => x.tag);
 <h1>Search GENESIS</h1>
 
 <form id="s-form" method="get" action={sitePath('search')} role="search">
-  <input id="s-q" class="search-big" type="search" name="q" aria-label="Search records" placeholder="e.g. TATA box, lacO, terminator, PMID:6277502, SO:0000174" value={q} />
+  <input id="s-q" class="search-big" type="search" name="q" aria-label="Search records" placeholder="e.g. TATA box, MA0108.3, DF000000002, SO:0000174, PMID:6277502" value={q} />
   <div class="facet-grid">
     <label>Category
       <select id="s-cat" name="cat">
@@ -63,10 +111,28 @@ const evTags: string[] = (m.topEvidence ?? []).map((x: any) => x.tag);
         {cats.map((c) => <option value={c} selected={cat === c}>{c}: {((taxonomy as any)[c]?.name ?? '').replace(/_/g, ' ')}</option>)}
       </select>
     </label>
+    <label>Record kind
+      <select id="s-kind" name="kind">
+        <option value="">Any</option>
+        {kindOrder.map((k) => <option value={k} selected={kind === k}>{RECORD_KIND_LABELS[k] ?? k}</option>)}
+      </select>
+    </label>
     <label>Confidence
       <select id="s-conf" name="conf">
         <option value="">Any</option>
         {['L1','L2','L3','L4','L5','L6'].map((l) => <option value={l} selected={conf === l}>{l}</option>)}
+      </select>
+    </label>
+    <label>Epistemic status
+      <select id="s-epistemic" name="epistemic">
+        <option value="">Any</option>
+        {epistemicOrder.map((s) => <option value={s} selected={epistemic === s}>{EPISTEMIC_LABELS[s] ?? s}</option>)}
+      </select>
+    </label>
+    <label>Verification
+      <select id="s-verif" name="verif">
+        <option value="">Any</option>
+        {verifOptions.map(([val, label]) => <option value={val} selected={verif === val}>{label}</option>)}
       </select>
     </label>
     <label>Evidence contains
@@ -96,7 +162,10 @@ const evTags: string[] = (m.topEvidence ?? []).map((x: any) => x.tag);
       </select>
     </label>
     <label class="inline"><input id="s-nv" type="checkbox" name="nv" value="1" checked={onlyNV} /> needs-verification only</label>
-    <span><button type="submit">Search</button></span>
+    <span class="facet-actions">
+      <button type="submit">Search</button>
+      <button id="s-clear" type="button" class="secondary">Reset</button>
+    </span>
   </div>
 </form>
 <p class="muted" id="s-count" role="status">
@@ -106,6 +175,10 @@ const evTags: string[] = (m.topEvidence ?? []).map((x: any) => x.tag);
 
 <div id="s-els-wrap">
   <h2>Elements</h2>
+  <div id="s-empty" class="callout" role="status" hidden={els.length > 0}>
+    <p id="s-empty-msg" style="margin:0 0 0.5rem">No records match the current filters. Try broadening your query or clearing one or more filters.</p>
+    <button id="s-reset" type="button" class="secondary">Clear all filters</button>
+  </div>
   <div class="table-wrap">
   <table class="wikitable" id="s-els">
     <thead><tr><th>ID</th><th>Name</th><th>Cat</th><th>Tier</th><th>Annotation</th><th>Motif</th><th>Set</th></tr></thead>
@@ -137,7 +210,8 @@ const evTags: string[] = (m.topEvidence ?? []).map((x: any) => x.tag);
 
 <div class="callout">
   <b>Search syntax.</b> Space-separated terms combine with AND, matched as substrings across
-  identifiers, names, synonyms, definitions, mechanisms, motifs, ontology terms, and citations.
+  identifiers, names, synonyms, record kinds, epistemic status, definitions, mechanisms, motifs,
+  external cross-references (such as Sequence Ontology (SO), JASPAR, and Dfam identifiers), and citations.
 </div>
 
 <script is:inline src={sitePath(`catalog-search.js?v=${m.version ?? '0'}`)}></script>
@@ -148,18 +222,29 @@ const evTags: string[] = (m.topEvidence ?? []).map((x: any) => x.tag);
   var elsTbody = document.querySelector('#s-els tbody');
   if (!elsTbody) return;
   var q = document.getElementById('s-q'), cat = document.getElementById('s-cat'),
-      conf = document.getElementById('s-conf'), ev = document.getElementById('s-ev'),
-      nat = document.getElementById('s-nat'), safety = document.getElementById('s-safety'),
-      sort = document.getElementById('s-sort'), nv = document.getElementById('s-nv');
+      kind = document.getElementById('s-kind'), conf = document.getElementById('s-conf'),
+      epistemic = document.getElementById('s-epistemic'), verif = document.getElementById('s-verif'),
+      ev = document.getElementById('s-ev'), nat = document.getElementById('s-nat'),
+      safety = document.getElementById('s-safety'), sort = document.getElementById('s-sort'),
+      nv = document.getElementById('s-nv');
   var count = document.getElementById('s-count');
+  var emptyBox = document.getElementById('s-empty');
+  var emptyMsg = document.getElementById('s-empty-msg');
+  var resetBtn = document.getElementById('s-reset');
+  var clearBtn = document.getElementById('s-clear');
   var index = null;
+
+  var selectMap = {
+    cat: cat, kind: kind, conf: conf, epistemic: epistemic, verif: verif,
+    ev: ev, nat: nat, safety: safety, sort: sort,
+  };
 
   try {
     var sp = new URLSearchParams(window.location.search);
     if (sp.get('q')) q.value = sp.get('q');
-    [{ id: 'cat' }, { id: 'conf' }, { id: 'ev' }, { id: 'nat' }, { id: 'safety' }, { id: 'sort' }].forEach(function (o) {
-      var v = sp.get(o.id);
-      if (v) ({ cat: cat, conf: conf, ev: ev, nat: nat, safety: safety, sort: sort })[o.id].value = v;
+    Object.keys(selectMap).forEach(function (key) {
+      var v = sp.get(key);
+      if (v && selectMap[key]) selectMap[key].value = v;
     });
     if (sp.get('nv') === '1') nv.checked = true;
   } catch (err) { /* non-fatal */ }
@@ -174,7 +259,10 @@ const evTags: string[] = (m.topEvidence ?? []).map((x: any) => x.tag);
     var toks = q.value.toLowerCase().split(/\s+/).filter(Boolean);
     var out = index.filter(function (e) {
       if (cat.value && e.category !== cat.value) return false;
+      if (kind && kind.value && (e.record_kind || 'unclassified') !== kind.value) return false;
       if (conf.value && e.confidence !== conf.value) return false;
+      if (epistemic && epistemic.value && (e.epistemic_status || 'unreviewed') !== epistemic.value) return false;
+      if (verif && verif.value && !S.matchesVerification(e, verif.value)) return false;
       if (nat.value && (e.natural_vs_synthetic || '') !== nat.value) return false;
       if (safety.value === 'flagged' && !(e.safety_flags || []).length) return false;
       if (safety.value === 'clean' && (e.safety_flags || []).length) return false;
@@ -192,19 +280,53 @@ const evTags: string[] = (m.topEvidence ?? []).map((x: any) => x.tag);
     elsTbody.innerHTML = out.slice(0, cap).map(function (e) {
       return S.renderRow(base, e, srPins.indexOf(e.id) >= 0);
     }).join('');
+    if (emptyBox) {
+      emptyBox.hidden = out.length > 0;
+      emptyBox.style.display = out.length > 0 ? 'none' : '';
+      if (emptyMsg && out.length === 0) {
+        if (verif && verif.value === 'expert_reviewed') {
+          emptyMsg.textContent = 'No records currently have independent expert review recorded. Clear or change the verification filter to browse AI-assisted or unassessed records.';
+        } else if (verif && verif.value === 'curator_reviewed') {
+          emptyMsg.textContent = 'No records currently have human curator review recorded. Clear or change the verification filter to browse AI-assisted or unassessed records.';
+        } else {
+          emptyMsg.textContent = 'No records match the current filters. Try broadening your query, clearing one or more facets (record kind, epistemic status, or verification), or searching by identifier (for example GENELEM:0001, SO:0000174, MA0108.3, or DF000000002).';
+        }
+      }
+    }
     var notice = document.getElementById('s-limit');
     if (notice) notice.textContent = out.length > cap
       ? 'First ' + cap + ' shown. Refine the filters to narrow results.' : '';
     count.textContent = out.length + ' element' + (out.length === 1 ? '' : 's') + (q.value ? ' for "' + q.value + '"' : '');
     try {
       var u = new URL(window.location.href);
-      var facets = { q: q.value, cat: cat.value, conf: conf.value, ev: ev.value, nat: nat.value,
-        safety: safety.value, sort: sort.value, nv: nv.checked ? '1' : '' };
+      var facets = {
+        q: q.value.trim(),
+        cat: cat.value,
+        kind: kind ? kind.value : '',
+        conf: conf.value,
+        epistemic: epistemic ? epistemic.value : '',
+        verif: verif ? verif.value : '',
+        ev: ev.value,
+        nat: nat.value,
+        safety: safety.value,
+        sort: (sort.value && sort.value !== 'relevance') ? sort.value : '',
+        nv: nv.checked ? '1' : '',
+      };
       Object.entries(facets).forEach(function (pair) {
         if (pair[1]) u.searchParams.set(pair[0], pair[1]); else u.searchParams.delete(pair[0]);
       });
       history.replaceState(null, '', u.toString());
     } catch (err) {}
+  }
+
+  function resetFilters() {
+    q.value = '';
+    [cat, kind, conf, epistemic, verif, ev, nat, safety].forEach(function (el) {
+      if (el) el.value = '';
+    });
+    sort.value = 'relevance';
+    nv.checked = false;
+    apply();
   }
 
   var srRowsHooked = false;
@@ -280,7 +402,11 @@ const evTags: string[] = (m.topEvidence ?? []).map((x: any) => x.tag);
   S.loadIndex(base).then(function (data) {
     index = data;
     q.addEventListener('input', apply);
-    [cat, conf, ev, nat, safety, sort, nv].forEach(function (el) { el.addEventListener('change', apply); });
+    [cat, kind, conf, epistemic, verif, ev, nat, safety, sort, nv].forEach(function (el) {
+      if (el) el.addEventListener('change', apply);
+    });
+    if (resetBtn) resetBtn.addEventListener('click', resetFilters);
+    if (clearBtn) clearBtn.addEventListener('click', resetFilters);
     apply();
     srPinRows();
     srStrip();

@@ -140,6 +140,7 @@ button.secondary { background: #fffdf8; color: var(--accent); }
 .facet-grid select, .facet-grid input:not([type="checkbox"]) { padding: 0.35rem 0.5rem; border: 1px solid var(--line); border-radius: 6px; font-size: 0.92rem; width: 100%; min-width: 0; }
 .facet-grid label.inline { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.92rem; color: var(--ink); cursor: pointer; padding: 0.38rem 0; }
 .facet-grid label.inline input[type="checkbox"] { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--accent); flex: 0 0 auto; }
+.facet-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
 @media (max-width: 860px) { .facet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .cite-box { display: flex; flex-direction: column; gap: 0.55rem; border: 1px dashed var(--line); border-radius: 8px; background: var(--panel); padding: 0.75rem 0.95rem; font-size: 0.88rem; margin: 0.9rem 0; }
 .cite-box-head { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
