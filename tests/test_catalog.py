@@ -20,6 +20,7 @@ from check_commits import subject_errors
 from check_links import check_target
 from export import export_csv, export_sqlite
 from release_notes import build_release_notes
+from schema_checks import schema_errors
 
 
 def schema(name):
@@ -466,6 +467,206 @@ class CatalogTests(unittest.TestCase):
         self.assertIn("SHA256SUMS.txt", notes)
         with self.assertRaises(ValueError):
             build_release_notes("v0.0.0")
+
+
+class SchemaChecksTests(unittest.TestCase):
+    def test_type_constraints_and_union_types(self):
+        for kind, valid, invalid in [
+            ("object", {}, []),
+            ("array", [], {}),
+            ("string", "ok", 1),
+            ("boolean", True, 1),
+            ("number", 3, True),
+            ("number", 3.5, "3.5"),
+            ("integer", 3, False),
+            ("integer", 0, 3.0),
+            ("null", None, False),
+            (["string", "null"], "ok", 5),
+            (["string", "null"], None, True),
+        ]:
+            spec = {"type": kind}
+            with self.subTest(kind=kind, valid=valid):
+                self.assertEqual(list(schema_errors(valid, spec, "field")), [])
+            with self.subTest(kind=kind, invalid=invalid):
+                errs = list(schema_errors(invalid, spec, "field"))
+                self.assertTrue(errs and "expected" in errs[0], errs)
+
+        # Wrong type returns early instead of raising on string-only keywords.
+        errs = list(schema_errors(123, {"type": "string", "minLength": 2, "pattern": "^a"}, "field"))
+        self.assertEqual(errs, ["field: expected string"])
+
+    def test_const_constraint_and_json_equality(self):
+        for expected, valid_vals, invalid_vals in [
+            ("1.0.0", ["1.0.0"], ["2.0.0", 1, None]),
+            (False, [False], [0, 0.0, True, None, ""]),
+            (0, [0, 0.0], [False, 1, "0"]),
+            (1, [1, 1.0], [True, 0]),
+            (True, [True], [1, 1.0, False]),
+            (None, [None], [False, "", 0]),
+            ("", [""], [" ", None, False]),
+            ({"a": 1, "b": [2, 3]}, [{"b": [2, 3], "a": 1}, {"a": 1.0, "b": [2.0, 3]}], [{"a": True, "b": [2, 3]}, {"a": 1}]),
+        ]:
+            spec = {"const": expected}
+            for val in valid_vals:
+                with self.subTest(const=expected, valid=val):
+                    self.assertEqual(list(schema_errors(val, spec, "v")), [])
+            for val in invalid_vals:
+                with self.subTest(const=expected, invalid=val):
+                    errs = list(schema_errors(val, spec, "v"))
+                    self.assertTrue(errs and "expected" in errs[0], errs)
+
+    def test_enum_constraint_respects_json_types(self):
+        self.assertEqual(list(schema_errors("L1", {"enum": ["L1", "L2"]}, "tier")), [])
+        self.assertEqual(list(schema_errors(1.0, {"enum": [1, 2]}, "num")), [])
+        self.assertEqual(list(schema_errors({"b": 2, "a": 1}, {"enum": [{"a": 1, "b": 2}, None]}, "obj")), [])
+        self.assertEqual(list(schema_errors("L9", {"enum": ["L1", "L2"]}, "tier")), ["tier: invalid value"])
+        self.assertEqual(list(schema_errors(True, {"enum": [1, 2]}, "num")), ["num: invalid value"])
+        self.assertEqual(list(schema_errors(1, {"enum": [True, False]}, "flag")), ["flag: invalid value"])
+
+    def test_min_length_and_pattern_constraints(self):
+        spec = {"type": "string", "minLength": 2, "pattern": "^[a-z\\u03b1-\\u03c9]+$"}
+        self.assertEqual(list(schema_errors("ab", spec, "s")), [])
+        self.assertEqual(list(schema_errors("abc", spec, "s")), [])
+        self.assertEqual(list(schema_errors("\u03b1\u03b2", spec, "s")), [])
+        self.assertEqual(list(schema_errors("", {"type": "string", "minLength": 0}, "s")), [])
+
+        short_errs = list(schema_errors("a", spec, "s"))
+        self.assertEqual(short_errs, ["s: length must be at least 2"])
+        empty_errs = list(schema_errors("", {"type": "string", "minLength": 1}, "s"))
+        self.assertEqual(empty_errs, ["s: length must be at least 1"])
+        unicode_short = list(schema_errors("\u03b1", spec, "s"))
+        self.assertEqual(unicode_short, ["s: length must be at least 2"])
+        bad_pat = list(schema_errors("AB", spec, "s"))
+        self.assertEqual(bad_pat, ["s: invalid format"])
+
+        # String-only keywords ignore non-strings when type is omitted.
+        self.assertEqual(list(schema_errors(42, {"minLength": 3, "pattern": "^a"}, "s")), [])
+
+    def test_min_items_and_unique_items_constraints(self):
+        # minItems works even when items subschema is omitted.
+        self.assertEqual(list(schema_errors([], {"type": "array", "minItems": 0}, "arr")), [])
+        self.assertEqual(list(schema_errors(["x"], {"type": "array", "minItems": 1}, "arr")), [])
+        self.assertEqual(
+            list(schema_errors([], {"type": "array", "minItems": 1}, "arr")),
+            ["arr: requires at least 1 item"],
+        )
+        self.assertEqual(
+            list(schema_errors(["x"], {"type": "array", "minItems": 2}, "arr")),
+            ["arr: requires at least 2 items"],
+        )
+
+        # uniqueItems distinguishes bool vs int and detects equal numbers and objects.
+        uniq = {"type": "array", "uniqueItems": True}
+        for valid in [
+            [],
+            ["a", "b"],
+            [1, True],
+            [0, False],
+            [{"a": 1}, {"a": True}],
+            [[1, 2], [2, 1]],
+        ]:
+            with self.subTest(unique_valid=valid):
+                self.assertEqual(list(schema_errors(valid, uniq, "arr")), [])
+
+        for invalid, expected_idx in [
+            (["a", "b", "a"], 2),
+            ([1, 1.0], 1),
+            ([None, None], 1),
+            ([{"a": 1, "b": 2}, {"b": 2, "a": 1}], 1),
+            ([[1, 2], [1, 2]], 1),
+        ]:
+            with self.subTest(unique_invalid=invalid):
+                errs = list(schema_errors(invalid, uniq, "arr"))
+                self.assertEqual(errs, [f"arr[{expected_idx}]: duplicate item"])
+
+        # uniqueItems=false and omitted allow duplicates.
+        self.assertEqual(list(schema_errors(["a", "a"], {"type": "array", "uniqueItems": False}, "arr")), [])
+        self.assertEqual(list(schema_errors(["a", "a"], {"type": "array"}, "arr")), [])
+
+    def test_required_items_and_nested_additional_properties(self):
+        # additionalProperties=false with omitted properties accepts {} and rejects any key.
+        self.assertEqual(list(schema_errors({}, {"type": "object", "additionalProperties": False}, "empty")), [])
+        self.assertEqual(
+            list(schema_errors({"a": 1}, {"type": "object", "additionalProperties": False}, "empty")),
+            ["empty: unexpected a"],
+        )
+
+        # Explicit additionalProperties=true allows unknown keys.
+        self.assertEqual(
+            list(schema_errors({"a": 1, "b": 2}, {"type": "object", "properties": {"a": {"type": "integer"}}, "additionalProperties": True}, "open")),
+            [],
+        )
+
+        # Nested additionalProperties as both boolean and subschema dict, combined with items/minItems/uniqueItems.
+        nested_spec = {
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["version", "entries", "tags"],
+            "properties": {
+                "version": {"type": "string", "const": "1.0.0"},
+                "tags": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": True,
+                    "items": {"type": "string", "minLength": 1},
+                },
+                "entries": {
+                    "type": "object",
+                    "properties": {"count": {"type": "integer"}},
+                    "additionalProperties": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "required": ["label"],
+                        "properties": {
+                            "label": {"type": "string", "minLength": 1},
+                        },
+                    },
+                },
+            },
+        }
+        valid_doc = {
+            "version": "1.0.0",
+            "tags": ["core"],
+            "entries": {"count": 1, "k1": {"label": "ok"}},
+        }
+        self.assertEqual(list(schema_errors(valid_doc, nested_spec, "doc")), [])
+
+        bad_doc = {
+            "version": "2.0.0",
+            "tags": ["", ""],
+            "entries": {"count": 1, "k1": {"label": "", "extra": True}, "k2": {}},
+        }
+        errs = list(schema_errors(bad_doc, nested_spec, "doc"))
+        self.assertIn("doc.version: expected '1.0.0'", errs)
+        self.assertIn("doc.tags[1]: duplicate item", errs)
+        self.assertIn("doc.tags[0]: length must be at least 1", errs)
+        self.assertIn("doc.entries.k1.label: length must be at least 1", errs)
+        self.assertIn("doc.entries.k1: unexpected extra", errs)
+        self.assertIn("doc.entries.k2: missing label", errs)
+
+        # Real element.schema.json rejects unexpected keys inside nested verification and array items.
+        spec = schema("element.schema.json")
+        bad_nested_record = {
+            **record(),
+            "sources": [{
+                "id": "PMID:6267067",
+                "kind": "review",
+                "citation": "Breathnach R, Chambon P. Annu Rev Biochem 1981",
+                "role": "supports_definition",
+                "rogue_source_key": "nope",
+            }],
+            "verification": {
+                "citation_metadata": "unchecked",
+                "claim_assessment": "unassessed",
+                "source_access": "none",
+                "xref_mapping": "unchecked",
+                "expert_review": "none",
+                "rogue_verif_key": "nope",
+            },
+        }
+        rec_errs = list(schema_errors(bad_nested_record, spec, "GENELEM:0001"))
+        self.assertIn("GENELEM:0001.sources[0]: unexpected rogue_source_key", rec_errs)
+        self.assertIn("GENELEM:0001.verification: unexpected rogue_verif_key", rec_errs)
 
 
 if __name__ == "__main__":
