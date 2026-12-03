@@ -33,7 +33,7 @@ from catalog import (  # noqa: E402
 )
 
 SERVER_NAME = "genesis-mcp"
-SUPPORTED_PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
+SUPPORTED_PROTOCOL_VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 DEFAULT_PROTOCOL_VERSION = "2025-03-26"
 CONTEXT_JSONLD_URL = "https://bioassembly.github.io/genesis/data/context.jsonld"
 
@@ -55,7 +55,7 @@ VALID_RECORD_KINDS = (
     "unclassified",
 )
 VALID_EPISTEMIC_STATUSES = ("established", "candidate", "disputed", "unreviewed")
-VALID_ORIGINS = ("natural", "synthetic", "both")
+VALID_ORIGINS = ("natural", "synthetic", "natural_and_synthetic")
 VALID_TIERS = ("P0", "P1", "P2", "P3")
 
 ELEMENT_ID_RE = re.compile(r"^GENELEM:[0-9]{4}$")

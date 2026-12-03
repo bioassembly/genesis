@@ -15,6 +15,7 @@ import copy
 import datetime
 import http.client
 import json
+import os
 import re
 import socket
 import ssl
@@ -35,6 +36,7 @@ from catalog import (  # noqa: E402
     DISALLOWED_EXPERT_PATTERNS,
     FLAGGED_ALLOWED_SOURCE_FIELDS,
     FLAGGED_CONTENT_PATTERNS,
+    LEGACY_BIB_RE,
     LITERATURE_SOURCE_KINDS,
     ROOT,
     SAFETY_FLAGS,
@@ -46,6 +48,7 @@ from catalog import (  # noqa: E402
     normalize_xrefs,
     parse_taxonomy,
     public_projection,
+    record_dated_citation_present,
     release_version,
     verification_errors,
 )
@@ -425,6 +428,28 @@ def _check_safety_boundary(
     return is_flagged, preview
 
 
+def _l1_inflation_flags(candidate: dict) -> tuple[bool, bool, bool]:
+    """Return (missing_dated, single_source, metadata_only) L1 consensus inflation flags."""
+    if candidate.get("confidence") != "L1" or candidate.get("safety_flags"):
+        return False, False, False
+    dated = record_dated_citation_present(candidate)
+    missing_dated = not dated
+    if "sources" in candidate:
+        lit_count = len(
+            {
+                (src["id"].strip(), src["citation"].strip())
+                for src in normalize_sources(candidate.get("sources"))
+                if src["kind"] in {"primary_research", "review"}
+            }
+        )
+    else:
+        lit_count = len(set(LEGACY_BIB_RE.findall(str(candidate.get("references") or ""))))
+    single_source = dated and lit_count < 2
+    verif = candidate.get("verification") if isinstance(candidate.get("verification"), dict) else None
+    metadata_only = bool(verif and verif.get("source_access") == "metadata_only")
+    return missing_dated, single_source, metadata_only
+
+
 def _check_anti_fabrication(
     proposal: dict,
     candidate: dict,
@@ -455,10 +480,25 @@ def _check_anti_fabrication(
                     "claim_assessment='curator_reviewed'; use 'ai_assisted' or 'unassessed'"
                 )
         if candidate.get("needs_verification") is False:
-            errors.append(
-                "anti-fabrication: agent_assisted proposal cannot set needs_verification=false; "
-                "independent human review is required"
+            # Read-only catalog self-audit of an unchanged unmigrated legacy record warns
+            # rather than failing anti-fabrication, while any agent edit stays blocked.
+            is_unchanged_legacy_audit = (
+                target is not None
+                and "verification" not in target
+                and target.get("needs_verification") is False
+                and candidate == target
+                and proposal.get("proposal_id") == f"catalog-audit:{target.get('id')}"
             )
+            if is_unchanged_legacy_audit:
+                warnings.append(
+                    "unmigrated legacy record retains needs_verification=false without a "
+                    "structured verification block; independent human review is still required"
+                )
+            else:
+                errors.append(
+                    "anti-fabrication: agent_assisted proposal cannot set needs_verification=false; "
+                    "independent human review is required"
+                )
         if (
             target is not None
             and target.get("confidence") in {"L2", "L3", "L4", "L5", "L6"}
@@ -493,17 +533,17 @@ def _check_anti_fabrication(
                 "inspect abstracts or full text before finalizing experimental tier"
             )
 
-    if candidate.get("confidence") == "L1" and "sources" in candidate:
-        lit_sources = {
-            (src["id"].strip(), src["citation"].strip())
-            for src in normalize_sources(candidate.get("sources"))
-            if src["kind"] in {"primary_research", "review"}
-        }
-        if len(lit_sources) < 2:
-            warnings.append(
-                "L1 requires independent multi-system experimental support; "
-                "fewer than 2 distinct literature sources provided"
-            )
+    l1_missing_dated, l1_single_source, _ = _l1_inflation_flags(candidate)
+    if l1_missing_dated:
+        warnings.append(
+            "L1 consensus claim lacks a verified dated literature citation; "
+            "verify primary multi-system citations or downgrade evidence tier"
+        )
+    if l1_single_source:
+        warnings.append(
+            "L1 requires independent multi-system experimental support; "
+            "fewer than 2 distinct literature sources provided"
+        )
 
 
 def _check_citation_and_xref_format(
@@ -982,7 +1022,7 @@ def classify_review_risk(
             "reasons": reasons,
         }
 
-    # P1 / high: anti-fabrication, live mismatches, schema failure, disputes, new elements, L1 promotions
+    # P1 / high: anti-fabrication, live mismatches, schema/rubric conflicts, disputes, new elements, L1 inflation
     high_triggers = []
     if not checks["anti_fabrication"]["ok"]:
         high_triggers.append("anti-fabrication policy violation")
@@ -990,11 +1030,15 @@ def classify_review_risk(
         high_triggers.append("live registry cross-check failed")
     if not checks["envelope_schema"]["ok"] or not checks["candidate_schema"]["ok"]:
         high_triggers.append("schema compliance failure")
+    if not checks["rubric_evidence"]["ok"] or not checks["verification_consistency"]["ok"]:
+        high_triggers.append("rubric or structured verification conflict")
     if claim_type == "dispute_record":
         high_triggers.append("scientific dispute proposal")
     if candidate is not None:
         if candidate.get("epistemic_status") == "disputed" or candidate.get("confidence") == "L5":
             high_triggers.append("disputed or L5 epistemic status")
+        if any(src["role"] == "supports_dispute" for src in normalize_sources(candidate.get("sources"))):
+            high_triggers.append("contrasting literature source (supports_dispute)")
         if claim_type == "new_element":
             high_triggers.append("new genomic element class addition")
         if (
@@ -1003,7 +1047,14 @@ def classify_review_risk(
             and candidate.get("confidence") == "L1"
         ):
             high_triggers.append("confidence promotion to L1 consensus tier")
-    if any("L1 requires independent" in w for w in warnings):
+        l1_missing_dated, l1_single_source, l1_metadata_only = _l1_inflation_flags(candidate)
+        if l1_missing_dated:
+            high_triggers.append("L1 claim missing dated literature citation")
+        if l1_single_source:
+            high_triggers.append("potential single-study L1 evidence inflation")
+        if l1_metadata_only:
+            high_triggers.append("L1 claim assessed with metadata_only source access")
+    elif any("L1 requires independent" in w for w in warnings):
         high_triggers.append("potential single-study L1 evidence inflation")
     if high_triggers:
         return {
@@ -1013,16 +1064,28 @@ def classify_review_risk(
             "reasons": high_triggers,
         }
 
-    # P2 / medium: AI-assisted proposals, unresolved needs_verification, L6 pending, or warnings/errors
+    # P2 / medium: AI-assisted proposals, unmigrated legacy records, unresolved needs_verification, L6, or warnings
     medium_triggers = []
+    verif = (
+        candidate.get("verification")
+        if isinstance(candidate, dict) and isinstance(candidate.get("verification"), dict)
+        else None
+    )
     if mode == "agent_assisted":
         medium_triggers.append("agent_assisted proposal awaiting independent human review")
+    if candidate is not None and verif is None:
+        medium_triggers.append("unmigrated legacy record lacks structured verification block")
+    if verif is not None and not (
+        verif.get("claim_assessment") == "curator_reviewed"
+        or verif.get("expert_review") == "reviewed"
+    ):
+        medium_triggers.append("structured verification lacks human curator or expert review")
     if candidate is not None and candidate.get("needs_verification"):
         medium_triggers.append("candidate retains needs_verification=true")
     if candidate is not None and candidate.get("confidence") == "L6":
         medium_triggers.append("confidence remains L6 evidence-pending")
-    if not checks["rubric_evidence"]["ok"] or not checks["verification_consistency"]["ok"] or not checks["citation_and_xref_format"]["ok"]:
-        medium_triggers.append("deterministic rubric, verification, or citation format errors")
+    if not checks["citation_and_xref_format"]["ok"]:
+        medium_triggers.append("deterministic citation or cross-reference format errors")
     if warnings:
         medium_triggers.append(f"{len(warnings)} curation warning(s) require review")
     if medium_triggers:
@@ -1033,7 +1096,7 @@ def classify_review_risk(
             "reasons": medium_triggers,
         }
 
-    # P3 / low: clean human-verified update with needs_verification=false and zero warnings
+    # P3 / low: clean human-verified update with structured verification, needs_verification=false, and zero warnings
     return {
         "level": "low",
         "tier": "P3",
@@ -1266,18 +1329,24 @@ def proposal_from_catalog_record(record: dict, catalog_version: str) -> dict:
     """Wrap an existing catalog record as a verification envelope for catalog dogfooding."""
     rec_id = record["id"]
     verif = record.get("verification") if isinstance(record.get("verification"), dict) else None
-    is_ai = bool(verif and verif.get("claim_assessment") == "ai_assisted")
-    if is_ai:
-        claimant = {
-            "id": "agent:genesis-catalog-audit",
-            "name": "GENESIS Catalog Audit Agent",
-            "mode": "agent_assisted",
-        }
-    else:
+    is_human_verified = bool(
+        verif
+        and (
+            verif.get("claim_assessment") == "curator_reviewed"
+            or verif.get("expert_review") == "reviewed"
+        )
+    )
+    if is_human_verified:
         claimant = {
             "id": "curator:genesis-catalog-audit",
             "name": "GENESIS Catalog Audit",
             "mode": "human",
+        }
+    else:
+        claimant = {
+            "id": "agent:genesis-catalog-audit",
+            "name": "GENESIS Catalog Audit Agent",
+            "mode": "agent_assisted",
         }
     submitted = (
         (verif.get("claim_assessment_date") if verif else "")
@@ -1415,7 +1484,18 @@ def main(argv: list[str] | None = None) -> int:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(payload + "\n", encoding="utf-8")
     else:
-        print(payload)
+        try:
+            sys.stdout.write(payload + "\n")
+            sys.stdout.flush()
+        except BrokenPipeError:
+            try:
+                devnull = os.open(os.devnull, os.O_WRONLY)
+                try:
+                    os.dup2(devnull, sys.stdout.fileno())
+                finally:
+                    os.close(devnull)
+            except (OSError, ValueError):
+                pass
     return 0 if bundle["summary"]["failed"] == 0 else 1
 
 

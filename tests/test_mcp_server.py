@@ -63,6 +63,20 @@ class TestMCPProtocolHandshakeAndErrors(unittest.TestCase):
         cls.server = mcp_server.GenesisMCPServer()
 
     def test_initialize_handshake_and_version_negotiation(self):
+        self.assertIn("2025-11-25", mcp_server.SUPPORTED_PROTOCOL_VERSIONS)
+        resp_latest = self.server.handle_message(
+            _rpc(
+                100,
+                "initialize",
+                {
+                    "protocolVersion": "2025-11-25",
+                    "capabilities": {},
+                    "clientInfo": {"name": "test-client-2025-11", "version": "1.0"},
+                },
+            )
+        )
+        self.assertEqual(resp_latest["result"]["protocolVersion"], "2025-11-25")
+
         resp = self.server.handle_message(
             _rpc(
                 1,
@@ -229,6 +243,62 @@ class TestMCPToolExecution(unittest.TestCase):
 
         bad_cat = _call_tool(self.server, 13, "search_elements", {"category": "Z"})
         self.assertTrue(bad_cat["result"]["isError"])
+
+    def test_search_elements_origin_enum_supports_natural_and_synthetic(self):
+        expected_origins = ("natural", "synthetic", "natural_and_synthetic")
+        self.assertEqual(mcp_server.VALID_ORIGINS, expected_origins)
+
+        proposal_schema = json.loads(
+            (ROOT / "schema/claim_proposal.schema.json").read_text(encoding="utf-8")
+        )
+        schema_origins = tuple(
+            proposal_schema["properties"]["proposed_element"]["properties"]["natural_vs_synthetic"]["enum"]
+        )
+        self.assertEqual(mcp_server.VALID_ORIGINS, schema_origins)
+
+        tools = self.server.handle_message(_rpc(14, "tools/list"))["result"]["tools"]
+        search_tool = next(t for t in tools if t["name"] == "search_elements")
+        self.assertEqual(
+            tuple(search_tool["inputSchema"]["properties"]["natural_vs_synthetic"]["enum"]),
+            expected_origins,
+        )
+
+        # Reject legacy 'both' origin value and accept 'natural_and_synthetic'.
+        bad_origin = _call_tool(self.server, 15, "search_elements", {"natural_vs_synthetic": "both"})
+        self.assertTrue(bad_origin["result"]["isError"])
+
+        live_ok = _call_tool(
+            self.server, 16, "search_elements", {"natural_vs_synthetic": "natural_and_synthetic"}
+        )
+        self.assertFalse(live_ok["result"]["isError"])
+
+        # Synthetic catalog fixture verifies natural_and_synthetic filtering returns exact match.
+        rec_nat = copy.deepcopy(self.raw_by_id["GENELEM:0001"])
+        rec_syn = copy.deepcopy(next(r for r in self.raw_elements if r["natural_vs_synthetic"] == "synthetic"))
+        rec_hybrid = copy.deepcopy(self.raw_by_id["GENELEM:0001"])
+        rec_hybrid["id"] = "GENELEM:9901"
+        rec_hybrid["name"] = "Hybrid natural and synthetic promoter element"
+        rec_hybrid["natural_vs_synthetic"] = "natural_and_synthetic"
+        with tempfile.TemporaryDirectory(prefix="genesis-mcp-origin-") as td:
+            cat_path = Path(td) / "elements.json"
+            cat_path.write_text(
+                json.dumps(
+                    {
+                        "_meta": {"version": release_version(), "count": 3},
+                        "elements": [rec_nat, rec_syn, rec_hybrid],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            srv = mcp_server.GenesisMCPServer(catalog_path=cat_path)
+            filtered = _call_tool(
+                srv, 17, "search_elements", {"natural_vs_synthetic": "natural_and_synthetic"}
+            )
+            self.assertFalse(filtered["result"]["isError"])
+            data = filtered["result"]["structuredContent"]
+            self.assertEqual(data["total_matches"], 1)
+            self.assertEqual(data["results"][0]["id"], "GENELEM:9901")
+            self.assertEqual(data["results"][0]["natural_vs_synthetic"], "natural_and_synthetic")
 
     def test_get_element_projection_context_and_errors(self):
         resp = _call_tool(

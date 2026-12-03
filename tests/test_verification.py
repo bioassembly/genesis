@@ -725,6 +725,122 @@ class ClaimVerificationTests(unittest.TestCase):
         self.assertGreaterEqual(cat_report["summary"]["total"], 31)
         self.assertEqual(cat_report["summary"]["failed"], 0)
 
+    def test_legacy_catalog_triage_never_labels_human_verified_and_aligns_p0_p1_with_governance(self):
+        proposals = [
+            verify_claims.proposal_from_catalog_record(rec, self.ctx["catalog_version"])
+            for rec in self.ctx["elements"]
+        ]
+        bundle = verify_claims.verify_proposals(proposals, self.ctx)
+        self.assertEqual(bundle["summary"]["total"], len(self.ctx["elements"]))
+        self.assertEqual(bundle["summary"]["failed"], 0)
+        self.assertEqual(bundle["summary"]["risk_counts"]["low"], 0)
+
+        verify_p0 = set()
+        verify_p1 = set()
+        for rec, prop, rep in zip(self.ctx["elements"], proposals, bundle["reports"]):
+            tier = rep["review_risk"]["tier"]
+            if tier == "P0":
+                verify_p0.add(rec["id"])
+            elif tier == "P1":
+                verify_p1.add(rec["id"])
+            if "verification" not in rec:
+                self.assertEqual(prop["claimant"]["mode"], "agent_assisted")
+                self.assertNotEqual(tier, "P3")
+                self.assertTrue(rep["review_risk"]["requires_human_review"])
+                reasons_blob = " ".join(rep["review_risk"]["reasons"]).lower()
+                self.assertNotIn("human-verified", reasons_blob)
+
+        gov = audit_governance.build_review_queue()
+        gov_p0 = {item["id"] for item in gov["review_queue"]["P0"]["items"]}
+        gov_p1 = {item["id"] for item in gov["review_queue"]["P1"]["items"]}
+        self.assertEqual(verify_p0, gov_p0)
+        self.assertEqual(verify_p1, gov_p1)
+
+        # Even a standalone human proposal targeting an unmigrated legacy record with
+        # needs_verification=false must never be classified as human-verified P3.
+        legacy_false_l2 = next(
+            rec
+            for rec in self.ctx["elements"]
+            if not rec.get("safety_flags")
+            and "verification" not in rec
+            and rec.get("confidence") == "L2"
+            and rec.get("needs_verification") is False
+        )
+        human_legacy_prop = {
+            "schema_version": "1.0.0",
+            "proposal_id": "prop-human-unmigrated-legacy",
+            "submitted_at": "2026-12-03",
+            "claim_type": "update_record",
+            "claimant": {
+                "id": "orcid:0000-0002-1825-0097",
+                "name": "Dr. Elena Vance",
+                "mode": "human",
+            },
+            "target_id": legacy_false_l2["id"],
+            "claim_summary": "Add clarifying note on an unmigrated legacy L2 record.",
+            "rationale": "Verifies unmigrated records cannot be labeled human-verified P3.",
+            "proposed_changes": {
+                "notes": "Clarifying note without structured verification migration.",
+            },
+        }
+        human_legacy_rep = verify_claims.verify_proposal(human_legacy_prop, self.ctx)
+        self.assertTrue(human_legacy_rep["valid"], human_legacy_rep["errors"])
+        self.assertEqual(human_legacy_rep["review_risk"]["tier"], "P2")
+        self.assertTrue(human_legacy_rep["review_risk"]["requires_human_review"])
+
+        # An external agent modifying a legacy needs_verification=false record stays blocked
+        # by anti-fabrication (the read-only self-audit path cannot be abused to edit records).
+        agent_edit_legacy = copy.deepcopy(human_legacy_prop)
+        agent_edit_legacy["proposal_id"] = f"catalog-audit:{legacy_false_l2['id']}"
+        agent_edit_legacy["claimant"] = {
+            "id": "agent:bypass",
+            "name": "Bypass Agent",
+            "mode": "agent_assisted",
+        }
+        agent_edit_rep = verify_claims.verify_proposal(agent_edit_legacy, self.ctx)
+        self.assertFalse(agent_edit_rep["valid"])
+        self.assertFalse(agent_edit_rep["checks"]["anti_fabrication"]["ok"])
+        self.assertEqual(agent_edit_rep["review_risk"]["tier"], "P1")
+
+        # A genuinely human-reviewed catalog record gets claimant.mode='human' and clears to P3.
+        reviewed_rec = {
+            "id": "GENELEM:9801",
+            "name": "Human-reviewed synthetic promoter test",
+            "category": "C",
+            "subcategory": "TATA_box",
+            "record_kind": "sequence_motif",
+            "epistemic_status": "established",
+            "definition": "Established core promoter motif verified by independent domain expert.",
+            "mechanism": "Recruits TBP and RNA polymerase II pre-initiation complex.",
+            "confidence": "L1",
+            "experimental_evidence": ["reporter assay supported", "ChIP-seq supported"],
+            "natural_vs_synthetic": "natural",
+            "needs_verification": False,
+            "sources": _base_sources(),
+            "xrefs": _base_xrefs(),
+            "verification": _human_verification(),
+        }
+        reviewed_ctx = copy.deepcopy(self.ctx)
+        reviewed_ctx["elements"].append(reviewed_rec)
+        reviewed_ctx["elements_by_id"][reviewed_rec["id"]] = reviewed_rec
+        reviewed_prop = verify_claims.proposal_from_catalog_record(
+            reviewed_rec, reviewed_ctx["catalog_version"]
+        )
+        self.assertEqual(reviewed_prop["claimant"]["mode"], "human")
+        reviewed_rep = verify_claims.verify_proposal(reviewed_prop, reviewed_ctx)
+        self.assertTrue(reviewed_rep["valid"], reviewed_rep["errors"])
+        self.assertEqual(reviewed_rep["review_risk"]["tier"], "P3")
+        self.assertFalse(reviewed_rep["review_risk"]["requires_human_review"])
+
+    def test_cli_handles_broken_pipe_cleanly(self):
+        class _BrokenPipeWriter(io.StringIO):
+            def write(self, s):
+                raise BrokenPipeError(32, "Broken pipe")
+
+        with redirect_stdout(_BrokenPipeWriter()):
+            rc = verify_claims.main(["--catalog", "--ids", "GENELEM:0001", "--compact"])
+        self.assertEqual(rc, 0)
+
 
 class GovernanceAuditTests(unittest.TestCase):
     def test_live_catalog_triage_is_deterministic_and_complete(self):

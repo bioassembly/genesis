@@ -72,7 +72,7 @@ node --test tests/web.mjs
 npm run preview --prefix web
 ```
 
-The built site provides instant faceted search, domain and element pages, per-page Europe PMC / JASPAR / Ontology Lookup Service (OLS) links, browser-side IUPAC motif scanning (`/tools`), statistics, and static JSON downloads (`data/api.json`, `data/registry.json`, and `data/records/GENELEM_xxxx.json`).
+The built site provides instant faceted search, domain and element pages, per-page Europe PMC / JASPAR / Ontology Lookup Service (OLS) links, browser-side IUPAC motif scanning (`/tools`), statistics, agent discovery (`llms.txt`), a JavaScript Object Notation for Linked Data (JSON-LD) context (`data/context.jsonld`), and static JSON downloads (`data/api.json`, `data/registry.json`, and `data/records/GENELEM_xxxx.json`).
 
 ## Repository layout
 
@@ -83,12 +83,12 @@ The built site provides instant faceted search, domain and element pages, per-pa
 | `data/evidence_levels.json` | Evidence tiers `L1` to `L6` and 30 controlled evidence tags |
 | `data/relationships.json` | Reserved 39-predicate relationship vocabulary (`reserved_unpopulated`) |
 | `data/context_packs.json` | Per-domain tracked curation fields |
-| `schema/` | `element.schema.json`, `public_record.schema.json`, and fail-closed `public_policy.json` |
-| `scripts/` | Stdlib-only validator, exporters, Markdown generator, and site release checks |
-| `web/` | Astro source for the static catalog website and JSON API |
+| `schema/` | `element.schema.json`, `public_record.schema.json`, `claim_proposal.schema.json`, and fail-closed `public_policy.json` |
+| `scripts/` | Standard-library-only validator, claim verifier (`verify_claims.py`), governance review queue (`audit_governance.py`), local Model Context Protocol (MCP) server (`mcp_server.py`), verification benchmark (`eval_benchmark.py`), exporters, Markdown generator, and site and browser release checks |
+| `web/` | Astro source for the static catalog website, JSON Application Programming Interface (API), `llms.txt` discovery index, and `data/context.jsonld` JSON-LD semantic context |
 | `docs/` | [Architecture](docs/architecture.md), [curation rubric](docs/curation_rubric.md), [roadmap](docs/plan.md), [safety policy](docs/safety.md), [citation policy](docs/sources.md), [exports](docs/exports.md), [launch runbook](docs/specs/public-launch.md) |
 | `examples/` | Minimal valid element record |
-| `tests/` | Catalog and browser script regression tests |
+| `tests/` | Catalog, claim verification, governance, MCP server, benchmark, and browser script regression tests |
 
 Generated directories (`docs/wiki/`, `dist-web/`, `web/public/data/`, `web/src/data/`) are git-ignored and rebuilt deterministically from `data/`.
 
