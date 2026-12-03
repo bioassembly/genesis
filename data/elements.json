@@ -798,7 +798,7 @@
       "species_domain_applicability": [],
       "organism_examples": [],
       "databases": {
-        "mappings": "JASPAR:MA0114 (HNF4A, verified 2026-09-06)"
+        "mappings": "JASPAR:MA0114.4 (HNF4A, Homo sapiens, related, verified 2026-12-03)"
       },
       "ontology_terms": [
         "SO:0002205"
@@ -822,6 +822,11 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000165 to SO:0002205 (response_element) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Updated HNF4A JASPAR mapping to live-verified versioned accession MA0114.4 (JASPAR API)."
         }
       ],
       "needs_verification": false
@@ -938,7 +943,9 @@
       "length_range": "7",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
+      "databases": {
+        "mappings": "JASPAR:MA0863.1 (MTF1, Homo sapiens, related, verified 2026-12-03)"
+      },
       "ontology_terms": [
         "SO:0002205"
       ],
@@ -956,6 +963,11 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000165 to SO:0002205 (response_element) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified JASPAR MTF1 matrix mapping MA0863.1 (JASPAR API)."
         }
       ]
     },
@@ -1319,7 +1331,9 @@
       "length_range": "17",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
+      "databases": {
+        "mappings": "JASPAR:MA0299.1 (GAL4, Saccharomyces cerevisiae, narrow, verified 2026-12-03)"
+      },
       "ontology_terms": [
         "SO:0001055"
       ],
@@ -1340,6 +1354,11 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000165 to SO:0001055 (transcriptional_cis_regulatory_region) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified JASPAR yeast GAL4 UAS matrix mapping MA0299.1 (JASPAR API)."
         }
       ],
       "needs_verification": true
@@ -1532,7 +1551,9 @@
       "length_range": "100-200",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
+      "databases": {
+        "mappings": "Rfam:RF00513 (Trp_leader, narrow, verified 2026-12-03)"
+      },
       "ontology_terms": [
         "SO:0000140"
       ],
@@ -1553,6 +1574,11 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000180 to SO:0000140 (attenuator) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Rfam tryptophan operon leader mapping RF00513 (Rfam API)."
         }
       ],
       "needs_verification": true
@@ -1951,6 +1977,11 @@
           "date": "2026-12-03",
           "release": "0.83.0",
           "note": "Pilot repair (v0.83.0): populated concise source-backed mechanism from Pelletier and Sonenberg 1988 (PMID:2839775) and Jackson 2013 (PMID:23378589)."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Rfam viral IRES family xrefs RF00061 (IRES_HCV) and RF00209 (IRES_Pesti) via Rfam API."
         }
       ],
       "record_kind": "regulatory_element",
@@ -1981,6 +2012,22 @@
           "relation": "exact",
           "verified_date": "2026-11-29",
           "checked_against": "EBI OLS4"
+        },
+        {
+          "db": "Rfam",
+          "id": "RF00061",
+          "label": "IRES_HCV",
+          "relation": "narrow",
+          "verified_date": "2026-12-03",
+          "checked_against": "Rfam API"
+        },
+        {
+          "db": "Rfam",
+          "id": "RF00209",
+          "label": "IRES_Pesti",
+          "relation": "narrow",
+          "verified_date": "2026-12-03",
+          "checked_against": "Rfam API"
         }
       ],
       "verification": {
@@ -2000,7 +2047,7 @@
         "source_access": "abstract_only",
         "claim_assessment_note": "Verified Pelletier and Sonenberg 1988 (poliovirus IRES discovery) and Jackson 2013 review (critical evaluation of cellular mRNA IRES claims) abstracts on Europe PMC; cleared free-text motif placeholder.",
         "xref_mapping": "verified",
-        "xref_mapping_checked": "2026-11-29",
+        "xref_mapping_checked": "2026-12-03",
         "expert_review": "none",
         "expert_reviewer": "",
         "expert_review_date": "",
@@ -2631,7 +2678,9 @@
       "length_range": "70-200",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
+      "databases": {
+        "mappings": "Rfam:RF00027 (let-7, narrow, verified 2026-12-03)"
+      },
       "ontology_terms": [
         "SO:0000276"
       ],
@@ -2645,7 +2694,13 @@
       "references": "Lee et al. Cell 1993, PMID:8252621 (verified 2026-09-06)",
       "notes": "",
       "needs_verification": false,
-      "revisions": [],
+      "revisions": [
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Rfam representative miRNA precursor family RF00027 (Rfam API)."
+        }
+      ],
       "record_kind": "coding_or_rna_unit"
     },
     {
@@ -2711,7 +2766,9 @@
       "length_range": "60-300",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
+      "databases": {
+        "mappings": "Rfam:RF00016 (SNORD14, narrow, verified 2026-12-03); Rfam:RF00072 (SNORA75, narrow, verified 2026-12-03)"
+      },
       "ontology_terms": [
         "SO:0000275"
       ],
@@ -2727,6 +2784,11 @@
         {
           "date": "2026-11-18",
           "note": "Moved from L1 to L6 pending evidence review. L1 requires two distinct evidence tags."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Rfam C/D and H/ACA snoRNA family mappings RF00016 and RF00072 (Rfam API)."
         }
       ],
       "needs_verification": true,
@@ -2751,7 +2813,9 @@
       "length_range": "100-200",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
+      "databases": {
+        "mappings": "Rfam:RF00003 (U1, narrow, verified 2026-12-03); Rfam:RF00004 (U2, narrow, verified 2026-12-03); Rfam:RF00026 (U6, narrow, verified 2026-12-03)"
+      },
       "ontology_terms": [
         "SO:0000274"
       ],
@@ -2767,6 +2831,11 @@
         {
           "date": "2026-11-18",
           "note": "Moved from L1 to L6 pending evidence review. L1 requires two distinct evidence tags."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Rfam spliceosomal snRNA family mappings RF00003, RF00004, and RF00026 (Rfam API)."
         }
       ],
       "needs_verification": true,
@@ -2791,7 +2860,9 @@
       "length_range": "70-95",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
+      "databases": {
+        "mappings": "Rfam:RF00005 (tRNA, exact, verified 2026-12-03)"
+      },
       "ontology_terms": [
         "SO:0000253"
       ],
@@ -2807,6 +2878,11 @@
         {
           "date": "2026-11-18",
           "note": "Moved from L1 to L6 pending evidence review. L1 requires two distinct evidence tags. L1 requires an experimental assay tag."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Rfam tRNA family mapping RF00005 (Rfam API)."
         }
       ],
       "needs_verification": true,
@@ -2833,7 +2909,9 @@
       "length_range": "120-13000",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
+      "databases": {
+        "mappings": "Rfam:RF00001 (5S_rRNA, narrow, verified 2026-12-03); Rfam:RF00002 (5_8S_rRNA, narrow, verified 2026-12-03); Rfam:RF01960 (SSU_rRNA_eukarya, narrow, verified 2026-12-03)"
+      },
       "ontology_terms": [
         "SO:0000252"
       ],
@@ -2849,6 +2927,11 @@
         {
           "date": "2026-11-18",
           "note": "Moved from L1 to L6 pending evidence review. L1 requires two distinct evidence tags."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Rfam ribosomal RNA family mappings RF00001, RF00002, and RF01960 (Rfam API)."
         }
       ],
       "needs_verification": true,
@@ -2869,7 +2952,9 @@
       "length_range": "40-70",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
+      "databases": {
+        "mappings": "Rfam:RF00008 (Hammerhead_3, narrow, verified 2026-12-03); Rfam:RF00163 (Hammerhead_1, narrow, verified 2026-12-03)"
+      },
       "ontology_terms": [
         "SO:0000372"
       ],
@@ -2882,7 +2967,13 @@
       "references": "Pley et al. Nature 1994, PMID:7969422 (verified 2026-09-06)",
       "notes": "",
       "needs_verification": false,
-      "revisions": []
+      "revisions": [
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Rfam hammerhead ribozyme family mappings RF00008 and RF00163 (Rfam API)."
+        }
+      ]
     },
     {
       "id": "GENELEM:0050",
@@ -3530,7 +3621,9 @@
       "length_range": "100000-5000000",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
+      "databases": {
+        "mappings": "Dfam:DF000000029 (ALR, Human alpha satellite DNA, narrow, verified 2026-12-03)"
+      },
       "ontology_terms": [
         "SO:0000005"
       ],
@@ -3551,6 +3644,11 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000650 to SO:0000005 (satellite_DNA) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Dfam alpha satellite family mapping DF000000029 (Dfam API)."
         }
       ],
       "needs_verification": true
@@ -3784,7 +3882,9 @@
       "length_range": "6000",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
+      "databases": {
+        "mappings": "Dfam:DF000000226 (L1HS_5end, narrow, verified 2026-12-03); Dfam:DF000000225 (L1HS_3end, narrow, verified 2026-12-03)"
+      },
       "ontology_terms": [
         "SO:0002272"
       ],
@@ -3805,6 +3905,11 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000208 to SO:0002272 (L1_LINE_retrotransposon) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Dfam L1HS 5-prime and 3-prime mappings DF000000226 and DF000000225 (Dfam API)."
         }
       ],
       "needs_verification": true,
@@ -3831,7 +3936,9 @@
       "length_range": "5000-10000",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
+      "databases": {
+        "mappings": "Dfam:DF000000188 (HERVK, narrow, verified 2026-12-03)"
+      },
       "ontology_terms": [
         "SO:0000186"
       ],
@@ -3857,6 +3964,11 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000206 to SO:0000186 (LTR_retrotransposon) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Dfam ERVK endogenous retrovirus mapping DF000000188 (Dfam API)."
         }
       ],
       "needs_verification": true,
@@ -3924,7 +4036,9 @@
       "length_range": "1000-5000",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
+      "databases": {
+        "mappings": "Dfam:DF000000737 (MER20, hAT-Charlie DNA transposon, narrow, verified 2026-12-03)"
+      },
       "ontology_terms": [
         "SO:0000182"
       ],
@@ -3945,6 +4059,11 @@
         {
           "date": "2026-11-18",
           "note": "Moved from L1 to L6 pending evidence review. L1 requires two distinct evidence tags. L1 requires an experimental assay tag."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Dfam MER20 DNA transposon mapping DF000000737 (Dfam API)."
         }
       ],
       "needs_verification": true,
@@ -4017,7 +4136,9 @@
       "length_range": "5000-15000",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
+      "databases": {
+        "mappings": "Dfam:DF000000006 (Helitron1Na_Mam, narrow, verified 2026-12-03)"
+      },
       "ontology_terms": [
         "SO:0000544"
       ],
@@ -4043,6 +4164,11 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000182 to SO:0000544 (helitron) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Dfam Helitron family mapping DF000000006 (Dfam API)."
         }
       ],
       "needs_verification": true,
@@ -5859,7 +5985,9 @@
       "length_range": "200-1500",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
+      "databases": {
+        "mappings": "Rfam:RF00028 (Intron_gpI, exact, verified 2026-12-03)"
+      },
       "ontology_terms": [
         "SO:0000587"
       ],
@@ -5880,6 +6008,11 @@
         {
           "date": "2026-11-18",
           "note": "Moved from L1 to L6 pending evidence review. L1 requires two distinct evidence tags. L1 requires an experimental assay tag."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Rfam Group I catalytic intron mapping RF00028 (Rfam API)."
         }
       ],
       "needs_verification": true
@@ -5899,7 +6032,9 @@
       "length_range": "400-800",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
+      "databases": {
+        "mappings": "Rfam:RF00029 (Intron_gpII, exact, verified 2026-12-03)"
+      },
       "ontology_terms": [
         "SO:0000603"
       ],
@@ -5925,6 +6060,11 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000588 to SO:0000603 (group_II_intron) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Rfam Group II catalytic intron mapping RF00029 (Rfam API)."
         }
       ],
       "needs_verification": true
@@ -6948,7 +7088,9 @@
       "length_range": "300-500",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
+      "databases": {
+        "mappings": "Rfam:RF00026 (U6, related, verified 2026-12-03)"
+      },
       "ontology_terms": [],
       "experimental_evidence": [
         "synthetic biology validated",
@@ -6965,6 +7107,11 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Removed misassigned or obsolete Sequence Ontology mapping (SO:0001459) after EBI OLS4 audit; left empty pending exact term review."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Rfam U6 spliceosomal RNA mapping RF00026 (Rfam API)."
         }
       ]
     },
@@ -8444,8 +8591,12 @@
         "Homo sapiens",
         "Mus musculus"
       ],
-      "databases": {},
-      "ontology_terms": [],
+      "databases": {
+        "mappings": "Rfam:RF00037 (IRE_I, narrow, verified 2026-12-03)"
+      },
+      "ontology_terms": [
+        "SO:0001182"
+      ],
       "experimental_evidence": [
         "electrophoretic mobility shift assay supported",
         "mutagenesis supported",
@@ -8461,6 +8612,11 @@
           "date": "2026-11-29",
           "release": "0.81.0",
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to E/iron_response_element_DNA_template."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Rfam IRE_I mapping RF00037 (Rfam API) and OLS4 SO:0001182 iron_responsive_element."
         }
       ],
       "needs_verification": false
@@ -8489,8 +8645,12 @@
         "Homo sapiens",
         "Drosophila melanogaster"
       ],
-      "databases": {},
-      "ontology_terms": [],
+      "databases": {
+        "mappings": "Rfam:RF00032 (Histone3, exact, verified 2026-12-03)"
+      },
+      "ontology_terms": [
+        "SO:0000313"
+      ],
       "experimental_evidence": [
         "mutagenesis supported",
         "electrophoretic mobility shift assay supported",
@@ -8506,6 +8666,11 @@
           "date": "2026-11-29",
           "release": "0.81.0",
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to E/histone_stem_loop_template."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Rfam Histone3 stem-loop mapping RF00032 (Rfam API) and OLS4 SO:0000313 stem_loop."
         }
       ],
       "needs_verification": false
@@ -8585,8 +8750,12 @@
         "Homo sapiens",
         "Escherichia coli"
       ],
-      "databases": {},
-      "ontology_terms": [],
+      "databases": {
+        "mappings": "Rfam:RF00031 (SECIS_1, narrow, verified 2026-12-03)"
+      },
+      "ontology_terms": [
+        "SO:1001274"
+      ],
       "experimental_evidence": [
         "mutagenesis supported",
         "reporter assay supported",
@@ -8602,6 +8771,11 @@
           "date": "2026-11-29",
           "release": "0.81.0",
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to E/SECIS_template."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Rfam SECIS_1 mapping RF00031 (Rfam API) and OLS4 SO:1001274 SECIS_element."
         }
       ],
       "needs_verification": false
@@ -8782,8 +8956,12 @@
         "Hepatitis D virus",
         "Homo sapiens"
       ],
-      "databases": {},
-      "ontology_terms": [],
+      "databases": {
+        "mappings": "Rfam:RF00094 (HDV_ribozyme, exact, verified 2026-12-03)"
+      },
+      "ontology_terms": [
+        "SO:0000374"
+      ],
       "experimental_evidence": [
         "mutagenesis supported",
         "comparative genomics supported",
@@ -8799,6 +8977,11 @@
           "date": "2026-11-29",
           "release": "0.81.0",
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to F/HDV_ribozyme_template."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Rfam HDV_ribozyme mapping RF00094 (Rfam API) and OLS4 SO:0000374 ribozyme."
         }
       ],
       "needs_verification": false
@@ -8860,8 +9043,12 @@
         "Escherichia coli",
         "Bacillus subtilis"
       ],
-      "databases": {},
-      "ontology_terms": [],
+      "databases": {
+        "mappings": "Rfam:RF00059 (TPP, narrow, verified 2026-12-03); Rfam:RF00162 (SAM, narrow, verified 2026-12-03)"
+      },
+      "ontology_terms": [
+        "SO:0000035"
+      ],
       "experimental_evidence": [
         "reporter assay supported",
         "mutagenesis supported",
@@ -8877,6 +9064,11 @@
           "date": "2026-11-29",
           "release": "0.81.0",
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to F/leader_RNA_riboswitch_template."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Rfam TPP and SAM riboswitch mappings RF00059 and RF00162 (Rfam API) and OLS4 SO:0000035 riboswitch."
         }
       ],
       "needs_verification": false
@@ -8906,8 +9098,12 @@
         "Bacillus subtilis",
         "Staphylococcus aureus"
       ],
-      "databases": {},
-      "ontology_terms": [],
+      "databases": {
+        "mappings": "Rfam:RF00230 (T-box, exact, verified 2026-12-03)"
+      },
+      "ontology_terms": [
+        "SO:0000035"
+      ],
       "experimental_evidence": [
         "reporter assay supported",
         "mutagenesis supported",
@@ -8923,6 +9119,11 @@
           "date": "2026-11-29",
           "release": "0.81.0",
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to F/T_box_template."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Rfam T-box leader mapping RF00230 (Rfam API) and OLS4 SO:0000035 riboswitch."
         }
       ],
       "needs_verification": false
@@ -10533,8 +10734,12 @@
       "length_range": "",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
-      "ontology_terms": [],
+      "databases": {
+        "mappings": "Dfam:DF000001067 (SVA_A, narrow, verified 2026-12-03)"
+      },
+      "ontology_terms": [
+        "SO:0000180"
+      ],
       "experimental_evidence": [],
       "confidence": "L6",
       "natural_vs_synthetic": "natural",
@@ -10556,6 +10761,11 @@
           "date": "2026-11-29",
           "release": "0.81.0",
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to K/SVA_element."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Dfam SVA_A composite retroelement mapping DF000001067 (Dfam API) and OLS4 SO:0000180 retrotransposon."
         }
       ],
       "needs_verification": true,
@@ -10817,7 +11027,9 @@
         "Drosophila melanogaster",
         "Homo sapiens"
       ],
-      "databases": {},
+      "databases": {
+        "mappings": "Dfam:DF000001435 (Mariner3_CE, narrow, verified 2026-12-03); Dfam:DF000000004 (Tigger3a, narrow, verified 2026-12-03)"
+      },
       "ontology_terms": [],
       "experimental_evidence": [
         "reporter assay supported",
@@ -10834,6 +11046,11 @@
           "date": "2026-11-29",
           "release": "0.81.0",
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to K/Tc1_mariner_end."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Dfam Tc1-mariner family mappings DF000001435 and DF000000004 (Dfam API)."
         }
       ],
       "needs_verification": false
@@ -13669,8 +13886,12 @@
         "Homo sapiens",
         "Mus musculus"
       ],
-      "databases": {},
-      "ontology_terms": [],
+      "databases": {
+        "mappings": "JASPAR:MA0095.2 (YY1, Homo sapiens, related, verified 2026-12-03)"
+      },
+      "ontology_terms": [
+        "SO:0000235"
+      ],
       "experimental_evidence": [
         "ChIP-seq supported",
         "electrophoretic mobility shift assay supported",
@@ -13687,6 +13908,11 @@
           "date": "2026-11-29",
           "release": "0.81.0",
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to M/YY1_associated_element."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified JASPAR YY1 matrix mapping MA0095.2 (JASPAR API) and OLS4 SO:0000235 TF_binding_site."
         }
       ],
       "needs_verification": false
@@ -17829,7 +18055,9 @@
       "organism_examples": [
         "Escherichia coli"
       ],
-      "databases": {},
+      "databases": {
+        "mappings": "Rfam:RF00038 (PrfA, narrow, verified 2026-12-03); Rfam:RF00435 (ROSE, narrow, verified 2026-12-03)"
+      },
       "ontology_terms": [],
       "experimental_evidence": [
         "reporter assay supported",
@@ -17846,6 +18074,11 @@
           "date": "2026-11-29",
           "release": "0.81.0",
           "note": "Reclassified from U/unclassified_candidate_predicted_disputed to S/temperature_responsive_RNA_thermometer_template."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Rfam RNA thermometer mappings RF00038 and RF00435 (Rfam API)."
         }
       ],
       "needs_verification": false
@@ -20152,7 +20385,9 @@
       "length_range": "300-400",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
+      "databases": {
+        "mappings": "Rfam:RF00023 (tmRNA, exact, verified 2026-12-03)"
+      },
       "ontology_terms": [
         "SO:0000584"
       ],
@@ -20178,6 +20413,11 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000274 to SO:0000584 (tmRNA) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Rfam tmRNA family mapping RF00023 (Rfam API)."
         }
       ],
       "needs_verification": true,
@@ -20200,7 +20440,9 @@
       "length_range": "180-200",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
+      "databases": {
+        "mappings": "Rfam:RF00013 (6S, exact, verified 2026-12-03)"
+      },
       "ontology_terms": [
         "SO:0000376"
       ],
@@ -20226,6 +20468,11 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000655 to SO:0000376 (RNA_6S) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Rfam 6S RNA family mapping RF00013 (Rfam API)."
         }
       ],
       "needs_verification": true,
@@ -20370,7 +20617,9 @@
       "length_range": "330",
       "species_domain_applicability": [],
       "organism_examples": [],
-      "databases": {},
+      "databases": {
+        "mappings": "Rfam:RF00100 (7SK, exact, verified 2026-12-03)"
+      },
       "ontology_terms": [
         "SO:0002341"
       ],
@@ -20396,6 +20645,11 @@
           "date": "2026-11-29",
           "release": "0.82.0",
           "note": "Corrected Sequence Ontology mapping from SO:0000655 to SO:0002341 (RNA_7SK_gene) (verified against EBI OLS4)."
+        },
+        {
+          "date": "2026-12-03",
+          "release": "0.85.0",
+          "note": "Added live-verified Rfam 7SK RNA family mapping RF00100 (Rfam API)."
         }
       ],
       "needs_verification": true,

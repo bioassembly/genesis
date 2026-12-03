@@ -526,6 +526,15 @@ test('built pages avoid middle dots, jammed badges, badge clutter, and expose ex
   assert.equal(flagged.includes('Search external databases:'), false, 'safety-flagged page must not render external database search links');
   assert.ok(flagged.includes('Reference only'));
 
+  const trna = readFileSync(new URL('element/GENELEM_0047/index.html', site), 'utf8');
+  assert.ok(trna.includes('https://rfam.org/family/RF00005'), 'tRNA page should link to live-verified Rfam RF00005');
+  const ires = readFileSync(new URL('element/GENELEM_0032/index.html', site), 'utf8');
+  assert.ok(ires.includes('https://rfam.org/family/RF00061'), 'IRES page should link to live-verified Rfam RF00061');
+  const sva = readFileSync(new URL('element/GENELEM_0206/index.html', site), 'utf8');
+  assert.ok(sva.includes('https://dfam.org/family/DF000001067'), 'SVA page should link to live-verified Dfam DF000001067');
+  const yy1 = readFileSync(new URL('element/GENELEM_0270/index.html', site), 'utf8');
+  assert.ok(yy1.includes('https://jaspar.elixir.no/matrix/MA0095.2/'), 'YY1 page should link to live-verified JASPAR MA0095.2');
+
   const llms = readFileSync(new URL('llms.txt', site), 'utf8');
   assert.equal(/\bgovernance\b/i.test(llms), false, 'llms.txt should avoid opaque governance jargon');
 });

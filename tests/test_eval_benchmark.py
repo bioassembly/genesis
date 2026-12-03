@@ -57,7 +57,7 @@ class TestBenchmarkGenerationDeterminism(unittest.TestCase):
         self.assertEqual(sizes["epistemic_status"]["n"], len(migrated))
         self.assertGreaterEqual(sizes["epistemic_status"]["by_label"]["disputed"], 7)
         self.assertGreaterEqual(sizes["epistemic_status"]["by_label"]["established"], 27)
-        self.assertEqual(sizes["skos_relation"]["by_label"]["narrow"], 1)
+        self.assertGreaterEqual(sizes["skos_relation"]["by_label"]["narrow"], 3)
         self.assertGreaterEqual(sizes["skos_relation"]["by_label"]["exact"], 10)
         self.assertGreaterEqual(sizes["skos_relation"]["by_label"]["broad"], 10)
         self.assertGreaterEqual(sizes["skos_relation"]["by_label"]["related"], 5)

@@ -13,7 +13,7 @@ Browse definitions, sequence motifs, citation metadata checks, and Sequence Onto
 | GENESIS is | GENESIS is not |
 |---|---|
 | A structured, versioned reference library and taxonomy of genomic element classes in JSON (under active curation) | A genome browser, BLAST database, or complete catalog of genomic loci |
-| Metadata-checked and transparent: 321 standard records carry dated primary literature citation checks, 124 carry OLS4-checked SO terms, 37 standard records carry structured verification metadata (`ai_assisted`, no independent expert review, including all 7 `L5` disputed records), 72 records carry curated structural `record_kind` labels (395 remain `unclassified`), and 313 records remain explicitly flagged (`needs_verification`) | Independently peer-reviewed, complete, or uniform in experimental certainty |
+| Metadata-checked and transparent: 321 standard records carry dated primary literature citation checks, 132 carry OLS4-checked SO terms, 43 carry verified external database mappings (Rfam, JASPAR, Dfam, and iGEM), 37 standard records carry structured verification metadata (`ai_assisted`, no independent expert review, including all 7 `L5` disputed records), 72 records carry curated structural `record_kind` labels (395 remain `unclassified`), and 313 records remain explicitly flagged (`needs_verification`) | Independently peer-reviewed, complete, or uniform in experimental certainty |
 | Biosecurity-aware: 17 safety-flagged records stay strictly annotation-only across `data/elements.json`, the website, exports, and sequence tools | A wetlab protocol manual or DNA synthesis order tool |
 
 ## Use the data in Python
@@ -84,11 +84,11 @@ The built site provides instant faceted search, domain and element pages, per-pa
 | `data/relationships.json` | Reserved 39-predicate relationship vocabulary (`reserved_unpopulated`) |
 | `data/context_packs.json` | Per-domain tracked curation fields |
 | `schema/` | `element.schema.json`, `public_record.schema.json`, `claim_proposal.schema.json`, and fail-closed `public_policy.json` |
-| `scripts/` | Standard-library-only validator, claim verifier (`verify_claims.py`), governance review queue (`audit_governance.py`), local Model Context Protocol (MCP) server (`mcp_server.py`), verification benchmark (`eval_benchmark.py`), exporters, Markdown generator, and site and browser release checks |
+| `scripts/` | Standard-library-only validator, claim verifier (`verify_claims.py`), review queue auditor (`audit_governance.py`), local Model Context Protocol (MCP) server (`mcp_server.py`), verification benchmark (`eval_benchmark.py`), exporters, Markdown generator, and site and browser release checks |
 | `web/` | Astro source for the static catalog website, JSON Application Programming Interface (API), `llms.txt` discovery index, and `data/context.jsonld` JSON-LD semantic context |
 | `docs/` | [Architecture](docs/architecture.md), [curation rubric](docs/curation_rubric.md), [roadmap](docs/plan.md), [safety policy](docs/safety.md), [citation policy](docs/sources.md), [exports](docs/exports.md), [launch runbook](docs/specs/public-launch.md) |
 | `examples/` | Minimal valid element record |
-| `tests/` | Catalog, claim verification, governance, MCP server, benchmark, and browser script regression tests |
+| `tests/` | Catalog, claim verification, review queue, MCP server, benchmark, and browser script regression tests |
 
 Generated directories (`docs/wiki/`, `dist-web/`, `web/public/data/`, `web/src/data/`) are git-ignored and rebuilt deterministically from `data/`.
 
