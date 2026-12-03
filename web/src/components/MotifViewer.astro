@@ -15,7 +15,7 @@ const formattedRange = length_range && /^\d+(?:\s*[-–]\s*\d+)?$/.test(String(l
   : length_range;
 ---
 {kind === 'none' && (
-  <p class="muted">No curated motif yet (<em>needs verification</em>). Empty beats a guessed pattern.</p>
+  <p class="muted">No sequence motif recorded.</p>
 )}
 {kind === 'text' && (
   <p><b>Motif note:</b> <span class="mono">{motif}</span></p>

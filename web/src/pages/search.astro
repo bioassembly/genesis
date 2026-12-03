@@ -123,7 +123,7 @@ const evTags: string[] = (m.topEvidence ?? []).map((x: any) => x.tag);
         {['L1','L2','L3','L4','L5','L6'].map((l) => <option value={l} selected={conf === l}>{l}</option>)}
       </select>
     </label>
-    <label>Epistemic status
+    <label>Consensus
       <select id="s-epistemic" name="epistemic">
         <option value="">Any</option>
         {epistemicOrder.map((s) => <option value={s} selected={epistemic === s}>{EPISTEMIC_LABELS[s] ?? s}</option>)}
@@ -214,7 +214,7 @@ const evTags: string[] = (m.topEvidence ?? []).map((x: any) => x.tag);
 
 <div class="callout">
   <b>Search syntax.</b> Space-separated terms combine with AND, matched as substrings across
-  identifiers, names, synonyms, record kinds, epistemic status, definitions, mechanisms, motifs,
+  identifiers, names, synonyms, record kinds, consensus, definitions, mechanisms, motifs,
   external cross-references (such as Sequence Ontology (SO), JASPAR, and Dfam identifiers), and citations.
 </div>
 
@@ -293,7 +293,7 @@ const evTags: string[] = (m.topEvidence ?? []).map((x: any) => x.tag);
         } else if (verif && verif.value === 'curator_reviewed') {
           emptyMsg.textContent = 'No records currently have human curator review recorded. Clear or change the verification filter to browse AI-assisted or unassessed records.';
         } else {
-          emptyMsg.textContent = 'No records match the current filters. Try broadening your query, clearing one or more facets (record kind, epistemic status, or verification), or searching by identifier (for example GENELEM:0001, SO:0000174, MA0108.3, or DF000000002).';
+          emptyMsg.textContent = 'No records match the current filters. Try broadening your query, clearing one or more filters (record kind, consensus, or verification), or searching by identifier (for example GENELEM:0001, SO:0000174, MA0108.3, or DF000000002).';
         }
       }
     }

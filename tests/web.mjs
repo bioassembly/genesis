@@ -535,6 +535,13 @@ test('built pages avoid middle dots, jammed badges, badge clutter, and expose ex
   const yy1 = readFileSync(new URL('element/GENELEM_0270/index.html', site), 'utf8');
   assert.ok(yy1.includes('https://jaspar.elixir.no/matrix/MA0095.2/'), 'YY1 page should link to live-verified JASPAR MA0095.2');
 
+  // Deduplicated organism display (never "Species (Species)") and plain empty-motif copy
+  const mar = readFileSync(new URL('element/GENELEM_0014/index.html', site), 'utf8');
+  assert.equal(mar.includes('(Homo sapiens, Mus musculus, Drosophila melanogaster)'), false, 'element page must not duplicate identical organism_examples and species_domain_applicability');
+  const enhancer = readFileSync(new URL('element/GENELEM_0008/index.html', site), 'utf8');
+  assert.equal(enhancer.includes('Empty beats a guessed pattern'), false, 'MotifViewer must not include slogan copy');
+  assert.ok(enhancer.includes('No sequence motif recorded.'));
+
   const llms = readFileSync(new URL('llms.txt', site), 'utf8');
   assert.equal(/\bgovernance\b/i.test(llms), false, 'llms.txt should avoid opaque governance jargon');
 });

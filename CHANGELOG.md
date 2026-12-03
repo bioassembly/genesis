@@ -2,6 +2,11 @@
 
 All notable changes, append-only.
 
+## [0.85.1] - 2026-12-03
+
+- Deduplicate `species_domain_applicability` against `organism_examples` on `web/src/pages/element/[id].astro` so element pages never repeat identical species names (such as `Escherichia coli (Escherichia coli)` across 236 records).
+- Replace preachy and opaque UI phrasing across `web/src/components/MotifViewer.astro` (remove `"Empty beats a guessed pattern."`), `web/src/pages/element/[id].astro`, `web/src/layouts/WikiLayout.astro`, `web/src/pages/index.astro`, and `web/src/pages/search.astro` (`Consensus` label instead of `Epistemic status`), with regression assertions in `tests/web.mjs`.
+
 ## [0.85.0] - 2026-12-03
 
 - Declutter web UI badges and fix missing inline spacing across `web/public/style.css`, `web/public/catalog-search.js`, `web/src/pages/index.astro`, `web/src/pages/search.astro`, `web/src/pages/categories.astro`, `web/src/pages/category/[cat].astro`, `web/src/pages/element/[id].astro`, `web/src/components/CitationList.astro`, and `web/src/components/MotifViewer.astro`: add missing `.badge.ok` styling, replace repeated `needs verification` yellow pills and redundant card/header/citation badges with calm inline status notes and flex spacing, fix missing link separators in `CitationList.astro`, and replace leftover `governance` wording in `web/src/pages/llms.txt.ts`.

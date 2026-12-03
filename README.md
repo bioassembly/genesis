@@ -106,7 +106,7 @@ If you use GENESIS in research, teaching, or software, please cite the release v
 **Plain text (American Psychological Association (APA) 7th edition):**
 
 ```text
-Bioassembly, & GENESIS contributors. (2026). GENESIS: Genomic element reference catalog (Version 0.85.0) [Data set]. GitHub. https://github.com/bioassembly/genesis
+Bioassembly, & GENESIS contributors. (2026). GENESIS: Genomic element reference catalog (Version 0.85.1) [Data set]. GitHub. https://github.com/bioassembly/genesis
 ```
 
 **BibTeX:**
@@ -116,10 +116,10 @@ Bioassembly, & GENESIS contributors. (2026). GENESIS: Genomic element reference 
   author       = {{Bioassembly} and {GENESIS contributors}},
   title        = {{GENESIS}: Genomic element reference catalog},
   year         = {2026},
-  version      = {0.85.0},
+  version      = {0.85.1},
   howpublished = {GitHub},
   url          = {https://github.com/bioassembly/genesis},
-  note         = {Version 0.85.0 [Data set]}
+  note         = {Version 0.85.1 [Data set]}
 }
 ```
 

@@ -82,6 +82,13 @@ const infoboxLength = el.length_range && /^\d+(?:\s*[-–]\s*\d+)?$/.test(String
   ? `${String(el.length_range).trim()} bp`
   : (el.length_range || 'not listed');
 const verif = el.verification ?? {};
+const orgExamples: string[] = (el.organism_examples ?? []).map((s: string) => String(s).trim()).filter(Boolean);
+const orgSeen = new Set(orgExamples.map((s: string) => s.toLowerCase()));
+const extraDomains: string[] = (el.species_domain_applicability ?? [])
+  .map((s: string) => String(s).trim())
+  .filter((s: string) => Boolean(s) && !orgSeen.has(s.toLowerCase()));
+const observedPrimary: string[] = orgExamples.length > 0 ? orgExamples : extraDomains;
+const observedScope: string[] = orgExamples.length > 0 ? extraDomains : [];
 const hasStructuredVerif = !flagged && (
   verif.claim_assessment !== 'unassessed'
   || verif.citation_metadata !== 'unchecked'
@@ -159,11 +166,11 @@ const hasStructuredVerif = !flagged && (
   <>
     <h2 id="sequence">Sequence / motif</h2>
     <MotifViewer motif={el.motif} length_range={el.length_range} />
-    {(el.organism_examples?.length > 0 || el.species_domain_applicability?.length > 0) && (
+    {(observedPrimary.length > 0) && (
       <p>
-        <b>Observed in:</b> {(el.organism_examples?.length ? el.organism_examples : el.species_domain_applicability).join(', ')}
-        {(el.organism_examples?.length > 0 && el.species_domain_applicability?.length > 0) && (
-          <span class="muted"> ({el.species_domain_applicability.join(', ')})</span>
+        <b>Observed in:</b> {observedPrimary.join(', ')}
+        {(observedScope.length > 0) && (
+          <span class="muted"> ({observedScope.join(', ')})</span>
         )}
       </p>
     )}
@@ -310,7 +317,7 @@ const hasStructuredVerif = !flagged && (
       <p class="muted">This record has a value for every field listed in its category coverage table.</p>
     ) : (
       <>
-        <p class="muted">Fields tracked for category {el.category} that are not yet curated on this record. Entries without primary sources stay blank by policy.</p>
+        <p class="muted">Fields tracked for category {el.category} without a curated entry yet.</p>
         <ul class="pill-list">{notCurated.map((f: string) => <li class="mono">{f.replace(/_/g, ' ')}</li>)}</ul>
         <p><a href={sitePath(`category/${el.category}`)}>Category {el.category} field coverage</a> across all {catName} records.</p>
       </>
