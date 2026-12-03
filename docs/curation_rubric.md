@@ -90,3 +90,41 @@ Before finalizing a curated non-sensitive record:
 5. **Live bibliographic check:** Verify every entry in `sources[]` against Europe PMC, Crossref, or an authoritative registry; record `kind`, `role`, `metadata_checked`, `checked_against`, and honest `source_access`.
 6. **Evidence tier check:** Confirm whether cited sources actually justify the assigned `confidence` tier and `experimental_evidence` tags; downgrade over-claimed tiers and keep `L6` when evidence is insufficient.
 7. **Live cross-reference and limitations check:** Verify applicable `xrefs[]` with exact SKOS-aligned `relation`, record at least one concrete biological caveat or unresolved uncertainty in `verification.limitations`, and document unsuccessful checks honestly rather than forcing completion.
+
+## 6. Structured claim proposal and verification workflow
+
+Both artificial intelligence (AI) agents and human curators can submit structured additions, updates, scientific disputes, or review sign-offs using the versioned JavaScript Object Notation (JSON) envelope defined in `schema/claim_proposal.schema.json` (`schema_version: "1.0.0"`).
+
+### Proposal envelope essentials
+
+Each proposal declares:
+- `claim_type`: `new_element`, `update_record`, `dispute_record`, or `annotation_review`.
+- `claimant`: claimant identifier, display name, and `mode` (`agent_assisted` or `human`), plus optional affiliation or model metadata.
+- `target_id` (for existing `GENELEM:xxxx` records) with `proposed_changes` (partial patch) or `proposed_element` (full record for `new_element` or full replacement), plus optional top-level `sources`, `xrefs`, `verification`, `limitations`, and `dispute` fields.
+
+### Deterministic verification and anti-fabrication gates
+
+Run the standard-library Command-Line Interface (CLI) `scripts/verify_claims.py` before accepting any proposal or curation batch:
+
+```bash
+python3 scripts/verify_claims.py proposal.json
+python3 scripts/verify_claims.py --catalog --migrated-only
+```
+
+Deterministic mode makes zero network calls (safe for Continuous Integration (CI)) and produces a structured JSON verification report covering:
+1. **Schema compliance:** validates the proposal envelope against `schema/claim_proposal.schema.json` and the materialized candidate record against `schema/element.schema.json` and `schema/public_record.schema.json`.
+2. **Fail-closed safety boundary:** runs `catalog.flagged_boundary_errors`, blocks removal of existing `safety_flags`, rejects withheld fields or restricted content patterns in proposal prose on flagged records, and always renders `candidate_public_preview` through `catalog.public_projection`.
+3. **Rubric and verification consistency:** enforces taxonomy placement, `catalog.evidence_review_reasons`, `catalog.verification_errors`, epistemic compatibility (disputed claims cannot claim `L1`; `L5` cannot claim `established`), canonical PubMed Identifier (PMID), PubMed Central Identifier (PMCID), Digital Object Identifier (DOI), Sequence Ontology (SO), JASPAR, Dfam, and Rfam identifier syntax, real calendar dates, and typography rules.
+4. **Anti-fabrication enforcement:** rejects `agent_assisted` proposals that self-approve `expert_review: "reviewed"`, set `claim_assessment: "curator_reviewed"`, or clear `needs_verification: false`, and rejects automated or placeholder identities in human reviewer fields.
+5. **Review-risk classification:** assigns each proposal a human-oversight tier: `P0` (`critical`) for any safety-flagged record, `P1` (`high`) for anti-fabrication failures, live mismatches, schema errors, disputes, new element classes, or `L1` promotions, `P2` (`medium`) for clean `agent_assisted` or `needs_verification: true` updates, and `P3` (`low`) for clean human-verified updates with zero warnings.
+
+### Optional live registry cross-checks
+
+Pass `--live` outside deterministic CI to cross-check `PMID`, `PMCID`, `DOI`, `SO`, `JASPAR`, `Dfam`, and `Rfam` entries over Internet Protocol version 4 (IPv4) against Europe PMC, National Center for Biotechnology Information (NCBI) PubMed, Crossref, European Bioinformatics Institute (EBI) Ontology Lookup Service (OLS4), JASPAR, Dfam, and Rfam APIs:
+
+```bash
+python3 scripts/verify_claims.py proposal.json --live
+```
+
+Live checks detect missing identifiers, publication-year mismatches, obsolete SO terms, and label drift while skipping outbound queries for safety-flagged records.
+
