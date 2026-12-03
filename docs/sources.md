@@ -14,7 +14,7 @@ No invented citations. Every factual claim falls in one tier:
 
 Preferred sources: Sequence Ontology (Ontobee/OLS), JASPAR API, GENCODE, ENCODE,
 RefSeq, Rfam, Dfam, ClinVar. iGEM/Addgene pages need verification (no stable API).
-Dfam API endpoint unconfirmed — do not assert DF IDs without checking.
+Dfam API endpoint unconfirmed: do not assert DF IDs without checking.
 
 ## v0.9.0 verification sweep (2026-09-06, researcher lanes + spot API checks)
 
@@ -58,7 +58,7 @@ Dfam API endpoint unconfirmed — do not assert DF IDs without checking.
   Sorek 2007 RNA (not Genome Res); Zhang 2003 reattributed to Balakirev/Ayala.
 - NOT_FOUND, stamp removed (8): Prabhakar 2006 (dropped from HAR record);
   Hinnebusch 2014, Presnyak 2015, Cech 1990, Roca 2013, Wong 2016, Hernandez 2001,
-  Kutach 2000 — claim text kept, marked `citation needs verification`.
+  Kutach 2000: claim text kept, marked `citation needs verification`.
 - Rules: `basis_refs` (PMID) added to CHROM.01, 3D.01, SPLICE.01. Journal-only
   corrections did not change rule formulas.
 - Remaining flagged (by design): L3 prediction-only, L4 weak, L5 disputed
