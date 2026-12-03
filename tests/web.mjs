@@ -169,3 +169,59 @@ test('SEO metadata, hyperlinked breadcrumbs, motif labels, and sitemap.xml are b
   assert.ok(sitemap.includes('element/GENELEM_0001'));
   assert.ok(sitemap.includes(`<lastmod>${meta.dateReleased}</lastmod>`));
 });
+
+test('llms.txt agent discovery file is built with live counts, endpoints, MCP tools, and clean typography', () => {
+  const llms = readFileSync(new URL('llms.txt', site), 'utf8');
+  assert.ok(llms.startsWith('# GENESIS (Bioassembly)'));
+  assert.ok(llms.includes(`version ${meta.version}`));
+  assert.ok(llms.includes(`${meta.count} genomic element classes`));
+  assert.ok(llms.includes(`${meta.safetyFlagged} safety-flagged records`));
+  assert.ok(llms.includes(`${root}data/api.json`));
+  assert.ok(llms.includes(`${root}data/registry.json`));
+  assert.ok(llms.includes(`${root}data/context.jsonld`));
+  assert.ok(llms.includes(`${root}data/taxonomy.json`));
+  assert.ok(llms.includes('scripts/mcp_server.py'));
+  for (const tool of [
+    'search_elements',
+    'get_element',
+    'scan_motifs',
+    'verify_claim_proposal',
+    'get_review_queue',
+  ]) {
+    assert.ok(llms.includes(tool), `llms.txt should document MCP tool ${tool}`);
+  }
+  assert.equal(llms.includes('\u2014'), false, 'llms.txt must not contain em dashes');
+  assert.equal(llms.includes(' \u00b7 '), false, 'llms.txt must not contain middot separators');
+});
+
+test('data/context.jsonld maps all public record fields to Schema.org, SKOS, and PROV-O', () => {
+  const contextDoc = JSON.parse(readFileSync(new URL('data/context.jsonld', site), 'utf8'));
+  const publicSchema = JSON.parse(
+    readFileSync(new URL('../schema/public_record.schema.json', import.meta.url), 'utf8')
+  );
+  const apiManifest = JSON.parse(readFileSync(new URL('data/api.json', site), 'utf8'));
+  const ctx = contextDoc['@context'];
+
+  assert.equal(contextDoc['schema:version'], meta.version);
+  assert.equal(contextDoc['schema:dateModified'], meta.dateReleased);
+  assert.equal(ctx['@version'], 1.1);
+  assert.equal(ctx.schema, 'https://schema.org/');
+  assert.equal(ctx.skos, 'http://www.w3.org/2004/02/skos/core#');
+  assert.equal(ctx.prov, 'http://www.w3.org/ns/prov#');
+  assert.equal(ctx.GenomicElement, 'schema:BioChemEntity');
+  assert.equal(ctx.sources['@id'], 'prov:hadPrimarySource');
+  assert.equal(ctx.verification['@id'], 'prov:wasGeneratedBy');
+  assert.equal(ctx.revisions['@id'], 'prov:wasRevisionOf');
+  assert.equal(ctx.xrefs['@context'].exact, 'skos:exactMatch');
+  assert.equal(ctx.xrefs['@context'].broad, 'skos:broadMatch');
+  assert.equal(ctx.xrefs['@context'].narrow, 'skos:narrowMatch');
+  assert.equal(ctx.xrefs['@context'].related, 'skos:relatedMatch');
+
+  for (const prop of Object.keys(publicSchema.properties)) {
+    assert.ok(Object.prototype.hasOwnProperty.call(ctx, prop), `context.jsonld missing ${prop}`);
+  }
+  assert.ok(
+    apiManifest.endpoints.some((entry) => entry.path === `${root}data/context.jsonld`),
+    'api.json should publish data/context.jsonld endpoint'
+  );
+});

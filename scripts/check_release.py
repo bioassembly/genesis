@@ -8,8 +8,8 @@ from pathlib import Path
 from catalog import ROOT, parse_taxonomy, public_projection, release_version
 from schema_checks import schema_errors
 
-PUBLIC_ASSETS = {"favicon.svg", "style.css", "robots.txt", "catalog-search.js", "sitemap.xml"}
-DATA_FILES = {"api.json", "context_packs.json", "meta.json", "registry.json", "taxonomy.json"}
+PUBLIC_ASSETS = {"favicon.svg", "style.css", "robots.txt", "catalog-search.js", "sitemap.xml", "llms.txt"}
+DATA_FILES = {"api.json", "context.jsonld", "context_packs.json", "meta.json", "registry.json", "taxonomy.json"}
 
 
 def main():
@@ -41,6 +41,26 @@ def main():
     prefix = meta["base"].rstrip("/") + "/data/"
     expected_endpoints = {prefix + name for name in DATA_FILES | {"records/GENELEM_xxxx.json"}}
     expect({value["path"] for value in manifest["endpoints"]} == expected_endpoints, "invalid published endpoints")
+
+    context_path = dist / "data/context.jsonld"
+    if context_path.is_file():
+        context_doc = json.loads(context_path.read_text(encoding="utf-8"))
+        ctx = context_doc.get("@context")
+        expect(context_doc.get("schema:version") == version, "context.jsonld version differs from citation")
+        expect(isinstance(ctx, dict) and ctx.get("@version") == 1.1, "context.jsonld must declare JSON-LD 1.1 @context")
+        if isinstance(ctx, dict):
+            expect(ctx.get("schema") == "https://schema.org/", "context.jsonld missing schema.org prefix")
+            expect(ctx.get("skos") == "http://www.w3.org/2004/02/skos/core#", "context.jsonld missing SKOS prefix")
+            expect(ctx.get("prov") == "http://www.w3.org/ns/prov#", "context.jsonld missing PROV-O prefix")
+            missing_terms = sorted(set(schema["properties"]) - set(ctx))
+            expect(not missing_terms, f"context.jsonld missing public record fields: {', '.join(missing_terms)}")
+
+    llms_path = dist / "llms.txt"
+    if llms_path.is_file():
+        llms_text = llms_path.read_text(encoding="utf-8")
+        expect(version in llms_text, "llms.txt missing current release version")
+        expect("data/context.jsonld" in llms_text and "data/api.json" in llms_text, "llms.txt missing core data endpoints")
+        expect("\u2014" not in llms_text and " \u00b7 " not in llms_text, "llms.txt contains disallowed typography")
 
     expected = PUBLIC_ASSETS | {"404.html", "index.html"}
     expected.update(
