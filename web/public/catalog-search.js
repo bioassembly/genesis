@@ -153,8 +153,14 @@
   }
 
   function badges(entry) {
-    return (entry.needs_verification ? ' <span class="badge nv">needs verification</span>' : '')
-      + ((entry.safety_flags || []).length ? ' <span class="badge safe">Reference only</span>' : '');
+    var out = '';
+    if ((entry.safety_flags || []).length) {
+      out += ' <span class="badge safe">Reference only</span>';
+    }
+    if (entry.needs_verification) {
+      out += ' <span class="status-note">(needs verification)</span>';
+    }
+    return out;
   }
 
   function renderRow(base, entry, pinState) {

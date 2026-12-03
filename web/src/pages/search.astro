@@ -186,7 +186,11 @@ const evTags: string[] = (m.topEvidence ?? []).map((x: any) => x.tag);
       {elsShown.map((e: any) => (
         <tr>
           <td class="mono"><a href={sitePath(`element/${e.id.replace(':', '_')}`)}>{e.id}</a></td>
-          <td><a href={sitePath(`element/${e.id.replace(':', '_')}`)}>{e.name}</a>{e.needs_verification && <span class="badge nv">needs verification</span>}{(e.safety_flags?.length > 0) && <span class="badge safe">Reference only</span>}</td>
+          <td>
+            <a href={sitePath(`element/${e.id.replace(':', '_')}`)}>{e.name}</a>
+            {(e.safety_flags?.length > 0) && <>{' '}<span class="badge safe">Reference only</span></>}
+            {e.needs_verification && <>{' '}<span class="status-note">(needs verification)</span></>}
+          </td>
           <td>{e.category}</td>
           <td><span class={`badge conf-${e.confidence}`}>{e.confidence}</span></td>
           <td>{e.biological_role || e.definition || 'Pending annotation'}</td>

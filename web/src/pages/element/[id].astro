@@ -17,6 +17,7 @@ import {
   SOURCE_KIND_LABELS,
   SOURCE_ROLE_LABELS,
   XREF_RELATION_LABELS,
+  externalSearchLinks,
   parseDatabaseLinks,
   soUrl,
   sourceUrl,
@@ -105,7 +106,7 @@ const hasStructuredVerif = !flagged && (
   <tr><th>Category</th><td><a href={sitePath(`category/${el.category}`)}>{el.category}: {catName}</a><br /><span class="muted">{(el.subcategory || '').replace(/_/g, ' ')}</span></td></tr>
   <tr><th>Record kind</th><td>{RECORD_KIND_LABELS[el.record_kind] ?? el.record_kind ?? 'Unclassified'}</td></tr>
   <tr><th>Consensus</th><td>{EPISTEMIC_LABELS[el.epistemic_status] ?? el.epistemic_status ?? 'Unreviewed'}</td></tr>
-  <tr><th>Confidence</th><td><span class={`badge conf-${el.confidence}`}>{el.confidence}</span>{el.needs_verification && <span class="badge nv">needs verification</span>}</td></tr>
+  <tr><th>Confidence</th><td><span class={`badge conf-${el.confidence}`}>{el.confidence}</span></td></tr>
   <tr><th>Function</th><td>{el.biological_role || 'not listed'}</td></tr>
   <tr><th>Motif</th><td class="mono">{flagged ? 'Withheld' : (el.motif || 'not listed')}</td></tr>
   <tr><th>Typical length</th><td>{flagged ? 'Withheld' : infoboxLength}</td></tr>
@@ -113,13 +114,13 @@ const hasStructuredVerif = !flagged && (
 </table>
 
 <h1>{el.name}</h1>
-<p>
+<div class="meta-line">
   <span class={`badge conf-${el.confidence}`}>{el.confidence}</span>
-  {el.needs_verification && <span class="badge nv">needs verification</span>}
-  {flagged && <span class="badge safe">Reference only</span>}
-  {(el.synonyms?.length > 0) && <span class="muted">aka {el.synonyms.join('; ')}</span>}
-  {(el.abbreviations?.length > 0) && <span class="muted">abbreviated {el.abbreviations.join(', ')}</span>}
-</p>
+  {flagged && <>{' '}<span class="badge safe">Reference only</span></>}
+  {el.needs_verification && <>{' '}<span class="status-note warn">Needs verification</span></>}
+  {(el.synonyms?.length > 0) && <>{' '}<span class="muted">Also known as: {el.synonyms.join('; ')}</span></>}
+  {(el.abbreviations?.length > 0) && <>{' '}<span class="muted">Abbreviated: {el.abbreviations.join(', ')}</span></>}
+</div>
 <p class="lede" set:html={annotate(el.definition || 'Definition pending curation (needs verification).')} />
 
 {flagged && (
@@ -172,9 +173,8 @@ const hasStructuredVerif = !flagged && (
 <h2 id="evidence">Evidence &amp; confidence</h2>
 {el.evidence_review_pending && <p class="callout warn">Evidence tier pending review.</p>}
 <p>
-  <span class={`badge conf-${el.confidence}`}>{el.confidence}</span>
+  <span class={`badge conf-${el.confidence}`}>{el.confidence}</span>{' '}
   <span>{EVIDENCE_TIER_LABELS[el.confidence] ?? 'Assigned curation tier'}</span>
-  {el.needs_verification && <span class="badge nv">needs verification</span>}
 </p>
 {(el.experimental_evidence?.length > 0) ? (
   <ul class="pill-list">{el.experimental_evidence.map((t: string) => <li>{t}</li>)}</ul>
@@ -190,7 +190,7 @@ const hasStructuredVerif = !flagged && (
         <tr>
           <th>Citation metadata</th>
           <td>
-            <span class={`badge ${verif.citation_metadata === 'verified' ? 'ok' : 'nv'}`}>{verif.citation_metadata}</span>
+            <span class={`status-note ${verif.citation_metadata === 'verified' ? 'ok' : 'warn'}`}>{verif.citation_metadata}</span>
             {verif.citation_metadata_checked && <span class="muted"> (checked {verif.citation_metadata_checked})</span>}
           </td>
         </tr>
@@ -211,7 +211,7 @@ const hasStructuredVerif = !flagged && (
         <tr>
           <th>External mappings</th>
           <td>
-            <span class={`badge ${verif.xref_mapping === 'verified' ? 'ok' : ''}`}>{String(verif.xref_mapping ?? 'unchecked').replace(/_/g, ' ')}</span>
+            <span class={`status-note ${verif.xref_mapping === 'verified' ? 'ok' : ''}`}>{String(verif.xref_mapping ?? 'unchecked').replace(/_/g, ' ')}</span>
             {verif.xref_mapping_checked && <span class="muted"> (checked {verif.xref_mapping_checked})</span>}
           </td>
         </tr>
@@ -237,7 +237,7 @@ const hasStructuredVerif = !flagged && (
   <>
     <h2 id="revisions">Revision history</h2>
     <ul class="ref-list">
-      {el.revisions.map((r: any) => <li><span class="mono">{r.date}</span>{r.release && <> <span class="badge">{r.release}</span></>} {r.note}</li>)}
+      {el.revisions.map((r: any) => <li><span class="mono">{r.date}</span>{r.release && <span class="muted"> ({r.release})</span>} {r.note}</li>)}
     </ul>
   </>
 )}
@@ -259,8 +259,8 @@ const hasStructuredVerif = !flagged && (
             <td>{XREF_RELATION_LABELS[x.relation] ?? x.relation}</td>
             <td>
               {x.verified_date
-                ? <><span class="badge ok">verified {x.verified_date}</span> <span class="muted">({x.checked_against})</span></>
-                : <span class="badge nv">unverified</span>}
+                ? <><span class="status-note ok">verified {x.verified_date}</span> <span class="muted">({x.checked_against})</span></>
+                : <span class="status-note warn">unverified</span>}
             </td>
           </tr>
         );
@@ -291,8 +291,16 @@ const hasStructuredVerif = !flagged && (
           );
         })}
       </dl>
-    ) : (verif.xref_mapping !== 'not_applicable' && <p class="muted">No database links curated.</p>)}
+    ) : (verif.xref_mapping !== 'not_applicable' && <p class="muted">No database links curated yet.</p>)}
   </>
+)}
+{!flagged && (
+  <div class="ext-links" aria-label="Search external databases">
+    <span class="muted">Search external databases:</span>
+    {externalSearchLinks(el.name).map((item) => (
+      <a href={item.href} target="_blank" rel="noopener">{item.label}</a>
+    ))}
+  </div>
 )}
 
 {!flagged && (
@@ -343,11 +351,12 @@ const hasStructuredVerif = !flagged && (
           <li>
             <span>{s.citation}</span>{' '}
             {href ? <a class="mono" href={href} target="_blank" rel="noopener">{s.id}</a> : (s.id !== 'unindexed' && <span class="mono">{s.id}</span>)}{' '}
-            <span class="badge">{SOURCE_KIND_LABELS[s.kind] ?? s.kind}</span>{' '}
-            <span class="muted">({SOURCE_ROLE_LABELS[s.role] ?? s.role})</span>{' '}
-            {s.metadata_checked
-              ? <span class="badge ok">metadata checked {s.metadata_checked} ({s.checked_against})</span>
-              : <span class="badge nv">metadata unchecked</span>}
+            <span class="muted">
+              ({SOURCE_KIND_LABELS[s.kind] ?? s.kind}, {SOURCE_ROLE_LABELS[s.role] ?? s.role};{' '}
+              {s.metadata_checked
+                ? `metadata checked ${s.metadata_checked}, ${s.checked_against}`
+                : 'metadata unchecked'})
+            </span>
           </li>
         );
       })}

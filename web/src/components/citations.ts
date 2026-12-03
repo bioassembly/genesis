@@ -54,11 +54,47 @@ export function sourceUrl(id: string): string | null {
 
 export function xrefUrl(x: { db: string; id: string; verified_date?: string }): string | null {
   if (!x.verified_date) return null;
-  if (x.db === 'SO' && /^SO:\d{7}$/.test(x.id)) return soUrl(x.id.slice(3));
-  if (x.db === 'JASPAR' && /^MA\d{4}(?:\.\d+)?$/.test(x.id)) return jasparUrl(x.id.slice(2));
-  if (x.db === 'Dfam' && /^DF\d{9}$/.test(x.id)) return dfamUrl(x.id);
-  if (x.db === 'Rfam' && /^RF\d{5}$/.test(x.id)) return `https://rfam.org/family/${x.id}`;
+  const id = String(x.id || '').trim();
+  if (x.db === 'SO' && /^SO:\d{7}$/.test(id)) return soUrl(id.slice(3));
+  if (x.db === 'JASPAR' && /^MA\d{4}(?:\.\d+)?$/.test(id)) return jasparUrl(id.slice(2));
+  if (x.db === 'Dfam' && /^DF\d{9}$/.test(id)) return dfamUrl(id);
+  if (x.db === 'Rfam' && /^RF\d{5}$/.test(id)) return `https://rfam.org/family/${id}`;
+  if (x.db === 'miRBase') {
+    if (/^MI\d+$/.test(id)) return `https://www.mirbase.org/hairpin/${id}`;
+    if (/^MIMAT\d+$/.test(id)) return `https://www.mirbase.org/mature/${id}`;
+    return `https://www.mirbase.org/results/?query=${encodeURIComponent(id)}`;
+  }
+  if (x.db === 'Ensembl' && /^ENS[A-Z]*[0-9]+(?:\.\d+)?$/.test(id)) return `https://www.ensembl.org/id/${encodeURIComponent(id)}`;
+  if (x.db === 'GENCODE' && /^ENS[A-Z]*[0-9]+(?:\.\d+)?$/.test(id)) return `https://www.ensembl.org/id/${encodeURIComponent(id)}`;
+  if (x.db === 'RefSeq' && /^[A-Z]{2}_\d+(?:\.\d+)?$/.test(id)) return `https://www.ncbi.nlm.nih.gov/nuccore/${encodeURIComponent(id)}`;
+  if (x.db === 'ClinVar' && /^(?:VCV)?\d+$/.test(id)) return `https://www.ncbi.nlm.nih.gov/clinvar/variation/${encodeURIComponent(id.replace(/^VCV0*/, ''))}/`;
+  if (x.db === 'ENCODE' && /^ENC[A-Z]{2}\d+[A-Z0-9]+$/.test(id)) return `https://www.encodeproject.org/${encodeURIComponent(id)}/`;
+  if (x.db === 'RegulonDB' && id) return `https://regulondb.ccg.unam.mx/search?term=${encodeURIComponent(id)}`;
+  if (x.db === 'SGD' && /^S\d{9}$/.test(id)) return `https://www.yeastgenome.org/locus/${encodeURIComponent(id)}`;
+  if (x.db === 'iGEM' && /^BBa_[A-Za-z0-9_]+$/.test(id)) return `https://parts.igem.org/Part:${encodeURIComponent(id)}`;
+  if (x.db === 'Addgene' && /^\d+$/.test(id)) return `https://www.addgene.org/${encodeURIComponent(id)}/`;
+  if (x.db === 'DoriC' && /^ORI\d+$/.test(id)) return `https://tubic.org/doric/public/index.php/information/bacteria/${encodeURIComponent(id)}`;
+  if (x.db === 'IMGT' && id) return 'https://www.imgt.org/IMGTrepertoire/';
   return null;
+}
+
+export interface ExternalSearchLink {
+  label: string;
+  href: string;
+}
+
+/** Build live search links to established external databases for non-flagged element classes. */
+export function externalSearchLinks(name: string): ExternalSearchLink[] {
+  const clean = String(name || '').replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim() || String(name || '').trim();
+  const q = encodeURIComponent(clean);
+  return [
+    { label: 'Sequence Ontology (OLS4)', href: `https://www.ebi.ac.uk/ols4/search?q=${q}&ontology=so` },
+    { label: 'Europe PMC', href: `https://europepmc.org/search?query=${q}` },
+    { label: 'JASPAR', href: `https://jaspar.elixir.no/search?q=${q}` },
+    { label: 'Rfam', href: `https://rfam.org/search?q=${q}` },
+    { label: 'Dfam', href: `https://dfam.org/browse?name_prefix=${q}` },
+    { label: 'NCBI Gene', href: `https://www.ncbi.nlm.nih.gov/gene/?term=${q}` },
+  ];
 }
 
 export const RECORD_KIND_LABELS: Record<string, string> = {
@@ -135,7 +171,7 @@ export interface DatabaseLinkItem {
   href: string | null;
 }
 
-/** Split semicolon-delimited database mappings and link only verified JASPAR or Dfam accessions. */
+/** Split semicolon-delimited database mappings and link only verified external accessions. */
 export function parseDatabaseLinks(value: string): DatabaseLinkItem[] {
   return String(value || '')
     .split(';')
@@ -143,10 +179,19 @@ export function parseDatabaseLinks(value: string): DatabaseLinkItem[] {
     .filter(Boolean)
     .map((text) => {
       const verified = /\bverified \d{4}-\d{2}-\d{2}\b/.test(text);
-      const jaspar = verified ? text.match(/\bJASPAR:MA(\d{4}(?:\.\d+)?)\b/) : null;
+      if (!verified) return { text, href: null };
+      const jaspar = text.match(/\bJASPAR:MA(\d{4}(?:\.\d+)?)\b/);
       if (jaspar) return { text, href: jasparUrl(jaspar[1]) };
-      const dfam = verified ? text.match(/\bDfam:(DF\d{9})\b/) : null;
+      const dfam = text.match(/\bDfam:(DF\d{9})\b/);
       if (dfam) return { text, href: dfamUrl(dfam[1]) };
+      const rfam = text.match(/\bRfam:(RF\d{5})\b/);
+      if (rfam) return { text, href: `https://rfam.org/family/${rfam[1]}` };
+      const mir = text.match(/\bmiRBase:(MI(?:MAT)?\d+)\b/);
+      if (mir) return { text, href: xrefUrl({ db: 'miRBase', id: mir[1], verified_date: '2026-01-01' }) };
+      const ens = text.match(/\b(?:Ensembl|GENCODE):(ENS[A-Z]*\d+(?:\.\d+)?)\b/);
+      if (ens) return { text, href: `https://www.ensembl.org/id/${encodeURIComponent(ens[1])}` };
+      const refseq = text.match(/\bRefSeq:([A-Z]{2}_\d+(?:\.\d+)?)\b/);
+      if (refseq) return { text, href: `https://www.ncbi.nlm.nih.gov/nuccore/${encodeURIComponent(refseq[1])}` };
       return { text, href: null };
     });
 }

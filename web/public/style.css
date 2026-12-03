@@ -65,12 +65,19 @@ a:visited { color: var(--link-visited); }
 .foot { border-top: 1px solid var(--line); padding: 1.2rem; color: var(--muted); font-size: 0.85rem; text-align: center; }
 
 /* ---------- generic ---------- */
-.badge { display: inline-block; padding: 0.06rem 0.55rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.78rem; background: var(--panel); margin-right: 0.3rem; color: var(--muted); font-weight: 400; white-space: nowrap; vertical-align: middle; }
-.badge.conf-L1 { background: var(--ok-bg); border-color: #c3cba4; color: #4f6639; }
+.badge { display: inline-block; padding: 0.06rem 0.55rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.78rem; background: var(--panel); color: var(--muted); font-weight: 400; white-space: nowrap; vertical-align: middle; line-height: 1.45; }
+.badge.ok, .badge.conf-L1 { background: var(--ok-bg); border-color: #c3cba4; color: #4f6639; }
 .badge.conf-L2 { background: #efe6d2; border-color: #d5c5a3; color: #6d5b41; }
 .badge.conf-L5, .badge.conf-L6 { background: var(--warn-bg); border-color: #dfc48c; color: var(--warn); }
 .badge.nv { background: var(--warn-bg); border-color: #dfc48c; color: var(--warn); }
 .badge.safe { background: var(--danger-bg); border-color: #d9a892; color: var(--danger); }
+.status-note { color: var(--muted); font-size: 0.84rem; white-space: nowrap; }
+.status-note.warn { color: var(--warn); }
+.status-note.ok { color: var(--ok); }
+.meta-line { display: flex; flex-wrap: wrap; gap: 0.35rem 0.7rem; align-items: center; margin: 0.45rem 0 0.9rem; }
+.ext-links { display: flex; flex-wrap: wrap; gap: 0.4rem 0.55rem; align-items: center; margin: 0.75rem 0 1rem; font-size: 0.88rem; }
+.ext-links a { display: inline-block; padding: 0.14rem 0.6rem; border: 1px solid var(--line); border-radius: 6px; background: #fffdf8; text-decoration: none; }
+.ext-links a:hover, .ext-links a:focus-visible { border-color: var(--accent); background: var(--panel); text-decoration: underline; }
 .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0.6rem 0; }
 table.wikitable { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
 table.wikitable th, table.wikitable td { border: 1px solid var(--line); padding: 0.42rem 0.65rem; text-align: left; vertical-align: top; }

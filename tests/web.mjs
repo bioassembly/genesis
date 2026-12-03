@@ -489,3 +489,43 @@ test('downloads page documents version compatibility, SHA-256 checksums, and cur
   assert.ok(css.includes('@media (max-width: 640px)'));
   assert.ok(css.includes('.table-wrap table.wikitable'));
 });
+
+test('built pages avoid middle dots, jammed badges, badge clutter, and expose external database search safely', () => {
+  const css = readFileSync(new URL('style.css', site), 'utf8');
+  assert.ok(css.includes('.badge.ok'), 'style.css must style .badge.ok');
+  assert.ok(css.includes('.meta-line'), 'style.css must style .meta-line');
+  assert.ok(css.includes('.ext-links'), 'style.css must style .ext-links');
+
+  const routes = [
+    'index.html',
+    'search/index.html',
+    'categories/index.html',
+    'category/C/index.html',
+    'element/GENELEM_0001/index.html',
+    'element/GENELEM_0410/index.html',
+    'about/index.html',
+    'stats/index.html',
+  ];
+  for (const route of routes) {
+    const html = readFileSync(new URL(route, site), 'utf8');
+    assert.equal(html.includes('\u00b7'), false, `${route} must not contain middle dots`);
+    assert.equal(html.includes('&middot;'), false, `${route} must not contain &middot;`);
+    assert.equal(/<\/a><span class="(?:badge|status-note)/.test(html), false, `${route} must separate links from status labels`);
+    assert.equal(/<\/span><span class="(?:badge|status-note)/.test(html), false, `${route} must separate adjacent badges/status labels`);
+  }
+
+  const tata = readFileSync(new URL('element/GENELEM_0001/index.html', site), 'utf8');
+  assert.equal((tata.match(/class="badge nv"/g) || []).length, 0, 'element page should not repeat yellow nv pill badges');
+  assert.ok(tata.includes('Search external databases:'));
+  assert.ok(tata.includes('https://www.ebi.ac.uk/ols4/search?q='));
+  assert.ok(tata.includes('https://jaspar.elixir.no/search?q='));
+  assert.ok(tata.includes('https://rfam.org/search?q='));
+  assert.ok(tata.includes('https://dfam.org/browse?name_prefix='));
+
+  const flagged = readFileSync(new URL('element/GENELEM_0410/index.html', site), 'utf8');
+  assert.equal(flagged.includes('Search external databases:'), false, 'safety-flagged page must not render external database search links');
+  assert.ok(flagged.includes('Reference only'));
+
+  const llms = readFileSync(new URL('llms.txt', site), 'utf8');
+  assert.equal(/\bgovernance\b/i.test(llms), false, 'llms.txt should avoid opaque governance jargon');
+});

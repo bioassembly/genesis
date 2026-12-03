@@ -42,8 +42,7 @@ function confMix(c: string): Record<string, number> {
       <div class="card">
         <h3><a href={sitePath(`category/${c}`)}>{c}: {g?.title ?? (t?.name ?? c).replace(/_/g, ' ')}</a></h3>
         <p>{g?.blurb ?? ''}</p>
-        <p><span class="badge">{m.byCat?.[c] ?? 0} elements</span>
-        <span class="muted">{(t?.subclasses ?? []).length} subclasses</span></p>
+        <p class="muted">{m.byCat?.[c] ?? 0} elements, {(t?.subclasses ?? []).length} subclasses</p>
         <p class="muted">{['L1','L2','L3','L4','L5','L6'].filter((l) => mix[l]).map((l) => `${l}: ${mix[l]}`).join(', ')}</p>
       </div>
     );

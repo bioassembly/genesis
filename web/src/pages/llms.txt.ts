@@ -56,7 +56,7 @@ export const GET: APIRoute = ({ site }) => {
     '- Local standard input/output (stdio) MCP server: `python3 scripts/mcp_server.py` implementing JavaScript Object Notation Remote Procedure Call (JSON-RPC) 2.0 (`initialize`, `tools/list`, `tools/call`, `ping`).',
     '- Safe read-only and verification MCP tools (all routed through `catalog.public_projection`): `search_elements`, `get_element`, `scan_motifs`, `verify_claim_proposal`, and `get_review_queue`.',
     '- Offline claim proposal verifier Command-Line Interface (CLI): `python3 scripts/verify_claims.py <proposal.json>`.',
-    '- Risk-stratified governance review queue CLI: `python3 scripts/audit_governance.py --format json`.',
+    '- Risk-stratified review queue CLI: `python3 scripts/audit_governance.py --format json`.',
     '- Deterministic verification and calibration benchmark CLI (pre-expert-review testbed): `python3 scripts/eval_benchmark.py --export-tasks` and `python3 scripts/eval_benchmark.py --score <predictions.json>` (epistemic status, SKOS relation, citation fidelity, and fail-closed safety boundary tasks routed through `catalog.public_projection`).',
     '',
     '## Taxonomy domains',

@@ -18,7 +18,7 @@ const formattedRange = length_range && /^\d+(?:\s*[-–]\s*\d+)?$/.test(String(l
   <p class="muted">No curated motif yet (<em>needs verification</em>). Empty beats a guessed pattern.</p>
 )}
 {kind === 'text' && (
-  <p><span class="badge">motif note</span> <span class="mono">{motif}</span></p>
+  <p><b>Motif note:</b> <span class="mono">{motif}</span></p>
 )}
 {kind === 'iupac' && (
   <div>

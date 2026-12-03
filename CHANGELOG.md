@@ -2,6 +2,11 @@
 
 All notable changes, append-only.
 
+## [0.85.0] - 2026-12-03
+
+- Declutter web UI badges and fix missing inline spacing across `web/public/style.css`, `web/public/catalog-search.js`, `web/src/pages/index.astro`, `web/src/pages/search.astro`, `web/src/pages/categories.astro`, `web/src/pages/category/[cat].astro`, `web/src/pages/element/[id].astro`, `web/src/components/CitationList.astro`, and `web/src/components/MotifViewer.astro`: add missing `.badge.ok` styling, replace repeated `needs verification` yellow pills and redundant card/header/citation badges with calm inline status notes and flex spacing, fix missing link separators in `CitationList.astro`, and replace leftover `governance` wording in `web/src/pages/llms.txt.ts`.
+- Expand external database link builders in `web/src/components/citations.ts` across all 16 schema databases (`SO`, `JASPAR`, `Dfam`, `Rfam`, `miRBase`, `Ensembl`, `RefSeq`, `ClinVar`, `ENCODE`, `RegulonDB`, `SGD`, `iGEM`, `Addgene`, `GENCODE`, `DoriC`, `IMGT`) and add a clear, non-flagged "Search external databases" bar on standard element pages linking directly to EBI OLS4 Sequence Ontology, Europe PMC, JASPAR, Rfam, Dfam, and NCBI Gene (strictly omitted on safety-flagged annotation-only records), with regression assertions in `tests/web.mjs`.
+
 ## [0.84.0] - 2026-12-03
 
 - Cut the `v0.84.0` pre-launch release (`date-released: 2026-12-03`) across `CITATION.cff`, `web/package.json`, `data/elements.json`, `README.md`, `docs/plan.md`, and `docs/specs/public-launch.md`, consolidating the structured verification model, fail-closed `schema/public_policy.json` boundary, claim verifier (`scripts/verify_claims.py`), governance review queue (`scripts/audit_governance.py`), agent interoperability layer (`llms.txt`, `data/context.jsonld`, `scripts/mcp_server.py`), deterministic verification benchmark (`scripts/eval_benchmark.py`), search and accessibility upgrades, headless browser checks (`scripts/check_browser.py`), and `37/450` curated standard records (including all `7` `L5` disputed records; `467` total records, `17` safety-flagged annotation-only, `0` independent expert reviews).

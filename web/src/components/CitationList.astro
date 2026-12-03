@@ -16,20 +16,32 @@ const items = parseReferences(refs);
   <p class="muted">No curated references yet (<em>needs verification</em>).</p>
 ) : (
   <ol class="ref-list">
-    {items.map((it) => (
-      <li>
-        <span>{it.text}</span>
-        {it.verified
-          ? <span class="badge conf-L1">dated check</span>
-          : <span class="badge nv">needs verification</span>}
-        <br />
-        {it.pmids.map((p) => <a href={pmidUrl(p)} target="_blank" rel="noopener">Europe PMC:{p}</a>)}
-        {it.pmids.length > 0 && (it.jaspar.length > 0 || it.soTerms.length > 0) && ', '}
-        {it.jaspar.map((j) => <a href={jasparUrl(j)} target="_blank" rel="noopener">JASPAR:MA{j}</a>)}
-        {it.jaspar.length > 0 && it.soTerms.length > 0 && ', '}
-        {it.soTerms.map((s) => <a href={soUrl(s)} target="_blank" rel="noopener">OLS:SO:{s}</a>)}
-      </li>
-    ))}
+    {items.map((it) => {
+      const links: Array<{ label: string; href: string }> = [
+        ...it.pmids.map((p) => ({ label: `Europe PMC:${p}`, href: pmidUrl(p) })),
+        ...it.jaspar.map((j) => ({ label: `JASPAR:MA${j}`, href: jasparUrl(j) })),
+        ...it.soTerms.map((s) => ({ label: `OLS:SO:${s}`, href: soUrl(s) })),
+      ];
+      return (
+        <li>
+          <span>{it.text}</span>{' '}
+          {it.verified
+            ? <span class="status-note ok">(dated check)</span>
+            : <span class="status-note warn">(needs verification)</span>}
+          {links.length > 0 && (
+            <>
+              <br />
+              {links.map((lk, idx) => (
+                <>
+                  {idx > 0 && ', '}
+                  <a href={lk.href} target="_blank" rel="noopener">{lk.label}</a>
+                </>
+              ))}
+            </>
+          )}
+        </li>
+      );
+    })}
   </ol>
 )}
 {!compact && (

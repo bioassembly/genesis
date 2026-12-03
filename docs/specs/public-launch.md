@@ -1,6 +1,6 @@
 # Public launch runbook
 
-Bioassembly GENESIS (`v0.84.0`) is an open, pre-1.0 scientific reference preview hosted at `https://github.com/bioassembly/genesis` and deployed via GitHub Actions to GitHub Pages (`https://bioassembly.github.io/genesis/`). It is under active curation and has not undergone independent scientific peer review.
+Bioassembly GENESIS (`v0.85.0`) is an open, pre-1.0 scientific reference preview hosted at `https://github.com/bioassembly/genesis` and deployed via GitHub Actions to GitHub Pages (`https://bioassembly.github.io/genesis/`). It is under active curation and has not undergone independent scientific peer review.
 
 ## Release boundary
 

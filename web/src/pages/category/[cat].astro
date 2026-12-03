@@ -75,9 +75,9 @@ const repRefs: string[] = [];
   </div>
 )}
 <p class="lede">
-  <span class="badge">{els.length} elements</span>
-  {['L1','L2','L3','L4','L5','L6'].filter((l) => mix[l]).map((l) => <span class={`badge conf-${l}`}>{l}:{mix[l]}</span>)}
-  {nvCount > 0 && <span class="badge nv">{nvCount} need verification</span>}
+  {els.length} elements ({['L1','L2','L3','L4','L5','L6'].filter((l) => mix[l]).map((l) => `${l}: ${mix[l]}`).join(', ')}).
+  {nvCount > 0 && ` ${nvCount} need verification.`}
+  {safCount > 0 && ` ${safCount} reference only.`}
 </p>
 
 <h2>What lives here</h2>
@@ -93,13 +93,9 @@ const repRefs: string[] = [];
   <>
     <h2>Field coverage</h2>
     <p class="muted">
-      Counts show populated non-placeholder fields in the released records.
+      Counts show populated non-placeholder fields in the released records
+      {refUnv > 0 && ` (${refUnv} records without a cited source)`}.{' '}
       <a href={sitePath('data/context_packs.json')}>Download the field list</a>.
-    </p>
-    <p class="muted">
-      {nvCount > 0 && <span class="badge nv">{nvCount} need verification</span>}
-      {' '}{safCount > 0 && <span class="badge safe">{safCount} reference only</span>}
-      {' '}{refUnv > 0 && <span class="badge nv">{refUnv} references without source</span>}
     </p>
     <table class="wikitable">
       <thead><tr><th>Field</th><th>Populated</th><th>Share</th></tr></thead>
@@ -127,7 +123,11 @@ const repRefs: string[] = [];
     {shown.map((e) => (
       <tr>
         <td class="mono"><a href={sitePath(`element/${e.id.replace(':', '_')}`)}>{e.id}</a></td>
-        <td><a href={sitePath(`element/${e.id.replace(':', '_')}`)}>{e.name}</a>{e.needs_verification && <span class="badge nv">needs verification</span>}{(e.safety_flags?.length > 0) && <span class="badge safe">Reference only</span>}</td>
+        <td>
+          <a href={sitePath(`element/${e.id.replace(':', '_')}`)}>{e.name}</a>
+          {(e.safety_flags?.length > 0) && <>{' '}<span class="badge safe">Reference only</span></>}
+          {e.needs_verification && <>{' '}<span class="status-note">(needs verification)</span></>}
+        </td>
         <td><span class={`badge conf-${e.confidence}`}>{e.confidence}</span></td>
         <td>{e.biological_role || 'not listed'}</td>
         <td class="mono">{e.motif || 'not listed'}</td>
