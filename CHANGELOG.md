@@ -6,6 +6,7 @@ All notable changes, append-only.
 
 - Deduplicate `species_domain_applicability` against `organism_examples` on `web/src/pages/element/[id].astro` so element pages never repeat identical species names (such as `Escherichia coli (Escherichia coli)` across 236 records).
 - Replace preachy and opaque UI phrasing across `web/src/components/MotifViewer.astro` (remove `"Empty beats a guessed pattern."`), `web/src/pages/element/[id].astro`, `web/src/layouts/WikiLayout.astro`, `web/src/pages/index.astro`, and `web/src/pages/search.astro` (`Consensus` label instead of `Epistemic status`), with regression assertions in `tests/web.mjs`.
+- Configure `.github/workflows/validate.yml` to automatically deploy GitHub Pages on verified pushes to `main` (while keeping manual `workflow_dispatch` with `publish: true` by default as a fallback), and update `docs/plan.md` and `docs/specs/public-launch.md`.
 
 ## [0.85.0] - 2026-12-03
 

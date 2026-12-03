@@ -10,7 +10,7 @@ Bioassembly GENESIS (`v0.85.1`) is an open, pre-1.0 scientific reference preview
 - [x] Provide a public scientific correction issue template (`.github/ISSUE_TEMPLATE/scientific-correction.md`) and direct Private Vulnerability Reporting link (`.github/ISSUE_TEMPLATE/config.yml`, [SECURITY.md](../../SECURITY.md)).
 - [x] Complete owner-approved Option 1 historical Git commit remediation (`b8d2cc4`, tag `v0.82.0` clean single-commit baseline; local pre-remediation backup archived).
 - [x] Verify GitHub Private Vulnerability Reporting is enabled on `bioassembly/genesis` (confirmed live "Report a vulnerability" advisory link on `https://github.com/bioassembly/genesis/security`, [SECURITY.md](../../SECURITY.md)).
-- [ ] Dispatch **Validate and publish** (`publish: true`) from `main` so live GitHub Pages (`https://bioassembly.github.io/genesis/`) advances beyond `v0.81.0` to the latest approved release.
+- [x] Auto-publish verified builds on pushes to `main` via `.github/workflows/validate.yml` (`needs: verify`) so live GitHub Pages (`https://bioassembly.github.io/genesis/`) stays current without manual workflow dispatch.
 - [ ] Complete independent second-curator sign-off on flagged records before promoting any flagged record above `L2`.
 
 ## Rehearse the build locally
@@ -49,6 +49,6 @@ Bioassembly GENESIS (`v0.85.1`) is an open, pre-1.0 scientific reference preview
 
 1. In GitHub repository settings for `bioassembly/genesis`, enable **Pages** with **GitHub Actions** as the build and deployment source.
 2. Restrict the `github-pages` environment to the `main` branch.
-3. Run the **Validate and publish** workflow (`.github/workflows/validate.yml`) from `main` with `publish: true`.
+3. Push to `main`: `.github/workflows/validate.yml` automatically validates and deploys to GitHub Pages once `verify` passes (manual **Validate and publish** dispatch remains available if needed).
 4. Verify the live site at `https://bioassembly.github.io/genesis/` (homepage search, domain pages, element pages, `/tools` motif scan, JSON downloads, and version label).
 5. Tag the release commit in git. To roll back a defective release, revert on `main` and re-dispatch the workflow. [Architecture](../architecture.md)
