@@ -75,7 +75,7 @@ const jsonldSnippet = [
 const mcpSnippet = [
   '# From a local GENESIS checkout (Python 3.10+ standard library only, offline):',
   "printf '%s\\n' \\",
-  '  \'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","clientInfo":{"name":"cli","version":"1.0"}}}\' \\',
+  '  \'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","clientInfo":{"name":"cli","version":"1.0"}}}\' \\',
   `  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_element","arguments":{"id":"${example.id}","include_jsonld_context":true}}}' \\`,
   '  | python3 scripts/mcp_server.py',
 ].join('\n');
@@ -173,7 +173,7 @@ const bibtex = catalogBibtex(meta.version, meta.releaseYear);
 </div>
 
 <h3>Running the local agent server</h3>
-<p>A local Model Context Protocol (MCP) server (<code>scripts/mcp_server.py</code>) speaks newline-delimited JavaScript Object Notation Remote Procedure Call (JSON-RPC) 2.0 over Standard Input/Output (stdio) with no outbound network access. It exposes five read-only and verification tools (<code>search_elements</code>, <code>get_element</code>, <code>scan_motifs</code>, <code>verify_claim_proposal</code>, and <code>get_review_queue</code>), all routed through <code>catalog.public_projection</code>.</p>
+<p>A local Model Context Protocol (MCP) server (<code>scripts/mcp_server.py</code>) speaks newline-delimited JavaScript Object Notation Remote Procedure Call (JSON-RPC) 2.0 over Standard Input/Output (stdio) with no outbound network access. It negotiates MCP protocol version <code>2025-11-25</code> (with backward compatibility for <code>2025-06-18</code>, <code>2025-03-26</code>, and <code>2024-11-05</code>) and exposes five read-only and verification tools (<code>search_elements</code>, <code>get_element</code>, <code>scan_motifs</code>, <code>verify_claim_proposal</code>, and <code>get_review_queue</code>), all routed through <code>catalog.public_projection</code>.</p>
 <div class="code-card">
   <div class="code-head">
     <b>Test the local MCP server over stdio</b>

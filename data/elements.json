@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "version": "0.83.0",
+    "version": "0.84.0",
     "count": 467,
     "note": "Living genomic element reference catalog. Evidence tiers are assigned curation levels; verification flags and dated citation checks are tracked per record."
   },

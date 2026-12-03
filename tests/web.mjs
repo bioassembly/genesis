@@ -182,6 +182,7 @@ test('llms.txt agent discovery file is built with live counts, endpoints, MCP to
   assert.ok(llms.includes(`${root}data/context.jsonld`));
   assert.ok(llms.includes(`${root}data/taxonomy.json`));
   assert.ok(llms.includes('scripts/mcp_server.py'));
+  assert.ok(llms.includes('scripts/eval_benchmark.py'));
   for (const tool of [
     'search_elements',
     'get_element',
@@ -471,6 +472,8 @@ test('downloads page documents version compatibility, SHA-256 checksums, and cur
   assert.ok(html.includes(`${root}data/context.jsonld`));
   assert.ok(html.includes('GenomicElement'));
   assert.ok(html.includes('scripts/mcp_server.py'));
+  assert.ok(html.includes('2025-11-25'));
+  assert.ok(html.includes('2025-03-26'));
   assert.ok(html.includes('include_jsonld_context'));
   assert.ok(html.includes('mcpServers'));
 

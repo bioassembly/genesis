@@ -130,11 +130,11 @@ print(json.dumps(doc, indent=2))
 
 ### Local agent server usage
 
-Run the zero-dependency stdio MCP server from a local GENESIS checkout and issue newline-delimited JSON-RPC 2.0 calls:
+Run the zero-dependency stdio MCP server from a local GENESIS checkout and issue newline-delimited JSON-RPC 2.0 calls (negotiates protocol version `2025-11-25`, with backward compatibility for `2025-06-18`, `2025-03-26`, and `2024-11-05`):
 
 ```bash
 printf '%s\n' \
-  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","clientInfo":{"name":"cli","version":"1.0"}}}' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","clientInfo":{"name":"cli","version":"1.0"}}}' \
   '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_element","arguments":{"id":"GENELEM:0001","include_jsonld_context":true}}}' \
   | python3 scripts/mcp_server.py
 ```

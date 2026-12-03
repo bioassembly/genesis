@@ -52,6 +52,7 @@ jobs:
           python3 scripts/check_links.py --base /
           python3 scripts/check_release.py
           node --test tests/web.mjs
+          python3 scripts/check_browser.py --skip-if-missing
       - name: Read Pages configuration
         id: pages
         if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref_name == github.event.repository.default_branch

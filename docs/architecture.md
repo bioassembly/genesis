@@ -28,7 +28,9 @@ The built site serves a static JSON API (`data/api.json`, `data/registry.json`, 
 
 `scripts/audit_governance.py` triages catalog records into a deterministic human-oversight review queue (`P0` safety sign-off, `P1` disputed or conflicting claims and `L1` inflation candidates, `P2` AI-assisted records awaiting expert review, and `P3` legacy backlog) and supports read-only Sequence Ontology (SO) drift checks (`--check-live`) without mutating source files. [Governance auditor](../scripts/audit_governance.py)
 
-`scripts/mcp_server.py` runs a zero-dependency local Standard Input/Output (stdio) Model Context Protocol (MCP) server over JavaScript Object Notation Remote Procedure Call (JSON-RPC) 2.0 exposing five read-only and offline verification tools (`search_elements`, `get_element`, `scan_motifs`, `verify_claim_proposal`, and `get_review_queue`). Every MCP tool, `llms.txt`, `data/context.jsonld`, static JSON endpoint, and export routes through `scripts/catalog.py` (`public_projection`) so all 17 safety-flagged records stay strictly annotation-only. [MCP server](../scripts/mcp_server.py)
+`scripts/mcp_server.py` runs a zero-dependency local Standard Input/Output (stdio) Model Context Protocol (MCP) server over JavaScript Object Notation Remote Procedure Call (JSON-RPC) 2.0 exposing five read-only and offline verification tools (`search_elements`, `get_element`, `scan_motifs`, `verify_claim_proposal`, and `get_review_queue`). [MCP server](../scripts/mcp_server.py)
+
+`scripts/eval_benchmark.py` generates and scores a deterministic, pre-expert-review verification and calibration testbed (`--export-tasks`, `--score`) across `epistemic_status`, `skos_relation`, `citation_fidelity`, and benign synthetic `safety_boundary` controls derived strictly from projected GENESIS records. Every MCP tool, `llms.txt`, `data/context.jsonld`, `scripts/eval_benchmark.py`, static JSON endpoint, and export routes through `scripts/catalog.py` (`public_projection`) so all 17 safety-flagged records stay strictly annotation-only. [Verification benchmark](../scripts/eval_benchmark.py)
 
 ## Maintenance and publishing
 

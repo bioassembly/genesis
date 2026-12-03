@@ -1,6 +1,6 @@
 # Public launch runbook
 
-Bioassembly GENESIS (`v0.83.0`) is an open, pre-1.0 scientific reference preview hosted at `https://github.com/bioassembly/genesis` and deployed via GitHub Actions to GitHub Pages (`https://bioassembly.github.io/genesis/`). It is under active curation and has not undergone independent scientific peer review.
+Bioassembly GENESIS (`v0.84.0`) is an open, pre-1.0 scientific reference preview hosted at `https://github.com/bioassembly/genesis` and deployed via GitHub Actions to GitHub Pages (`https://bioassembly.github.io/genesis/`). It is under active curation and has not undergone independent scientific peer review.
 
 ## Release boundary
 
@@ -32,7 +32,9 @@ Bioassembly GENESIS (`v0.83.0`) is an open, pre-1.0 scientific reference preview
    python3 scripts/check_links.py --base /
    python3 scripts/check_release.py
    node --test tests/web.mjs
+   python3 scripts/check_browser.py --skip-if-missing
    ```
+   Continuous Integration (CI) runs `python3 scripts/check_browser.py --skip-if-missing` in the root verification step of `.github/workflows/validate.yml`; omit `--skip-if-missing` locally when Chrome or Chromium is installed to require headless desktop and mobile browser checks.
 3. Verify the GitHub Pages project-path build (`/genesis`) and dependency audit:
    ```bash
    GENESIS_BASE_PATH=/genesis npm run sync --prefix web

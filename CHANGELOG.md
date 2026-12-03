@@ -2,6 +2,12 @@
 
 All notable changes, append-only.
 
+## [0.84.0] - 2026-12-03
+
+- Cut the `v0.84.0` pre-launch release (`date-released: 2026-12-03`) across `CITATION.cff`, `web/package.json`, `data/elements.json`, `README.md`, `docs/plan.md`, and `docs/specs/public-launch.md`, consolidating the structured verification model, fail-closed `schema/public_policy.json` boundary, claim verifier (`scripts/verify_claims.py`), governance review queue (`scripts/audit_governance.py`), agent interoperability layer (`llms.txt`, `data/context.jsonld`, `scripts/mcp_server.py`), deterministic verification benchmark (`scripts/eval_benchmark.py`), search and accessibility upgrades, headless browser checks (`scripts/check_browser.py`), and `37/450` curated standard records (including all `7` `L5` disputed records; `467` total records, `17` safety-flagged annotation-only, `0` independent expert reviews).
+- Wire `python3 scripts/check_browser.py --skip-if-missing` into the root build verification step of `.github/workflows/validate.yml` and document the headless browser smoke check in `docs/specs/public-launch.md`.
+- Document `scripts/eval_benchmark.py` in `web/src/pages/llms.txt.ts` and `docs/architecture.md`, update copy-ready Model Context Protocol (MCP) initialization examples in `web/src/pages/downloads.astro` and `docs/exports.md` to use protocol version `2025-11-25` (noting backward compatibility with `2025-06-18`, `2025-03-26`, and `2024-11-05`), and add regression assertions in `tests/web.mjs`.
+
 ## [0.83.0] - 2026-11-29
 
 - Introduce a single authoritative fail-closed public field allowlist (`schema/public_policy.json`) consumed by both `scripts/catalog.py` and `web/scripts/sync-data.mjs`, with schema-coverage enforcement, flagged-field content checks, and Python/Node projection parity tests.

@@ -5,8 +5,8 @@ message: If you use this genomic element reference catalog, please cite it using
 authors:
   - name: Bioassembly
   - name: GENESIS contributors
-version: 0.83.0
-date-released: 2026-11-29
+version: 0.84.0
+date-released: 2026-12-03
 license: MIT
 repository-code: https://github.com/bioassembly/genesis
 url: https://bioassembly.github.io/genesis/
