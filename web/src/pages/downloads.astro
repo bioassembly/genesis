@@ -7,34 +7,191 @@ import records from '../data/registry.json';
 
 const example = records[0];
 const exampleFile = sitePath('data/records/' + example.id.replace(':', '_') + '.json');
-const files = [
-  ['registry.json', 'Search index for all released records'],
-  ['api.json', 'Versioned list of data endpoints'],
-  ['taxonomy.json', 'Classification domains and subclass vocabulary'],
-  ['context_packs.json', 'Fields used in the category coverage tables'],
-  ['meta.json', 'Release counts and evidence metadata'],
+const siteOrigin = (Astro.site?.origin ?? 'https://bioassembly.github.io').replace(/\/$/, '');
+const apiUrl = siteOrigin + sitePath('data/api.json');
+const registryUrl = siteOrigin + sitePath('data/registry.json');
+const contextUrl = siteOrigin + sitePath('data/context.jsonld');
+const exampleUrl = siteOrigin + exampleFile;
+const releaseTag = 'v' + meta.version;
+
+const files: Array<[string, string, string]> = [
+  [sitePath('data/registry.json'), 'data/registry.json', 'Public index for all released records with fail-closed safety redaction'],
+  [sitePath('data/api.json'), 'data/api.json', 'Versioned manifest of static data endpoints and release counts'],
+  [sitePath('data/context.jsonld'), 'data/context.jsonld', 'JSON-LD 1.1 semantic context mapping public record fields to Schema.org, SKOS, and PROV-O'],
+  [sitePath('data/taxonomy.json'), 'data/taxonomy.json', 'Classification domains, Sequence Ontology (SO) anchors, and subclass vocabulary'],
+  [sitePath('data/context_packs.json'), 'data/context_packs.json', 'Tracked curation fields used in the category coverage tables'],
+  [sitePath('data/meta.json'), 'data/meta.json', 'Release counts, version metadata, and evidence summaries'],
+  [sitePath('llms.txt'), 'llms.txt', 'Plain-text agent discovery guide listing endpoints, caveats, and local tools'],
 ];
+
+const checksumSnippet = [
+  `# Download ${releaseTag} assets and SHA256SUMS.txt from GitHub Releases, then verify:`,
+  'sha256sum -c SHA256SUMS.txt',
+  '',
+  '# Verify only the snapshot files present in your working directory (Linux):',
+  'sha256sum -c --ignore-missing SHA256SUMS.txt',
+  '',
+  '# macOS equivalent:',
+  'shasum -a 256 -c SHA256SUMS.txt',
+].join('\n');
+
+const curlSnippet = [
+  '# Inspect the versioned static API manifest',
+  `curl -sSL "${apiUrl}"`,
+  '',
+  `# Fetch one public record (${example.id})`,
+  `curl -sSL "${exampleUrl}"`,
+].join('\n');
+
+const pythonSnippet = [
+  'import json',
+  'from urllib.request import urlopen',
+  '',
+  `with urlopen("${registryUrl}", timeout=30) as resp:`,
+  '    records = json.load(resp)',
+  '',
+  'curated = [r for r in records if r["verification"]["claim_assessment"] != "unassessed"]',
+  `sample = next(r for r in records if r["id"] == "${example.id}")`,
+  'print(f"Total: {len(records)}, structured verification: {len(curated)}")',
+  'print(sample["id"], sample["name"], sample["confidence"], sample["xrefs"][:1])',
+].join('\n');
+
+const jsonldSnippet = [
+  'import json',
+  'from urllib.request import urlopen',
+  '',
+  `with urlopen("${exampleUrl}", timeout=30) as resp:`,
+  '    record = json.load(resp)',
+  '',
+  'doc = {',
+  `    "@context": "${contextUrl}",`,
+  '    "@id": record["id"],',
+  '    "@type": ["GenomicElement", "Concept", "ProvenanceEntity"],',
+  '    **record,',
+  '}',
+  'print(json.dumps(doc, indent=2))',
+].join('\n');
+
+const mcpSnippet = [
+  '# From a local GENESIS checkout (Python 3.10+ standard library only, offline):',
+  "printf '%s\\n' \\",
+  '  \'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","clientInfo":{"name":"cli","version":"1.0"}}}\' \\',
+  `  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_element","arguments":{"id":"${example.id}","include_jsonld_context":true}}}' \\`,
+  '  | python3 scripts/mcp_server.py',
+].join('\n');
+
+const mcpConfigSnippet = JSON.stringify(
+  {
+    mcpServers: {
+      genesis: {
+        command: 'python3',
+        args: ['scripts/mcp_server.py'],
+      },
+    },
+  },
+  null,
+  2
+);
+
 const citation = catalogCitation(meta.version, meta.releaseYear);
 const bibtex = catalogBibtex(meta.version, meta.releaseYear);
 ---
 <WikiLayout
   title="Downloads"
   crumbs={[{ label: 'Library', href: sitePath('') }, { label: 'Downloads' }]}
-  description="Download versioned GENESIS reference data and individual records."
+  description="Download versioned GENESIS reference data, verify SHA-256 release checksums, and connect scripts or agents."
 >
 <h1>Downloads</h1>
-<p class="lede">GENESIS v{meta.version} contains {meta.count} records. The data is served as static JavaScript Object Notation (JSON) files.</p>
-<p>Standard records include curated annotations, consensus motifs, mechanisms, and verified references. Records labeled Reference only are redacted to classification and evidence annotations.</p>
+<p class="lede">GENESIS v{meta.version} contains {meta.count} records served as static JavaScript Object Notation (JSON) files alongside a static Application Programming Interface (API) manifest and linked-data context.</p>
+<p>Standard records include curated annotations, consensus motifs, mechanisms, structured cross-references, and checked citations. Records labeled Reference only are redacted to classification and evidence annotations through a single fail-closed policy (<code>schema/public_policy.json</code>). Linked-data fields use JavaScript Object Notation for Linked Data (JSON-LD) 1.1 mapped to Schema.org, Simple Knowledge Organization System (SKOS), and World Wide Web Consortium Provenance Ontology (PROV-O).</p>
+
+<div class="table-wrap">
 <table class="wikitable">
   <thead><tr><th>File</th><th>Contents</th></tr></thead>
   <tbody>
-    {files.map(([file, description]) => <tr><td><a href={sitePath('data/' + file)}>{file}</a></td><td>{description}</td></tr>)}
+    {files.map(([href, label, description]) => (
+      <tr>
+        <td class="mono"><a href={href}>{label}</a></td>
+        <td>{description}</td>
+      </tr>
+    ))}
   </tbody>
 </table>
+</div>
+
 <h2>Individual records</h2>
-<p>Each record has a JSON download on its page. Its stable identifier appears in the file name with an underscore in place of the colon.</p>
+<p>Each record has a static JSON download linked from its page. Its stable identifier appears in the file name with an underscore in place of the colon (for example <code>data/records/GENELEM_0001.json</code>).</p>
 <p><a href={exampleFile}>Download {example.id} ({example.name})</a></p>
+
+<h2 id="compatibility">Versioning and compatibility</h2>
+<ul>
+  <li><b>Pre-1.0 versioning (<code>0.x.y</code>):</b> Release numbers come from <code>CITATION.cff</code> and are repeated in <code>data/api.json</code>, <code>data/meta.json</code>, and <code>data/context.jsonld</code>. While pre-1.0, additive fields and curation upgrades may appear in minor releases; breaking removals or schema changes are listed in <code>CHANGELOG.md</code>.</li>
+  <li><b>Stable record identifiers:</b> Every record keeps a permanent <code>GENELEM:xxxx</code> identifier. Legacy fields (<code>references</code>, <code>ontology_terms</code>, <code>databases</code>, and <code>research_gaps</code>) remain populated deterministically alongside structured <code>sources</code>, <code>xrefs</code>, and <code>verification</code> so existing parsers continue working.</li>
+  <li><b>Export stability:</b> Public JSON records conform to <code>schema/public_record.schema.json</code> (32 required fields). Comma-Separated Values (CSV) and Structured Query Language Lite (SQLite) release snapshots append new verification columns after existing positional columns rather than reordering prior columns.</li>
+  <li><b>Biosecurity parity:</b> All {meta.safetyFlagged} safety-flagged records stay strictly annotation-only across static JSON, release snapshots, JSON-LD consumers, and local agent tools.</li>
+</ul>
+
+<h2 id="checksums">Release snapshots and checksum verification</h2>
+<p>For pinned, offline workflows, tagged <a href="https://github.com/bioassembly/genesis/releases" target="_blank" rel="noopener">GitHub Releases</a> bundle versioned CSV, JSON, and SQLite snapshots (<code>genesis-{releaseTag}-elements.csv</code>, <code>genesis-{releaseTag}-elements.json</code>, and <code>genesis-{releaseTag}-elements.sqlite</code>) together with a Secure Hash Algorithm 256-bit (SHA-256) manifest (<code>SHA256SUMS.txt</code>). Always verify checksums before ingesting release assets into downstream pipelines.</p>
+<div class="code-card">
+  <div class="code-head">
+    <b>Verify SHA-256 release checksums</b>
+    <button class="secondary" type="button" data-copy-target="dl-code-sha256" data-copy-label="Checksum commands">Copy</button>
+  </div>
+  <pre class="code" id="dl-code-sha256">{checksumSnippet}</pre>
+</div>
+
+<h2 id="quickstart">Developer and agent quickstart</h2>
+<p>Copy-ready examples below use zero third-party Python packages and work against the static release endpoints or a local clone of <a href="https://github.com/bioassembly/genesis" target="_blank" rel="noopener">github.com/bioassembly/genesis</a>.</p>
+
+<h3>Fetching static endpoints with curl</h3>
+<div class="code-card">
+  <div class="code-head">
+    <b>Shell (curl)</b>
+    <button class="secondary" type="button" data-copy-target="dl-code-curl" data-copy-label="curl commands">Copy</button>
+  </div>
+  <pre class="code" id="dl-code-curl">{curlSnippet}</pre>
+</div>
+
+<h3>Querying records in Python</h3>
+<div class="code-card">
+  <div class="code-head">
+    <b>Python 3.10+ (standard library only)</b>
+    <button class="secondary" type="button" data-copy-target="dl-code-python" data-copy-label="Python example">Copy</button>
+  </div>
+  <pre class="code" id="dl-code-python">{pythonSnippet}</pre>
+</div>
+
+<h3>Attaching the linked-data context</h3>
+<p>Combine any public record with <code>data/context.jsonld</code> to expand GENESIS properties into Schema.org (<code>BioChemEntity</code>), SKOS cross-reference relations (<code>exactMatch</code>, <code>broadMatch</code>, <code>narrowMatch</code>, <code>relatedMatch</code>), and PROV-O source metadata.</p>
+<div class="code-card">
+  <div class="code-head">
+    <b>JSON-LD 1.1 document assembly (Python)</b>
+    <button class="secondary" type="button" data-copy-target="dl-code-jsonld" data-copy-label="JSON-LD example">Copy</button>
+  </div>
+  <pre class="code" id="dl-code-jsonld">{jsonldSnippet}</pre>
+</div>
+
+<h3>Running the local agent server</h3>
+<p>A local Model Context Protocol (MCP) server (<code>scripts/mcp_server.py</code>) speaks newline-delimited JavaScript Object Notation Remote Procedure Call (JSON-RPC) 2.0 over Standard Input/Output (stdio) with no outbound network access. It exposes five read-only and verification tools (<code>search_elements</code>, <code>get_element</code>, <code>scan_motifs</code>, <code>verify_claim_proposal</code>, and <code>get_review_queue</code>), all routed through <code>catalog.public_projection</code>.</p>
+<div class="code-card">
+  <div class="code-head">
+    <b>Test the local MCP server over stdio</b>
+    <button class="secondary" type="button" data-copy-target="dl-code-mcp" data-copy-label="MCP command">Copy</button>
+  </div>
+  <pre class="code" id="dl-code-mcp">{mcpSnippet}</pre>
+</div>
+<div class="code-card">
+  <div class="code-head">
+    <b>MCP client configuration (local checkout)</b>
+    <button class="secondary" type="button" data-copy-target="dl-code-mcp-cfg" data-copy-label="MCP config">Copy</button>
+  </div>
+  <pre class="code" id="dl-code-mcp-cfg">{mcpConfigSnippet}</pre>
+</div>
+<p id="dl-code-status" class="muted" role="status"></p>
+
 <h2 id="cite">Cite GENESIS</h2>
+<p>Cite the current release in American Psychological Association (APA) 7th edition or BibTeX format, including the version number and any specific <code>GENELEM:xxxx</code> identifier.</p>
 <div class="cite-box">
   <div class="cite-box-head">
     <b>APA 7th edition</b>
@@ -48,6 +205,7 @@ const bibtex = catalogBibtex(meta.version, meta.releaseYear);
 <script is:inline>
 (function () {
   var status = document.getElementById('dl-copy-status');
+  var codeStatus = document.getElementById('dl-code-status');
   document.getElementById('dl-copy').addEventListener('click', async function () {
     try {
       await navigator.clipboard.writeText(document.querySelector('.cite-box code').textContent);
@@ -63,6 +221,19 @@ const bibtex = catalogBibtex(meta.version, meta.releaseYear);
     } catch (err) {
       status.textContent = 'Select the BibTeX text to copy it.';
     }
+  });
+  document.querySelectorAll('[data-copy-target]').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+      var target = document.getElementById(btn.getAttribute('data-copy-target'));
+      var label = btn.getAttribute('data-copy-label') || 'Snippet';
+      if (!target) return;
+      try {
+        await navigator.clipboard.writeText(target.textContent);
+        if (codeStatus) codeStatus.textContent = label + ' copied.';
+      } catch (err) {
+        if (codeStatus) codeStatus.textContent = 'Select the code block text to copy it.';
+      }
+    });
   });
 })();
 </script>

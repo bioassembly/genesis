@@ -436,3 +436,53 @@ test('search indexes xrefs (JASPAR and Dfam IDs, CURIEs, labels), record_kind, a
   home.nodes.get('f-q').handlers.get('input')();
   assert.match(home.rows.innerHTML, /GENELEM:0064/);
 });
+
+test('downloads page documents version compatibility, SHA-256 checksums, and curl/Python/JSON-LD/MCP quickstarts', () => {
+  const html = readFileSync(new URL('downloads/index.html', site), 'utf8');
+  const css = readFileSync(new URL('style.css', site), 'utf8');
+
+  // Static data endpoints and agent discovery links honor deployment base path
+  assert.ok(html.includes(`href="${root}data/api.json"`));
+  assert.ok(html.includes(`href="${root}data/registry.json"`));
+  assert.ok(html.includes(`href="${root}data/context.jsonld"`));
+  assert.ok(html.includes(`href="${root}llms.txt"`));
+  assert.ok(html.includes(`href="${root}data/records/GENELEM_0001.json"`));
+
+  // Versioning and compatibility contract
+  assert.ok(html.includes('id="compatibility"'));
+  assert.ok(html.includes('schema/public_record.schema.json'));
+  assert.ok(html.includes('schema/public_policy.json'));
+  assert.ok(html.includes('GENELEM:xxxx'));
+  assert.ok(html.includes('CHANGELOG.md'));
+
+  // SHA-256 checksum verification guidance for tagged release snapshots
+  assert.ok(html.includes('id="checksums"'));
+  assert.ok(html.includes('SHA256SUMS.txt'));
+  assert.ok(html.includes('sha256sum -c'));
+  assert.ok(html.includes('shasum -a 256 -c'));
+  assert.ok(html.includes(`genesis-v${meta.version}-elements.json`));
+
+  // Copy-ready curl, Python, JSON-LD, and local MCP usage examples
+  assert.ok(html.includes('id="quickstart"'));
+  assert.ok(html.includes('curl -sSL'));
+  assert.ok(html.includes(`${root}data/api.json`));
+  assert.ok(html.includes('from urllib.request import urlopen'));
+  assert.ok(html.includes(`${root}data/registry.json`));
+  assert.ok(html.includes(`${root}data/context.jsonld`));
+  assert.ok(html.includes('GenomicElement'));
+  assert.ok(html.includes('scripts/mcp_server.py'));
+  assert.ok(html.includes('include_jsonld_context'));
+  assert.ok(html.includes('mcpServers'));
+
+  // Clean typography
+  assert.equal(html.includes('\u2014'), false, 'downloads page must not contain em dashes');
+  assert.equal(html.includes(' \u00b7 '), false, 'downloads page must not contain middot separators');
+
+  // Keyboard focus outlines and mobile responsive nav/table styles shipped in style.css
+  assert.ok(css.includes(':focus-visible'));
+  assert.ok(css.includes('button:focus-visible'));
+  assert.ok(css.includes('.skip-link:focus-visible'));
+  assert.ok(css.includes('@media (max-width: 860px)'));
+  assert.ok(css.includes('@media (max-width: 640px)'));
+  assert.ok(css.includes('.table-wrap table.wikitable'));
+});

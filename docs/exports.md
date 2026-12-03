@@ -39,6 +39,119 @@ All five MCP tools are read-only, offline (no outbound network calls), and route
 - `verify_claim_proposal`: offline deterministic validation of a `schema/claim_proposal.schema.json` payload against element schemas, fail-closed safety policy, rubric rules, verification consistency, and anti-fabrication guards via `scripts/verify_claims.py`.
 - `get_review_queue`: returns the risk-stratified human-oversight queue (`P0` safety sign-off, `P1` disputed/conflicting claims and `L1` inflation candidates, `P2` AI-assisted records pending expert sign-off, `P3` legacy backlog) via `scripts/audit_governance.py`.
 
+## Versioning and compatibility
+
+- **Release version authority:** Release versions are declared in `CITATION.cff` and mirrored across `data/elements.json`, `web/package.json`, `CHANGELOG.md`, `dist-web/data/api.json`, `dist-web/data/meta.json`, `dist-web/data/context.jsonld`, and tagged GitHub Release asset filenames (`genesis-v<version>-elements.{csv,json,sqlite}`).
+- **Pre-1.0 compatibility (`0.x.y`):** While GENESIS is pre-1.0, additive fields, curation upgrades, and verification migrations may land across minor releases. Breaking field removals or incompatible schema changes are documented in `CHANGELOG.md`.
+- **Stable identifiers and legacy projections:** Record identifiers (`GENELEM:xxxx`) are permanent and map deterministically to `data/records/GENELEM_xxxx.json`. Public JSON records conform to `schema/public_record.schema.json` (32 required fields, `additionalProperties: false`). On migrated records, legacy `references`, `ontology_terms`, `databases`, and `research_gaps` stay populated alongside structured `sources`, `xrefs`, and `verification` so existing downstream parsers do not break.
+- **Additive tabular exports:** CSV and SQLite exports preserve prior positional columns and append new scalar and lossless JSON columns after them.
+- **Biosecurity redaction parity:** Static JSON, CSV, SQLite, Markdown, JSON-LD consumers, and local MCP server tools all route through `schema/public_policy.json` (`catalog.public_projection`) so safety-flagged records stay strictly annotation-only.
+
+## Release snapshots and checksum verification
+
+Tagged GitHub Releases (`https://github.com/bioassembly/genesis/releases`) publish versioned CSV, JSON, and SQLite exports (`genesis-v<version>-elements.csv`, `genesis-v<version>-elements.json`, and `genesis-v<version>-elements.sqlite`) alongside a Secure Hash Algorithm 256-bit (SHA-256) checksum manifest (`SHA256SUMS.txt`) generated and verified by `.github/workflows/release.yml`. Pin a release tag and verify checksums before loading snapshots into reproducible workflows:
+
+```bash
+# Linux - verify all downloaded release assets listed in SHA256SUMS.txt
+sha256sum -c SHA256SUMS.txt
+
+# Linux - verify only the snapshot files present in the current directory
+sha256sum -c --ignore-missing SHA256SUMS.txt
+
+# macOS
+shasum -a 256 -c SHA256SUMS.txt
+```
+
+Cross-platform verification with Python 3.10+ (standard library only):
+
+```python
+import hashlib
+from pathlib import Path
+
+for line in Path("SHA256SUMS.txt").read_text(encoding="utf-8").splitlines():
+    if not line.strip():
+        continue
+    expected, filename = line.split(None, 1)
+    target = Path(filename.strip())
+    if target.is_file():
+        actual = hashlib.sha256(target.read_bytes()).hexdigest()
+        assert actual == expected, f"Checksum mismatch for {target}: {actual} != {expected}"
+        print(f"OK {target}")
+```
+
+## Developer and agent quickstart
+
+### Fetching static endpoints with curl
+
+```bash
+# Inspect the versioned static Application Programming Interface (API) manifest
+curl -sSL https://bioassembly.github.io/genesis/data/api.json
+
+# Fetch one public record (GENELEM:0001)
+curl -sSL https://bioassembly.github.io/genesis/data/records/GENELEM_0001.json
+```
+
+### Querying records in Python
+
+```python
+import json
+from urllib.request import urlopen
+
+url = "https://bioassembly.github.io/genesis/data/registry.json"
+with urlopen(url, timeout=30) as resp:
+    records = json.load(resp)
+
+curated = [r for r in records if r["verification"]["claim_assessment"] != "unassessed"]
+tata = next(r for r in records if r["id"] == "GENELEM:0001")
+print(f"Total: {len(records)}, structured verification: {len(curated)}")
+print(tata["id"], tata["name"], tata["confidence"], tata["xrefs"][:1])
+```
+
+### Linked-data assembly
+
+Combine any public record with `data/context.jsonld` to emit a JSON-LD 1.1 document grounded in Schema.org (`BioChemEntity`), SKOS cross-reference relations, and PROV-O source metadata:
+
+```python
+import json
+from urllib.request import urlopen
+
+base = "https://bioassembly.github.io/genesis/data"
+with urlopen(f"{base}/records/GENELEM_0001.json", timeout=30) as resp:
+    record = json.load(resp)
+
+doc = {
+    "@context": f"{base}/context.jsonld",
+    "@id": record["id"],
+    "@type": ["GenomicElement", "Concept", "ProvenanceEntity"],
+    **record,
+}
+print(json.dumps(doc, indent=2))
+```
+
+### Local agent server usage
+
+Run the zero-dependency stdio MCP server from a local GENESIS checkout and issue newline-delimited JSON-RPC 2.0 calls:
+
+```bash
+printf '%s\n' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","clientInfo":{"name":"cli","version":"1.0"}}}' \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_element","arguments":{"id":"GENELEM:0001","include_jsonld_context":true}}}' \
+  | python3 scripts/mcp_server.py
+```
+
+Minimal MCP client configuration for a local repository checkout:
+
+```json
+{
+  "mcpServers": {
+    "genesis": {
+      "command": "python3",
+      "args": ["scripts/mcp_server.py"]
+    }
+  }
+}
+```
+
 ## Minimal valid source record
 
 See [examples/element_minimal.json](../examples/element_minimal.json):
