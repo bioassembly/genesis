@@ -128,3 +128,23 @@ python3 scripts/verify_claims.py proposal.json --live
 
 Live checks detect missing identifiers, publication-year mismatches, obsolete SO terms, and label drift while skipping outbound queries for safety-flagged records.
 
+## 7. Governance review queue and ontology drift audit
+
+To focus limited human expert review on the highest-risk entries, run the stdlib-only governance auditor `scripts/audit_governance.py`:
+
+```bash
+python3 scripts/audit_governance.py --format json
+python3 scripts/audit_governance.py --format markdown --tier P0 --tier P1 --limit 25
+python3 scripts/audit_governance.py --check-live
+```
+
+Deterministic mode makes zero network calls (CI-safe), routes all output through `catalog.public_projection` so safety-flagged entries never expose withheld fields, and groups active review items by tier:
+
+- **P0 (Safety sign-off):** All safety-flagged annotation-only records pending independent second-curator sign-off, prioritizing any detected boundary violations first.
+- **P1 (Disputed and conflicting claims):** Records with rubric or verification conflicts, `disputed` or `L5` claims, contrasting `supports_dispute` literature sources, or `L1` consensus claims lacking two independent verified citations.
+- **P2 (AI-assisted awaiting expert sign-off):** Structured AI-assisted or curator-staged records awaiting independent human domain-expert review, prioritizing high-authority `L1` entries and records missing a mechanism limitation note.
+- **P3 (Unverified and L6 legacy backlog):** Unmigrated standard records, `L6` evidence-pending records, and entries missing dated citations, mechanisms, or external mappings.
+
+Records that are non-flagged, migrated, verified, non-disputed, and independently expert-reviewed with `needs_verification: false` are counted as `cleared` and omitted from the active queue. Outside CI, `--check-live` queries EBI OLS4 over IPv4 in read-only mode to detect obsolete, missing, or label-drifted SO terms across non-flagged records and `data/taxonomy.json` without modifying source data.
+
+

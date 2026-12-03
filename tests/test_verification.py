@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import audit_governance  # noqa: E402
 import verify_claims  # noqa: E402
 from catalog import ANNOTATION_ONLY_DEFINITION  # noqa: E402
 
@@ -723,6 +724,487 @@ class ClaimVerificationTests(unittest.TestCase):
         cat_report = json.loads(cat_buf.getvalue())
         self.assertGreaterEqual(cat_report["summary"]["total"], 31)
         self.assertEqual(cat_report["summary"]["failed"], 0)
+
+
+class GovernanceAuditTests(unittest.TestCase):
+    def test_live_catalog_triage_is_deterministic_and_complete(self):
+        report_a = audit_governance.build_review_queue()
+        report_b = audit_governance.build_review_queue()
+        self.assertEqual(
+            json.dumps(report_a, sort_keys=True),
+            json.dumps(report_b, sort_keys=True),
+        )
+        md_a = audit_governance.render_markdown(report_a)
+        md_b = audit_governance.render_markdown(report_b)
+        self.assertEqual(md_a, md_b)
+        self.assertNotIn("\u2014", md_a)
+        self.assertNotIn(" \u00b7 ", md_a)
+
+        script_text = (ROOT / "scripts/audit_governance.py").read_text(encoding="utf-8")
+        self.assertNotIn("\u2014", script_text)
+        self.assertNotIn(" \u00b7 ", script_text)
+
+        summary = report_a["summary"]
+        self.assertEqual(summary["total_records"], 467)
+        self.assertEqual(summary["safety_flagged_records"], 17)
+        self.assertEqual(summary["safety_boundary_violations"], 0)
+        self.assertEqual(summary["tier_counts"]["P0"], 17)
+        self.assertEqual(
+            sum(summary["tier_counts"].values()) + summary["cleared_records"],
+            summary["total_records"],
+        )
+
+        # Verify every tier is deterministically ordered by (-priority_score, id).
+        for tier in audit_governance.TIER_ORDER:
+            items = report_a["review_queue"][tier]["items"]
+            self.assertEqual(len(items), summary["tier_counts"][tier])
+            ordered = sorted(items, key=lambda row: (-row["priority_score"], row["id"]))
+            self.assertEqual([r["id"] for r in items], [r["id"] for r in ordered])
+
+        # Verify disputed/L5 and contrasting-source records land in P1, and AI-assisted records in P2.
+        p1_ids = {item["id"] for item in report_a["review_queue"]["P1"]["items"]}
+        p2_ids = {item["id"] for item in report_a["review_queue"]["P2"]["items"]}
+        self.assertTrue({"GENELEM:0385", "GENELEM:0274", "GENELEM:0384", "GENELEM:0467"}.issubset(p1_ids))
+        self.assertIn("GENELEM:0032", p1_ids)
+        self.assertIn("GENELEM:0085", p1_ids)
+        self.assertIn("GENELEM:0001", p2_ids)
+        self.assertIn("GENELEM:0004", p2_ids)
+        self.assertEqual(summary["missing_field_counts"].get("mechanism_limitation_note"), 9)
+        self.assertFalse(report_a["registry_drift"]["enabled"])
+        self.assertGreater(report_a["registry_drift"]["unique_so_terms_indexed"], 50)
+
+    def test_synthetic_tiers_including_cleared_and_conflicts(self):
+        cleared_record = {
+            "id": "GENELEM:9001",
+            "name": "Cleared curated promoter element",
+            "category": "C",
+            "subcategory": "TATA_box",
+            "record_kind": "sequence_motif",
+            "epistemic_status": "established",
+            "definition": "Established core promoter motif with independent expert verification.",
+            "mechanism": "Recruits TBP and RNA polymerase II pre-initiation complex.",
+            "confidence": "L1",
+            "experimental_evidence": ["reporter assay supported", "ChIP-seq supported"],
+            "natural_vs_synthetic": "natural",
+            "needs_verification": False,
+            "sources": _base_sources(),
+            "xrefs": _base_xrefs(),
+            "verification": _human_verification(),
+        }
+        conflict_record = {
+            "id": "GENELEM:9002",
+            "name": "Conflicting disputed L1 record",
+            "category": "C",
+            "subcategory": "TATA_box",
+            "record_kind": "sequence_motif",
+            "epistemic_status": "disputed",
+            "definition": "Test record with incompatible disputed status and L1 confidence.",
+            "mechanism": "Under debate.",
+            "confidence": "L1",
+            "experimental_evidence": ["reporter assay supported", "ChIP-seq supported"],
+            "natural_vs_synthetic": "natural",
+            "needs_verification": True,
+            "sources": _base_sources(),
+            "xrefs": _base_xrefs(),
+            "verification": _ai_verification(),
+        }
+        ai_record = {
+            "id": "GENELEM:9003",
+            "name": "AI-assisted candidate awaiting review",
+            "category": "C",
+            "subcategory": "TATA_box",
+            "record_kind": "sequence_motif",
+            "epistemic_status": "established",
+            "definition": "AI-assisted record pending independent expert sign-off.",
+            "mechanism": "Recruits initiation machinery.",
+            "confidence": "L2",
+            "experimental_evidence": ["reporter assay supported"],
+            "natural_vs_synthetic": "natural",
+            "needs_verification": True,
+            "sources": _base_sources(),
+            "xrefs": _base_xrefs(),
+            "verification": _ai_verification(),
+        }
+        legacy_l6 = {
+            "id": "GENELEM:9004",
+            "name": "Unmigrated L6 backlog item",
+            "category": "C",
+            "definition": "Legacy unverified record.",
+            "confidence": "L6",
+            "experimental_evidence": [],
+            "natural_vs_synthetic": "natural",
+            "needs_verification": True,
+        }
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cat_path = Path(tmpdir) / "elements.json"
+            cat_path.write_text(
+                json.dumps(
+                    {
+                        "_meta": {"version": "0.83.0", "count": 4},
+                        "elements": [cleared_record, conflict_record, ai_record, legacy_l6],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            report = audit_governance.build_review_queue(cat_path)
+
+        self.assertEqual(report["summary"]["total_records"], 4)
+        self.assertEqual(report["summary"]["cleared_records"], 1)
+        self.assertEqual(report["summary"]["queued_records"], 3)
+        self.assertEqual(
+            report["summary"]["tier_counts"],
+            {"P0": 0, "P1": 1, "P2": 1, "P3": 1},
+        )
+        p1_item = report["review_queue"]["P1"]["items"][0]
+        self.assertEqual(p1_item["id"], "GENELEM:9002")
+        self.assertIn("conflicting_metadata_or_rubric_violation", p1_item["reasons"])
+        self.assertEqual(report["review_queue"]["P2"]["items"][0]["id"], "GENELEM:9003")
+        self.assertEqual(report["review_queue"]["P3"]["items"][0]["id"], "GENELEM:9004")
+
+    def test_flagged_records_never_leak_restricted_fields_in_json_markdown_or_live_audit(self):
+        # Verify live catalog P0 items expose zero withheld keys.
+        live_report = audit_governance.build_review_queue(tiers=["P0"])
+        withheld_keys = {
+            "motif", "length_range", "mechanism", "biological_role",
+            "molecular_interactions", "definition", "references", "sources",
+            "xrefs", "ontology_terms", "databases", "notes", "revisions",
+            "organism_examples", "synonyms", "abbreviations",
+        }
+        for item in live_report["review_queue"]["P0"]["items"]:
+            self.assertTrue(item["safety_flags"])
+            self.assertFalse(set(item) & withheld_keys)
+            self.assertEqual(item["missing_fields"], [])
+            self.assertFalse(item["migrated"])
+            self.assertEqual(item["claim_assessment"], "unassessed")
+            self.assertEqual(item["expert_review"], "none")
+            self.assertFalse(item["dated_citation_present"])
+
+        # Poisoned safety-flagged record with secret values across withheld fields and name.
+        poisoned_flagged = {
+            "id": "GENELEM:9900",
+            "name": "Poisoned ACGTACGTACGT protocol name",
+            "category": "F",
+            "subcategory": "primer pair secret",
+            "definition": "SECRET_DEFINITION_SHOULD_NEVER_APPEAR",
+            "motif": "GATTACAGATTACA",
+            "length_range": "99-199 bp SECRET_LEN",
+            "mechanism": "SECRET_MECHANISM_BODY",
+            "biological_role": "SECRET_BIOLOGICAL_ROLE",
+            "references": "SECRET_REFERENCE_TEXT PMID:1234567",
+            "notes": "SECRET_CURATOR_NOTE",
+            "ontology_terms": ["SO:0000174"],
+            "databases": {"secret": "SECRET_DB_VALUE"},
+            "sources": [
+                {
+                    "id": "PMID:1234567",
+                    "kind": "primary_research",
+                    "citation": "SECRET_SOURCE_CITATION 2020",
+                    "role": "supports_definition",
+                    "metadata_checked": "2026-12-03",
+                    "checked_against": "Europe PMC",
+                }
+            ],
+            "xrefs": [
+                {
+                    "db": "SO",
+                    "id": "SO:0000174",
+                    "label": "SECRET_XREF_LABEL",
+                    "relation": "exact",
+                    "verified_date": "2026-12-03",
+                    "checked_against": "EBI OLS4",
+                }
+            ],
+            "revisions": [
+                {"date": "2026-12-03", "note": "SECRET_REVISION_NOTE"}
+            ],
+            "confidence": "L2",
+            "experimental_evidence": ["reporter assay supported"],
+            "natural_vs_synthetic": "natural",
+            "safety_flags": ["CRISPR_use_only"],
+            "needs_verification": False,
+        }
+
+        live_calls = []
+
+        def spy_fetcher(url: str):
+            live_calls.append(url)
+            return 200, {"_embedded": {"terms": []}}, ""
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cat_path = Path(tmpdir) / "poisoned.json"
+            cat_path.write_text(
+                json.dumps({"_meta": {"version": "0.83.0", "count": 1}, "elements": [poisoned_flagged]}),
+                encoding="utf-8",
+            )
+            tax_path = Path(tmpdir) / "taxonomy.json"
+            tax_path.write_text(
+                json.dumps({"domains": {"F": {"name": "defense", "subclasses": ["CRISPR_DNA_array_repeat_spacer"]}}}),
+                encoding="utf-8",
+            )
+            report = audit_governance.build_review_queue(
+                cat_path,
+                taxonomy_path=tax_path,
+                check_live=True,
+                fetcher=spy_fetcher,
+            )
+            json_blob = json.dumps(report)
+            md_blob = audit_governance.render_markdown(report)
+
+            # CLI must exit 1 on safety boundary violation while still suppressing secrets.
+            out_buf = io.StringIO()
+            with redirect_stdout(out_buf):
+                rc = audit_governance.main(
+                    ["--catalog-path", str(cat_path), "--taxonomy-path", str(tax_path)]
+                )
+            self.assertEqual(rc, 1)
+
+        self.assertEqual(report["summary"]["safety_boundary_violations"], 1)
+        p0_item = report["review_queue"]["P0"]["items"][0]
+        self.assertTrue(p0_item["boundary_violation"])
+        self.assertIn("safety_boundary_violation", p0_item["reasons"])
+        self.assertEqual(p0_item["name"], "[redacted pending safety review]")
+        self.assertEqual(p0_item["subcategory"], "")
+        self.assertEqual(live_calls, [], "live SO drift checks must never query SO terms from flagged records")
+
+        for secret in (
+            "SECRET_DEFINITION_SHOULD_NEVER_APPEAR",
+            "GATTACAGATTACA",
+            "ACGTACGTACGT",
+            "SECRET_LEN",
+            "SECRET_MECHANISM_BODY",
+            "SECRET_BIOLOGICAL_ROLE",
+            "SECRET_REFERENCE_TEXT",
+            "SECRET_CURATOR_NOTE",
+            "SECRET_DB_VALUE",
+            "SECRET_SOURCE_CITATION",
+            "SECRET_XREF_LABEL",
+            "SECRET_REVISION_NOTE",
+            "primer pair",
+            "SO:0000174",
+        ):
+            self.assertNotIn(secret, json_blob)
+            self.assertNotIn(secret, md_blob)
+            self.assertNotIn(secret, out_buf.getvalue())
+
+    def test_live_so_drift_audit_detects_obsolete_missing_drift_without_modifying_source(self):
+        records = [
+            {
+                "id": "GENELEM:8001",
+                "name": "Active term record",
+                "category": "C",
+                "definition": "Record mapped to active SO term.",
+                "mechanism": "Active mechanism.",
+                "confidence": "L2",
+                "experimental_evidence": ["reporter assay supported"],
+                "natural_vs_synthetic": "natural",
+                "needs_verification": True,
+                "sources": _base_sources(),
+                "xrefs": [
+                    {
+                        "db": "SO",
+                        "id": "SO:0000174",
+                        "label": "TATA_box",
+                        "relation": "exact",
+                        "verified_date": "2026-12-03",
+                        "checked_against": "EBI OLS4",
+                    }
+                ],
+                "verification": _ai_verification(),
+            },
+            {
+                "id": "GENELEM:8002",
+                "name": "Obsolete and drifted record",
+                "category": "C",
+                "definition": "Record mapped to obsolete and label-drifted SO terms.",
+                "mechanism": "Mechanism text.",
+                "confidence": "L2",
+                "experimental_evidence": ["reporter assay supported"],
+                "natural_vs_synthetic": "natural",
+                "needs_verification": True,
+                "sources": _base_sources(),
+                "xrefs": [
+                    {
+                        "db": "SO",
+                        "id": "SO:0000999",
+                        "label": "legacy_obsolete_term",
+                        "relation": "exact",
+                        "verified_date": "2026-12-03",
+                        "checked_against": "EBI OLS4",
+                    },
+                    {
+                        "db": "SO",
+                        "id": "SO:0000167",
+                        "label": "stale_promoter_label",
+                        "relation": "broad",
+                        "verified_date": "2026-12-03",
+                        "checked_against": "EBI OLS4",
+                    },
+                ],
+                "verification": _ai_verification(),
+            },
+            {
+                "id": "GENELEM:8003",
+                "name": "Missing and unreachable SO record",
+                "category": "C",
+                "definition": "Legacy record with missing and failing SO lookups.",
+                "confidence": "L6",
+                "experimental_evidence": [],
+                "ontology_terms": ["SO:0000888", "SO:0000777"],
+                "natural_vs_synthetic": "natural",
+                "needs_verification": True,
+            },
+        ]
+
+        def mock_ols4(url: str):
+            if "SO_0000174" in url:
+                return 200, {
+                    "_embedded": {
+                        "terms": [{"obo_id": "SO:0000174", "label": "TATA_box", "is_obsolete": False}]
+                    }
+                }, ""
+            if "SO_0000999" in url:
+                return 200, {
+                    "_embedded": {
+                        "terms": [
+                            {
+                                "obo_id": "SO:0000999",
+                                "label": "obsolete_feature",
+                                "is_obsolete": True,
+                                "term_replaced_by": "http://purl.obolibrary.org/obo/SO_0000167",
+                            }
+                        ]
+                    }
+                }, ""
+            if "SO_0000167" in url:
+                return 200, {
+                    "_embedded": {
+                        "terms": [{"obo_id": "SO:0000167", "label": "promoter", "is_obsolete": False}]
+                    }
+                }, ""
+            if "SO_0000888" in url:
+                return 404, None, "HTTP 404"
+            if "SO_0000777" in url:
+                return 0, None, "connection timed out"
+            return 404, None, "unexpected"
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cat_path = Path(tmpdir) / "elements.json"
+            original_text = json.dumps({"_meta": {"version": "0.83.0", "count": 3}, "elements": records}, indent=2)
+            cat_path.write_text(original_text, encoding="utf-8")
+            tax_path = Path(tmpdir) / "taxonomy.json"
+            tax_path.write_text(
+                json.dumps({"domains": {"C": {"name": "transcription", "so": "SO:0000999", "subclasses": []}}}),
+                encoding="utf-8",
+            )
+
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc_drift = audit_governance.main(
+                    [
+                        "--catalog-path", str(cat_path),
+                        "--taxonomy-path", str(tax_path),
+                        "--check-live",
+                    ],
+                    fetcher=mock_ols4,
+                )
+            self.assertEqual(rc_drift, 1)
+            # Source file must remain completely untouched (read-only audit).
+            self.assertEqual(cat_path.read_text(encoding="utf-8"), original_text)
+
+            parsed = json.loads(buf.getvalue())
+            drift = parsed["registry_drift"]
+            self.assertTrue(drift["enabled"])
+            self.assertTrue(drift["has_drift"])
+            self.assertTrue(drift["has_errors"])
+            self.assertEqual(drift["checked"], 5)
+            self.assertEqual(drift["ok_count"], 1)
+            self.assertEqual(drift["obsolete_count"], 1)
+            self.assertEqual(drift["not_found_count"], 1)
+            self.assertEqual(drift["label_drift_count"], 1)
+            self.assertEqual(drift["network_error_count"], 1)
+            obs = drift["obsolete_terms"][0]
+            self.assertEqual(obs["id"], "SO:0000999")
+            self.assertEqual(obs["replacement_candidates"], ["SO:0000167"])
+            self.assertEqual(obs["record_ids"], ["GENELEM:8002"])
+            self.assertEqual(obs["taxonomy_domains"], ["C"])
+
+            md_drift = audit_governance.render_markdown(parsed)
+            self.assertIn("### Obsolete Sequence Ontology Terms", md_drift)
+            self.assertIn("### Missing Sequence Ontology Terms", md_drift)
+            self.assertIn("### Label Drift", md_drift)
+            self.assertIn("### Lookup Errors", md_drift)
+            self.assertNotIn("\u2014", md_drift)
+            self.assertNotIn(" \u00b7 ", md_drift)
+
+            # Clean live check with only active aligned term exits 0.
+            clean_cat = Path(tmpdir) / "clean.json"
+            clean_cat.write_text(
+                json.dumps({"_meta": {"version": "0.83.0", "count": 1}, "elements": [records[0]]}),
+                encoding="utf-8",
+            )
+            clean_tax = Path(tmpdir) / "clean_tax.json"
+            clean_tax.write_text(
+                json.dumps({"domains": {"C": {"name": "transcription", "so": "SO:0000174", "subclasses": []}}}),
+                encoding="utf-8",
+            )
+            buf_ok = io.StringIO()
+            with redirect_stdout(buf_ok):
+                rc_ok = audit_governance.main(
+                    [
+                        "--catalog-path", str(clean_cat),
+                        "--taxonomy-path", str(clean_tax),
+                        "--check-live",
+                    ],
+                    fetcher=mock_ols4,
+                )
+            self.assertEqual(rc_ok, 0)
+            self.assertFalse(json.loads(buf_ok.getvalue())["registry_drift"]["has_drift"])
+
+    def test_governance_cli_outputs_filters_and_error_exit_codes(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            json_out = tmp / "queue.json"
+            md_out = tmp / "queue.md"
+
+            rc1 = audit_governance.main(
+                ["--format", "json", "--tier", "P0", "--tier", "P1", "--limit", "5", "--out", str(json_out)]
+            )
+            self.assertEqual(rc1, 0)
+            written = json.loads(json_out.read_text(encoding="utf-8"))
+            self.assertEqual(list(written["review_queue"].keys()), ["P0", "P1"])
+            self.assertEqual(written["review_queue"]["P0"]["returned"], 5)
+            self.assertEqual(written["review_queue"]["P0"]["total"], 17)
+
+            rc2 = audit_governance.main(
+                ["--format", "markdown", "--domain", "U", "--out", str(md_out)]
+            )
+            self.assertEqual(rc2, 0)
+            md_text = md_out.read_text(encoding="utf-8")
+            self.assertIn("# GENESIS Governance Review Queue", md_text)
+            self.assertIn("GENELEM:0385", md_text)
+            self.assertNotIn("\u2014", md_text)
+            self.assertNotIn(" \u00b7 ", md_text)
+
+            # Invalid JSON file -> exit code 2
+            broken = tmp / "broken.json"
+            broken.write_text("{invalid", encoding="utf-8")
+            err_buf = io.StringIO()
+            with redirect_stderr(err_buf):
+                rc_bad = audit_governance.main(["--catalog-path", str(broken)])
+            self.assertEqual(rc_bad, 2)
+
+            # Unknown taxonomy domain -> exit code 2
+            err_buf2 = io.StringIO()
+            with redirect_stderr(err_buf2):
+                rc_dom = audit_governance.main(["--domain", "Z"])
+            self.assertEqual(rc_dom, 2)
+
+            # Negative limit -> exit code 2
+            err_buf3 = io.StringIO()
+            with redirect_stderr(err_buf3):
+                rc_lim = audit_governance.main(["--limit", "-1"])
+            self.assertEqual(rc_lim, 2)
 
 
 if __name__ == "__main__":
